@@ -843,6 +843,7 @@
   "storyPlaceHint": "Bar, rue, place...",
   "storyTestOnlyMe": "Story de test (visible que par moi)",
   "storyTest": "Story de test",
+  "mapFeaturedEmpty": "Aucun événement à la une à venir pour le moment",
   "mapCityNotFound": "Impossible de trouver « {query} »",
   "@mapCityNotFound": {
     "description": "Recherche de ville Map Live",

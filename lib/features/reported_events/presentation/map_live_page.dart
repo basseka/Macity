@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pulz_app/core/theme/design_tokens.dart';
 import 'package:pulz_app/features/reported_events/data/city_centers.dart';
+import 'package:pulz_app/features/reported_events/data/featured_map_events_provider.dart';
 import 'package:pulz_app/features/reported_events/presentation/snap_camera_screen.dart';
 import 'package:pulz_app/features/reported_events/presentation/widgets/reported_events_carousel.dart';
 import 'package:pulz_app/features/reported_events/presentation/widgets/reported_events_legend.dart';
@@ -100,6 +101,10 @@ class MapLivePage extends ConsumerWidget {
                       child: ReportedEventsLegend(onMap: true),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  // Badge « À la une » : pose sur la carte tous les events à
+                  // la une à venir (géolocalisés).
+                  const Center(child: _FeaturedBadge()),
                 ],
               ),
             ),
@@ -359,6 +364,98 @@ class _LiveButton extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Badge « ★ À la une » : allume / éteint les pins des events à la une à
+/// venir. Allumé : rose plein avec le nombre d'events posés sur la carte.
+class _FeaturedBadge extends ConsumerWidget {
+  const _FeaturedBadge();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(mapFeaturedVisibleProvider);
+    // Chargé seulement une fois le badge allumé (pas de requête sinon).
+    final async = on ? ref.watch(featuredMapEventsProvider) : null;
+    final count = async?.valueOrNull?.length;
+    final loading = async?.isLoading ?? false;
+
+    // Allumé sans aucun event : on prévient et on éteint.
+    if (on) {
+      ref.listen(featuredMapEventsProvider, (_, next) {
+        final list = next.valueOrNull;
+        if (list != null && list.isEmpty) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(context.l10n.mapFeaturedEmpty)),
+          );
+          ref.read(mapFeaturedVisibleProvider.notifier).state = false;
+        }
+      });
+    }
+
+    final label = context.l10n.homeBadgeFeatured;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        final ctrl = ref.read(mapFeaturedVisibleProvider.notifier);
+        // Déjà chargé et vide : rien à allumer.
+        if (!ctrl.state &&
+            (ref.read(featuredMapEventsProvider).valueOrNull?.isEmpty ?? false)) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(context.l10n.mapFeaturedEmpty)),
+          );
+          return;
+        }
+        ctrl.state = !ctrl.state;
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          gradient: on ? AppGradients.primary : null,
+          color: on ? null : const Color(0xCC1C1C22),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: on ? Colors.white : const Color(0xFFFF1E8E),
+            width: 1.5,
+          ),
+          boxShadow: const [
+            BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 2)),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.star_rounded,
+              size: 18,
+              color: on ? Colors.white : const Color(0xFFFF1E8E),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              on && count != null && count > 0 ? '$label · $count' : label,
+              style: GoogleFonts.geist(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+            if (loading) ...[
+              const SizedBox(width: 8),
+              const SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white),
+              ),
+            ] else if (on) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.close_rounded, size: 15, color: Colors.white),
+            ],
           ],
         ),
       ),

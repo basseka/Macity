@@ -3328,6 +3328,12 @@ abstract class AppLocalizations {
   /// **'Story de test'**
   String get storyTest;
 
+  /// No description provided for @mapFeaturedEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun événement à la une à venir pour le moment'**
+  String get mapFeaturedEmpty;
+
   /// Recherche de ville Map Live
   ///
   /// In fr, this message translates to:

@@ -538,6 +538,7 @@
   "storyPlaceHint": "Bar, calle, plaza...",
   "storyTestOnlyMe": "Story de prueba (solo visible para mí)",
   "storyTest": "Story de prueba",
+  "mapFeaturedEmpty": "Por ahora no hay eventos destacados próximos",
   "mapCityNotFound": "No se encuentra «{query}»",
   "storyCommunity": "La comunidad",
   "storyChatShort": "chat",

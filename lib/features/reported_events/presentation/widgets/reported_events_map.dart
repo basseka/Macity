@@ -11,10 +11,12 @@ import 'package:pulz_app/core/constants/api_constants.dart';
 import 'package:pulz_app/core/l10n/locale_provider.dart';
 import 'package:pulz_app/core/services/lieu_deeplink_service.dart';
 import 'package:pulz_app/core/widgets/commerce_row_card.dart';
+import 'package:pulz_app/core/widgets/event_fullscreen_popup.dart';
 import 'package:pulz_app/core/theme/design_tokens.dart';
 import 'package:pulz_app/core/utils/haversine.dart';
 import 'package:pulz_app/features/city/state/city_provider.dart';
 import 'package:pulz_app/features/reported_events/data/city_centers.dart';
+import 'package:pulz_app/features/reported_events/data/featured_map_events_provider.dart';
 import 'package:pulz_app/features/reported_events/data/partner_locations_provider.dart';
 import 'package:pulz_app/features/reported_events/domain/models/reported_event.dart';
 import 'package:pulz_app/features/reported_events/presentation/widgets/reported_events_paged_sheet.dart';
@@ -79,6 +81,11 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
   List<ReportedEvent> _lastEvents = const [];
   List<PartnerLocation> _partners = const [];
   String? _lastCity;
+
+  /// Events « À la une » (badge de la Map Live) et état du badge.
+  List<FeaturedMapEvent> _featured = const [];
+  bool _featuredOn = false;
+  bool _focusFeaturedPending = false;
 
   /// Rayon de tolérance (m) pour considérer qu'une story est faite CHEZ un
   /// partenaire (dérive GPS + centroïde du POI).
@@ -303,12 +310,19 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
         '[PresentationMap] injecting ${fakes.length} fake + ${realEvents.length} real markers around $city',);
     await _controller.runJavaScript('setPresentationReports($json); void 0;');
     await _injectPartners();
+    await _injectFeatured();
   }
 
   void _handleMarkerTap(String id) {
     // Pin partenaire : « partner:<table>:<id> », ouvre la fiche du lieu.
     if (id.startsWith('partner:')) {
       _openPartner(id);
+      return;
+    }
+    // Pin « À la une » : « featured:<id> », popup de l'event (swipe entre
+    // tous les events à la une de la carte).
+    if (id.startsWith('featured:')) {
+      _openFeatured(id.substring('featured:'.length));
       return;
     }
     final idx = _lastEvents.indexWhere((e) => e.id == id);
@@ -336,6 +350,53 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
         isRestaurant: parts[1] == 'etablissements',);
   }
 
+  void _openFeatured(String id) {
+    final idx = _featured.indexWhere((f) => f.event.id == id);
+    if (idx < 0) return;
+    EventFullscreenPopup.showPaged(
+      context,
+      events: _featured.map((f) => f.event.toEvent()).toList(),
+      initialIndex: idx,
+      fallbackAssetBuilder: (_) => 'assets/images/pochette_default.jpg',
+      badge: context.l10n.homeBadgeFeatured,
+    );
+  }
+
+  /// Pins « À la une » : seulement sur la Map Live plein écran et badge
+  /// allumé. Le WebView est partagé avec la mini-carte du home : on vide
+  /// donc la couche dans tous les autres cas. [focus] : à l'allumage, si
+  /// aucun event n'est dans le cadre, la carte file vers le plus proche.
+  Future<void> _injectFeatured({bool focus = false}) async {
+    if (!_pageReady) return;
+    final show = widget.fullscreen && _featuredOn;
+    final list = <Map<String, Object>>[
+      if (show)
+        for (final f in _featured)
+          {
+            'key': 'featured:${f.event.id}',
+            'lat': f.lat,
+            'lng': f.lng,
+            'title': f.event.titre,
+            'when': _featuredWhen(f.event.date, f.event.heure),
+            'photo': (f.event.photoUrl ?? '').startsWith('http')
+                ? f.event.photoUrl!
+                : '',
+          },
+    ];
+    await _controller.runJavaScript(
+        'setFeatured(${jsonEncode(list)}, ${focus && show}); void 0;',);
+  }
+
+  /// « 20/12 · 21h » à partir de la date ISO et de l'heure libre de l'event.
+  static String _featuredWhen(String date, String heure) {
+    final d = DateTime.tryParse(date);
+    final day = d == null
+        ? date
+        : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+    final h = heure.trim();
+    return h.isEmpty ? day : '$day · $h';
+  }
+
   Future<void> _injectMarkers(List<ReportedEvent> events) async {
     if (!_pageReady) return;
     final js = events.map((e) {
@@ -353,6 +414,7 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
     }).join(',');
     await _controller.runJavaScript('setReports([$js]); void 0;');
     await _injectPartners();
+    await _injectFeatured();
   }
 
   /// Pins partenaires : vert (Premium / Gold) ou orange (Classique ou sans
@@ -488,6 +550,62 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
     .partner-pin.top .partner-name { color: #15803D; }
     .partner-pin.std .partner-name { color: #C2410C; }
     #map.show-partner-names .partner-pin .partner-name { display: block; }
+
+    /* Event « À la une » (badge de la Map Live) : vignette ronde cerclée de
+       rose, étoile en coin, titre + date dessous dès le zoom 11. */
+    .feat-pin {
+      position: relative;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 3px solid #FF1E8E;
+      background: #1A0F2E;
+      box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(255,30,142,0.55);
+      display: flex; align-items: center; justify-content: center;
+      color: #FF1E8E; font-size: 18px; line-height: 1;
+      transition: width .15s, height .15s;
+    }
+    /* Vignette posée sur l'étoile : si l'image ne charge pas, l'étoile reste. */
+    .feat-pin .feat-img {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: center / cover no-repeat;
+    }
+    /* Vue large (zoom < 9) : petites pastilles roses, sans vignette. */
+    #map.feat-small .feat-pin { width: 18px; height: 18px; border-width: 2px; background: #FF1E8E; color: #fff; font-size: 9px; }
+    #map.feat-small .feat-pin .feat-img,
+    #map.feat-small .feat-pin .feat-star { display: none; }
+    .feat-pin .feat-star {
+      position: absolute;
+      top: -6px; right: -6px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #FF1E8E; color: #fff;
+      border: 2px solid #fff;
+      font-size: 10px; line-height: 14px; text-align: center;
+    }
+    .feat-pin .feat-label {
+      position: absolute;
+      top: 46px; left: 50%;
+      transform: translateX(-50%);
+      max-width: 150px;
+      background: #1A0F2E; color: #fff;
+      padding: 3px 8px 4px; border-radius: 9px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      text-align: center;
+      pointer-events: none;
+      display: none;
+    }
+    .feat-pin .feat-label b {
+      display: block;
+      font-size: 10.5px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .feat-pin .feat-label span {
+      display: block;
+      font-size: 9.5px; font-weight: 700; color: #FF7AB8;
+      white-space: nowrap;
+    }
+    #map.show-feat-labels .feat-pin .feat-label { display: block; }
 
     .user-dot {
       width: 14px; height: 14px;
@@ -688,6 +806,54 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
     map.on('zoomend', majNomsPartenaires);
     majNomsPartenaires();
 
+    // Events « À la une » (badge de la Map Live), au-dessus des stories.
+    map.createPane('featured');
+    map.getPane('featured').style.zIndex = 640;
+    const featuredLayer = L.layerGroup().addTo(map);
+
+    function setFeatured(events, focus) {
+      featuredLayer.clearLayers();
+      events.forEach(e => {
+        const photo = e.photo
+          ? '<div class="feat-img" style="background-image:url(&quot;' + encodeURI(e.photo) + '&quot;)"></div>'
+          : '';
+        const html = '<div class="feat-pin">&#9733;' + photo
+          + '<div class="feat-star">&#9733;</div>'
+          + '<div class="feat-label"><b>' + escapeHtml(e.title) + '</b><span>'
+          + escapeHtml(e.when) + '</span></div></div>';
+        L.marker([e.lat, e.lng], {
+          pane: 'featured',
+          icon: L.divIcon({
+            className: '',
+            html: html,
+            iconSize: [42, 42],
+            iconAnchor: [21, 21],
+          }),
+        })
+          .on('click', () => FlutterReportTap.postMessage(e.key))
+          .addTo(featuredLayer);
+      });
+      if (!focus || !events.length) return;
+      // Aucun event dans le cadre : on file vers le plus proche du centre.
+      const b = map.getBounds();
+      if (events.some(e => b.contains([e.lat, e.lng]))) return;
+      const c = map.getCenter();
+      let best = events[0], bestD = Infinity;
+      events.forEach(e => {
+        const d = c.distanceTo([e.lat, e.lng]);
+        if (d < bestD) { bestD = d; best = e; }
+      });
+      map.flyTo([best.lat, best.lng], 11, {duration: 1.2});
+    }
+
+    function majLabelsUne() {
+      const el = document.getElementById('map');
+      el.classList.toggle('show-feat-labels', map.getZoom() >= 11);
+      el.classList.toggle('feat-small', map.getZoom() < 9);
+    }
+    map.on('zoomend', majLabelsUne);
+    majLabelsUne();
+
     /// Recentre la map sur le centre d'une ville.
     /// Appelle au load et a chaque changement de ville selectionnee.
     function centerOnCity(lat, lng) {
@@ -756,6 +922,30 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
         }
       }
     });
+
+    // Badge « À la une » (Map Live) : charge les events à l'allumage
+    // seulement, puis les pose ou les retire.
+    final featuredOn = widget.fullscreen && ref.watch(mapFeaturedVisibleProvider);
+    if (featuredOn) {
+      ref.watch(featuredMapEventsProvider).whenData((list) {
+        if (!listEquals(
+          _featured.map((f) => f.event.id).toList(),
+          list.map((f) => f.event.id).toList(),
+        )) {
+          _featured = list;
+          if (_featuredOn) {
+            _injectFeatured(focus: _focusFeaturedPending);
+            _focusFeaturedPending = false;
+          }
+        }
+      });
+    }
+    if (featuredOn != _featuredOn) {
+      _featuredOn = featuredOn;
+      // Liste pas encore chargée : on filera vers un event à son arrivée.
+      _focusFeaturedPending = featuredOn && _featured.isEmpty;
+      _injectFeatured(focus: featuredOn);
+    }
 
     // Abonnement realtime : actif aussi en mode présentation pour que les
     // vrais signalements apparaissent dynamiquement par-dessus les fakes.

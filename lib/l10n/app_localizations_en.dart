@@ -1775,6 +1775,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyTest => 'Test story';
 
   @override
+  String get mapFeaturedEmpty => 'No upcoming featured events for now';
+
+  @override
   String mapCityNotFound(String query) {
     return 'Unable to find \"$query\"';
   }
