@@ -119,8 +119,25 @@ bool _hasEveningShow(String raw) {
   if (raw.isEmpty) return false;
   // « 20h30 » (events scrapés) ou « 18:30 » (events publiés dans l'app).
   final matches = RegExp(r'(\d{1,2})\s*[h:](\d{0,2})').allMatches(raw);
-  return matches
-      .any((m) => (int.tryParse(m.group(1)!) ?? -1) >= _eveningShowHour);
+  // 0h à 5h = la nuit qui suit (« 0h00 - 6h00 ») : c'est bien une soirée.
+  return matches.any((m) {
+    final h = int.tryParse(m.group(1)!) ?? -1;
+    return h >= _eveningShowHour || (h >= 0 && h < 6);
+  });
+}
+
+/// Event sans heure exploitable : on le garde quand même s'il est par nature
+/// une sortie du soir (rubrique Night, soirée, club, concert). Sans ça, une
+/// soirée saisie sans horaire (ex. « Kalash » à L'Étoile) disparaissait de
+/// « Ce soir ».
+final _eveningKind = RegExp(r'soir|club|concert|disco', caseSensitive: false);
+
+bool _isEvening(Event e) {
+  if (_hasEveningShow(e.horaires)) return true;
+  final hasHour = RegExp(r'\d{1,2}\s*[h:]').hasMatch(e.horaires);
+  if (hasHour) return false;
+  return e.rubrique.toLowerCase() == 'night' ||
+      _eveningKind.hasMatch('${e.type} ${e.categorie}');
 }
 
 /// Sous-ensemble « Quoi faire ce soir » de [tonightEventsProvider] : les
@@ -131,7 +148,7 @@ final nightEventsProvider =
     Provider.autoDispose<AsyncValue<List<Event>>>((ref) {
   final async = ref.watch(tonightEventsProvider);
   return async.whenData(
-    (events) => events.where((e) => _hasEveningShow(e.horaires)).toList(),
+    (events) => events.where(_isEvening).toList(),
   );
 });
 

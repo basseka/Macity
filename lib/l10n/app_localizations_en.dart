@@ -4516,11 +4516,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get npqGangSub => 'Birthday, hen or stag party…';
 
+  @override
+  String get npqQAge => 'How old are you?';
 
+  @override
+  String get npqQAgeSub => 'Some places target an age group.';
 
+  @override
+  String get npqUnder25 => 'Under 25';
 
+  @override
+  String get npqUnder25Sub => '18 to 24';
 
+  @override
+  String get npqOver25 => '25 and over';
 
+  @override
+  String get npqOver25Sub => 'Places for over 25s';
 
   @override
   String get npqQVibe => 'What vibe?';

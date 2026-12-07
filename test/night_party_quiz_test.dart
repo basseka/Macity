@@ -25,6 +25,8 @@ void main() {
         categorie: 'Club Discotheque',
         horaires: '23h00 - 05h00',
         sourceId: 2),
+    CommerceModel(
+        nom: 'Le Purple', categorie: 'Discotheque', horaires: '23h00 - 05h00'),
     CommerceModel(nom: 'Le Bikini', categorie: 'Salle de concert'),
     CommerceModel(nom: 'Épicerie', categorie: 'Epicerie de nuit'),
     CommerceModel(nom: 'Hôtel', categorie: 'Hotel'),
@@ -72,9 +74,15 @@ void main() {
           {NightWhen when = NightWhen.weekend,
           NightLate late = NightLate.allNight,
           Set<NightMusic> music = const {},
-          NightGroup group = NightGroup.amis}) =>
+          NightGroup group = NightGroup.amis,
+          NightAge? age}) =>
       NightPartyAnswers(
-          group: group, vibes: v, music: music, when: when, late: late);
+          group: group,
+          age: age,
+          vibes: v,
+          music: music,
+          when: when,
+          late: late);
 
   test('week-end un jeudi : vendredi, samedi, dimanche', () {
     final d = NightPartyQuiz.daysFor(NightWhen.weekend, today);
@@ -156,5 +164,24 @@ void main() {
     expect(
         quiz.eventsInPeriod(NightWhen.tonight, today).map((e) => e.identifiant),
         ['a']);
+  });
+
+  test('Le Purple : jamais pour les moins de 25 ans', () {
+    for (var seed = 0; seed < 10; seed++) {
+      final s = quiz.build(ans(NightVibe.values.toSet(), age: NightAge.under25),
+          today: today, seed: seed);
+      expect(s.expand((x) => x.places).map((c) => c.nom),
+          isNot(contains('Le Purple')));
+    }
+  });
+
+  test('Le Purple : proposé aux 25 ans et plus', () {
+    for (var seed = 0; seed < 10; seed++) {
+      final s = quiz
+          .build(ans({NightVibe.danser}, age: NightAge.over25),
+              today: today, seed: seed)
+          .single;
+      expect(s.places.map((c) => c.nom), contains('Le Purple'));
+    }
   });
 }

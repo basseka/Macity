@@ -40,7 +40,7 @@ class NightPartyQuizSheet extends ConsumerStatefulWidget {
       _NightPartyQuizSheetState();
 }
 
-enum _Step { group, vibes, music, when, late, results }
+enum _Step { group, age, vibes, music, when, late, results }
 
 class _NightPartyQuizSheetState extends ConsumerState<NightPartyQuizSheet> {
   late final String _ville = ref.read(areaVilleProvider);
@@ -50,6 +50,7 @@ class _NightPartyQuizSheetState extends ConsumerState<NightPartyQuizSheet> {
 
   _Step _step = _Step.group;
   NightGroup? _group;
+  NightAge? _age;
   final Set<NightVibe> _vibes = {};
   final Set<NightMusic> _music = {};
   NightWhen? _when;
@@ -64,6 +65,7 @@ class _NightPartyQuizSheetState extends ConsumerState<NightPartyQuizSheet> {
   /// La question musique n'est posée que pour danser, concert ou thème.
   List<_Step> get _flow => [
         _Step.group,
+        _Step.age,
         _Step.vibes,
         if (NightPartyAnswers.asksMusic(_vibes)) _Step.music,
         _Step.when,
@@ -92,6 +94,7 @@ class _NightPartyQuizSheetState extends ConsumerState<NightPartyQuizSheet> {
 
   bool get _canContinue => switch (_step) {
         _Step.group => _group != null,
+        _Step.age => _age != null,
         _Step.vibes => _vibes.isNotEmpty,
         _Step.music => true, // aucun choix = peu importe
         _Step.when => _when != null,
@@ -135,6 +138,7 @@ class _NightPartyQuizSheetState extends ConsumerState<NightPartyQuizSheet> {
     if (!mounted) return;
     final answers = NightPartyAnswers(
       group: _group!,
+      age: _age,
       vibes: {..._vibes},
       music: NightPartyAnswers.asksMusic(_vibes) ? {..._music} : const {},
       when: _when!,
@@ -267,6 +271,15 @@ class _NightPartyQuizSheetState extends ConsumerState<NightPartyQuizSheet> {
             ])
               _option(emoji, label, sub, _group == g,
                   () => setState(() => _group = g)),
+          ],
+        _Step.age => [
+            _title(l.npqQAge, l.npqQAgeSub),
+            for (final (g, emoji, label, sub) in [
+              (NightAge.under25, '🧑', l.npqUnder25, l.npqUnder25Sub),
+              (NightAge.over25, '🧔', l.npqOver25, l.npqOver25Sub),
+            ])
+              _option(
+                  emoji, label, sub, _age == g, () => setState(() => _age = g)),
           ],
         _Step.vibes => [
             _title(l.npqQVibe, l.npqQVibeSub),

@@ -1537,8 +1537,8 @@
             <div><label>Date fin</label><input type="date" name="date_fin" /><div class="helper">Laisser vide = même jour que début</div></div>
           </div>
           <div class="row"><div>
-            <label>Horaire</label>
-            <input type="text" name="horaires" placeholder="Ex: 20h30" />
+            <label>Horaire <span class="req" title="Obligatoire pour une soirée">* soirée</span></label>
+            <input type="text" name="horaires" placeholder="Ex: 20h30 (obligatoire pour une soirée)" />
           </div></div>
           <div class="row"><div>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
@@ -3500,6 +3500,14 @@
       errorCard.classList.add("hidden");
     });
 
+    /** Une soirée (rubrique Night, ou catégorie/type soirée, club, concert) doit
+     *  avoir une heure : sans heure, l'app la masque dans « Ce soir ». */
+    function heureManquante(rubrique, horaires, ...champs) {
+      const soiree = rubrique === "night" || /soir|club|concert|disco/i.test(champs.join(" "));
+      return soiree && !/\d{1,2}\s*[h:]/i.test(horaires || "");
+    }
+    const MSG_HEURE = "Heure obligatoire pour une soirée (ex : 23h00). Sans heure, elle n'apparaît pas dans « Ce soir » sur l'appli.";
+
     /** step = "Upload de la photo" | "Création de l'event" | "Boost / pin admin" */
     function showError(step, err) {
       successCard.classList.add("hidden");
@@ -5423,6 +5431,7 @@
         const dateFin = val("date_fin") || dateDebut;
         if (dateFin < dateDebut) { toast("La date de fin est avant la date de début", false); return; }
         const horaires = val("horaires");
+        if (heureManquante(p.rubrique, horaires, card.querySelector('[data-f="categorie"]').value, val("type"))) { toast(MSG_HEURE, false); v("horaires")?.focus(); return; }
         const gratuit = v("gratuit").checked;
         const row = {
           // Même source que « Créer un événement » : l'event apparaît dans « Mes events »
@@ -15977,6 +15986,14 @@ Reel vertical (30-60s) tourné sur place : ambiance, DJ, clientèle, cocktails. 
       const lieuAdresse = f.get("lieu_adresse_2") || "";
       const rubriqueVal = f.get("rubrique");
       const categorieVal = f.get("categorie_de_la_manifestation") || "";
+
+      if (heureManquante(rubriqueVal, horaires, categorieVal, f.get("type_de_manifestation") || "")) {
+        showError("Horaire", { message: MSG_HEURE });
+        btn.disabled = false;
+        btn.textContent = editingEvent ? "💾 Mettre à jour l'event" : "✨ Créer l'event";
+        document.querySelector('input[name="horaires"]').focus();
+        return;
+      }
 
       // Étape 0 : si "Ajouter ce lieu" est coche, INSERT dans `venues` AVANT
       // de creer l'event. Comme ca le venue sera trouve par l'auto-completion

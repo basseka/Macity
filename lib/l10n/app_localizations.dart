@@ -8272,11 +8272,41 @@ abstract class AppLocalizations {
   /// **'Anniversaire, EVJF, EVG…'**
   String get npqGangSub;
 
+  /// No description provided for @npqQAge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as quel âge ?'**
+  String get npqQAge;
 
+  /// No description provided for @npqQAgeSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains lieux visent une tranche d\'âge.'**
+  String get npqQAgeSub;
 
+  /// No description provided for @npqUnder25.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins de 25 ans'**
+  String get npqUnder25;
 
+  /// No description provided for @npqUnder25Sub.
+  ///
+  /// In fr, this message translates to:
+  /// **'18 à 24 ans'**
+  String get npqUnder25Sub;
 
+  /// No description provided for @npqOver25.
+  ///
+  /// In fr, this message translates to:
+  /// **'25 ans et plus'**
+  String get npqOver25;
 
+  /// No description provided for @npqOver25Sub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des lieux pour les plus de 25 ans'**
+  String get npqOver25Sub;
 
   /// No description provided for @npqQVibe.
   ///

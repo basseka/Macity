@@ -14,6 +14,9 @@ import 'package:pulz_app/features/night/presentation/night_find_party.dart';
 /// bars animés en bande, concerts en solo).
 enum NightGroup { solo, couple, amis, bande }
 
+/// Tranche d'âge : certains établissements visent les 25 ans et plus.
+enum NightAge { under25, over25 }
+
 /// Ambiances proposées (plusieurs possibles), une section de résultats
 /// chacune.
 enum NightVibe { verre, bar, danser, concert, theme }
@@ -29,6 +32,9 @@ enum NightLate { early, two, allNight }
 
 class NightPartyAnswers {
   final NightGroup group;
+
+  /// Null = non précisé (aucun filtre d'âge).
+  final NightAge? age;
   final Set<NightVibe> vibes;
 
   /// Vide = peu importe.
@@ -38,6 +44,7 @@ class NightPartyAnswers {
 
   const NightPartyAnswers({
     required this.group,
+    this.age,
     required this.vibes,
     this.music = const {},
     required this.when,
@@ -101,6 +108,13 @@ class NightPartyQuiz {
     'chicha',
     'restaurant',
   ];
+
+  /// Établissements réservés aux 25 ans et plus (nom en minuscules) : jamais
+  /// proposés aux moins de 25 ans, mis en avant pour les 25 ans et plus.
+  static const over25Only = ['purple'];
+
+  static bool isOver25Only(CommerceModel c) => _has(c.nom, over25Only);
+
   static const _clubWords = ['club', 'disco', 'boite', 'boîte'];
   static const _calmBarWords = ['cocktail', 'pub', 'lounge', 'rooftop', 'vin'];
 
@@ -200,7 +214,10 @@ class NightPartyQuiz {
     final d0 = DateTime(today.year, today.month, today.day);
     final inPeriod =
         events.where((e) => days.contains(nightPartyDay(e, d0))).toList();
-    final places = venues.where((c) => !_has(c.categorie, _notOuting)).toList();
+    final places = venues
+        .where((c) => !_has(c.categorie, _notOuting))
+        .where((c) => a.age != NightAge.under25 || !isOver25Only(c))
+        .toList();
     final used = <String>{};
 
     List<Event> pickEvents(bool Function(Event) keep, int s) {
@@ -263,6 +280,7 @@ class NightPartyQuiz {
             (c.photo.startsWith('http') ? 20 : 0) +
             lateScore(c) +
             groupScore(c) +
+            (a.age == NightAge.over25 && isOver25Only(c) ? 40 : 0) +
             (music ? musicScore(c) : 0) +
             rnd.nextInt(40);
         return (c, score);
