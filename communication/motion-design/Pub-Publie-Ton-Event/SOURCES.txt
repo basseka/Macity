@@ -1,0 +1,14 @@
+Pub « Publie ton event sur MaCity » (9:16, 30 s), réalisée le 2026-12-07.
+Promesses vérifiées dans l'appli (lib/l10n/app_fr.arb) : compte pro = publication gratuite et illimitée ; event public particulier = formules dès 1,99 €.
+Rushes : Mixkit (licence libre), rushes/<id>.mp4 :
+- accroche (matos prêt, salle vide) : 42421, 23208, 42418, 1357, 44049, 25242, 4632
+- affiches sous la pluie : 4332 ; story qui disparaît : 4911
+- des milliers cherchent : 49878, 3428, 14669, 40654
+- catégories : 474 (concert), 4640 (soirée), 46425 (expo), 40014 (atelier), 43499 (match) ; formulaire : 4915
+- carte / Ce soir / rappel : 40746, 8900, 42299
+- publics : 832 (organisateurs), 4588 (assos), 4295 + 4043 (établissements), 834 (gratuit)
+- fin : 48509, 14088, 4064
+Affiche « Neon Night », écrans de l'appli et event « Les Nuits Roses » : fictifs, faits en HTML (pub.html).
+Voix : edge-tts fr-FR-HenriNeural +6 % -4 Hz, traitement radio (gen_voix.py, voix/, calage voix/cues.json). Pas de musique.
+Pipeline : python3 gen_bg.py && bash bg_cmd.sh ; python3 audio.py ; PW=<playwright-core> node render_node.js pub.html frames 30 ;
+ffmpeg -framerate 30 -i frames/f%04d.jpg -i audio_<version>.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -shortest

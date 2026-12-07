@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>3 boutons pour ta soirée (v2 funky)</title>
+<style>
+  @font-face { font-family: Inter; src: url(assets/Inter-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Inter; src: url(assets/Inter-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Black.ttf); font-weight: 900; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1A0F2E; font-family: Inter, sans-serif; color: #fff; }
+  #bg { position: absolute; inset: 0; }
+  #stripes { position: absolute; left: -600px; top: -600px; width: 2280px; height: 3120px; opacity: .16;
+             background: repeating-linear-gradient(45deg, #fff 0 60px, transparent 60px 160px); }
+  #burst { position: absolute; left: 540px; top: 1160px; width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; opacity: .22;
+           background: repeating-conic-gradient(#fff 0 6deg, transparent 6deg 18deg); border-radius: 50%; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 90; pointer-events: none; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+
+  /* Mots qui claquent */
+  .w { position: absolute; left: 0; right: 0; text-align: center; font: 900 230px/1 Inter; letter-spacing: -.04em; opacity: 0; }
+  .w span { display: inline-block; padding: 10px 40px 26px; border-radius: 40px; }
+  .stroke { color: transparent; -webkit-text-stroke: 8px #fff; }
+  #dots3 { position: absolute; left: 0; right: 0; top: 1320px; display: flex; justify-content: center; gap: 40px; }
+  #dots3 i { width: 230px; height: 230px; border-radius: 50%; display: grid; place-items: center; font: 900 140px Inter; font-style: normal; opacity: 0; border: 8px solid #fff; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+
+  /* Téléphone */
+  #phone { position: absolute; left: 250px; top: 520px; width: 580px; height: 1240px; border-radius: 72px; background: #0d0d0d; padding: 14px; z-index: 5;
+           box-shadow: 0 0 0 4px #fff, 0 40px 120px rgba(0,0,0,.6); }
+  #screen { width: 552px; height: 1212px; border-radius: 60px; overflow: hidden; position: relative; background: #F6F1E6; }
+  .shot { position: absolute; left: 0; top: 0; width: 828px; height: 1792px; opacity: 0; transform-origin: 0 0; }
+  #ring { position: absolute; left: 0; top: 0; border-radius: 50%; border: 8px solid #FFD93D; box-shadow: 0 0 30px #FFD93D; opacity: 0; z-index: 4; }
+  #finger { position: absolute; left: 0; top: 0; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: rgba(255,255,255,.6); border: 5px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,.5); opacity: 0; z-index: 5; }
+
+  /* Gros chiffre de section */
+  .num { position: absolute; left: 40px; top: 90px; font: 900 330px/1 Inter; letter-spacing: -.05em; opacity: 0; z-index: 6; }
+  .lab { position: absolute; left: 330px; top: 140px; opacity: 0; z-index: 6; }
+  .lab span { display: inline-block; font: 900 86px/1.02 Inter; letter-spacing: -.03em; padding: 14px 30px 20px; border-radius: 28px; background: #fff; color: #1A0F2E; box-shadow: 12px 12px 0 #1A0F2E; }
+  .lab small { display: block; margin-top: 20px; font: 800 40px Inter; }
+
+  /* Stickers */
+  .stk { position: absolute; padding: 18px 30px; border-radius: 26px; font: 900 46px/1.1 Inter; color: #1A0F2E; background: #FFD93D; box-shadow: 10px 10px 0 #1A0F2E; opacity: 0; z-index: 8; white-space: nowrap; }
+  .stk.p { background: #FF1E8E; color: #fff; } .stk.c { background: #22D3EE; } .stk.w { background: #fff; }
+  .chip { position: absolute; padding: 16px 26px; border-radius: 999px; font: 800 38px Inter; color: #fff; background: #E91E63; border: 4px solid #fff; box-shadow: 0 14px 34px rgba(0,0,0,.45); opacity: 0; z-index: 8; white-space: nowrap; }
+  #secret { position: absolute; left: 0; right: 0; top: 860px; text-align: center; z-index: 9; opacity: 0; }
+  #secret span { display: inline-block; font: 900 120px/1 Inter; padding: 26px 50px 36px; border-radius: 40px; background: #1A0F2E; border: 8px solid #FFD93D; color: #FFD93D; box-shadow: 0 0 80px rgba(255,217,61,.6); }
+
+  /* Emojis qui volent */
+  .em { position: absolute; font-size: 90px; opacity: 0; z-index: 7; }
+
+  /* Fin */
+  #s3 .w { font-size: 190px; }
+  #logo { position: absolute; left: 0; right: 0; top: 1060px; text-align: center; font: 900 150px Inter; letter-spacing: -.04em; opacity: 0; }
+  #logo b { color: #FF1E8E; }
+  #rec { position: absolute; left: 90px; right: 90px; top: 1270px; display: grid; gap: 18px; }
+  #rec div { font: 800 44px Inter; padding: 16px 28px; border-radius: 22px; background: rgba(255,255,255,.12); opacity: 0; }
+  #rec i { font-style: normal; display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #FF1E8E; margin-right: 20px; font: 900 36px Inter; }
+  #stores { position: absolute; left: 0; right: 0; top: 1660px; display: flex; justify-content: center; gap: 34px; opacity: 0; }
+  #stores img { height: 110px; }
+</style>
+</head>
+<body>
+<div id="bg"><div id="burst"></div><div id="stripes"></div></div>
+
+<!-- S1 accroche -->
+<section class="scene" id="s1">
+  <div class="w" id="w1" style="top:300px"><span style="background:#FF1E8E">20H</span></div>
+  <div class="w" id="w2" style="top:640px;font-size:250px"><span class="stroke">RIEN</span></div>
+  <div class="w" id="w3" style="top:930px;font-size:170px"><span style="background:#FFD93D;color:#1A0F2E">DE PRÉVU ?</span></div>
+  <div class="w" id="w4" style="top:560px;font-size:300px"><span style="background:#fff;color:#E91E63">STOP ✋</span></div>
+  <div class="w" id="w5" style="top:300px;font-size:170px"><span>3 BOUTONS</span></div>
+  <div id="dots3"><i style="background:#FF1E8E">1</i><i style="background:#7B2D8E">2</i><i style="background:#1A0F2E;color:#FFD93D;border-color:#FFD93D">?</i></div>
+</section>
+
+<!-- S2 les 3 boutons -->
+<section class="scene" id="s2">
+  <div class="num" id="n1" style="color:#FFD93D">1</div><div class="lab" id="l1"><span>CE SOIR</span><small>en haut de l'accueil</small></div>
+  <div class="num" id="n2" style="color:#22D3EE">2</div><div class="lab" id="l2"><span>QUOI FAIRE<br>CE SOIR</span></div>
+  <div class="num" id="n3" style="color:#FFD93D">3</div><div class="lab" id="l3"><span>TROUVER<br>MA SOIRÉE</span><small>dans Night 🌙</small></div>
+
+  <div id="phone"><div id="screen">
+    <img class="shot" id="i1" src="assets/home.png">
+    <img class="shot" id="i2" src="assets/bulle.png">
+    <img class="shot" id="i3" src="assets/night.png">
+    <div id="ring"></div><div id="finger"></div>
+  </div></div>
+
+  <div class="stk" id="k1" style="left:60px;top:1540px">Tous les events du soir ⚡</div>
+  <div class="stk p" id="k2" style="left:520px;top:1700px">direct !</div>
+  <div class="chip" id="c1" style="left:40px;top:760px">🎉 Entre amis</div>
+  <div class="chip" id="c2" style="left:560px;top:960px;background:#7B2D8E">🎤 Un concert</div>
+  <div class="chip" id="c3" style="left:60px;top:1160px;background:#0f8fa3">🍽️ Après dîner</div>
+  <div class="stk c" id="k3" style="left:220px;top:1600px">Des idées sur mesure ✨</div>
+  <div id="secret"><span>LE SECRET 🤫</span></div>
+  <div class="chip" id="d1c" style="left:30px;top:640px">🥂 Entre amis</div>
+  <div class="chip" id="d2c" style="left:600px;top:760px;background:#7B2D8E">🧔 25 ans et +</div>
+  <div class="chip" id="d3c" style="left:40px;top:900px;background:#0f8fa3">💃 Danser</div>
+  <div class="chip" id="d4c" style="left:620px;top:1040px">🎧 Électro</div>
+  <div class="chip" id="d5c" style="left:30px;top:1180px;background:#7B2D8E">🌙 Ce soir</div>
+  <div class="chip" id="d6c" style="left:600px;top:1320px;background:#0f8fa3">🕑 Jusqu'à 2 h</div>
+  <div class="stk" id="k4" style="left:150px;top:1600px">Les clubs faits pour toi 🔥</div>
+</section>
+
+<!-- S3 fin -->
+<section class="scene" id="s3">
+  <div class="w" id="e1" style="top:250px"><span style="background:#FFD93D;color:#1A0F2E">PLUS</span></div>
+  <div class="w" id="e2" style="top:520px"><span style="background:#FF1E8E">D'EXCUSE.</span></div>
+  <div id="logo">Ma<b>City</b></div>
+  <div id="rec"><div><i>1</i>Ce soir</div><div><i>2</i>Quoi faire ce soir</div><div><i>3</i>Trouver ma soirée</div></div>
+  <div id="stores"><img src="assets/badge-app-store-fr.svg"><img src="assets/badge-google-play-fr.png"></div>
+</section>
+<div id="flash"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+var V = /*CUES*/{"a1": 0.15, "a1_end": 2.206, "a2": 2.506, "a2_end": 5.524, "b1": 6.074, "b1_end": 9.795, "c1": 10.495, "c1_end": 12.468, "c2": 12.768, "c2_end": 15.046, "d1": 15.746, "d1_end": 18.05, "d2": 18.5, "d2_end": 19.881, "d3": 20.331, "d3_end": 22.055, "e1": 22.755, "e1_end": 26.59, "DUR": 28.59}/*END*/;
+const DUR = V.DUR;
+
+// ---- moments clés ----
+const W = { w1: [.12, V.a1 + .95], w2: [V.a1 + .85, V.a2 - .05], w3: [V.a1 + 1.2, V.a2 - .05], w4: [V.a2, V.a2 + .75], w5: [V.a2 + .75, V.a2_end + .25] };
+const SEC = [V.a2_end + .2, V.c1 - .25, V.d1 - .25, V.d3_end + .35];
+// zooms (coordonnées dans la capture 828 × 1792) et taps
+const SC = 552 / 828;
+const Z = [
+  { img: 'i1', t: [V.b1 + 1.0, V.b1 + 1.5], tap: V.b1 + 1.85, x: 385, y: 393, s: 2.3 },
+  { img: 'i2', t: [V.c1 + .9, V.c1 + 1.35], tap: V.c1_end + .2, x: 413, y: 857, s: 2.0 },
+  { img: 'i3', t: [V.d2 + .55, V.d2 + .95], tap: V.d2_end + .2, x: 413, y: 1533, s: 1.9 },
+];
+const TAPS = Z.map(z => z.tap);
+const S = { s1: [-1, SEC[0] + .05], s2: [SEC[0] - .05, SEC[3]], s3: [SEC[3] - .05, DUR + 1] };
+const BG = [[0, '#FF1E8E'], [V.a1 + .85, '#7B2D8E'], [V.a1 + 1.2, '#1A0F2E'], [V.a2, '#FFD93D'], [V.a2 + .75, '#E91E63'],
+            [SEC[0], '#E91E63'], [SEC[1], '#6A1B9A'], [SEC[2], '#060B2D'], [SEC[3], '#E91E63'], [V.e1 + 1.3, '#1A0F2E']];
+
+function win(t, a, b, f = .2) { return clamp((t - a) / f) * clamp((b - t) / f); }
+function slam(id, t, a, b, rot = 0) { // arrive énorme, claque, reste, repart en zoom
+  const el = $(id), k = E.back(clamp((t - a) / .28)), o = clamp((t - b) / .15);
+  el.style.opacity = t >= a && t < b + .15 ? clamp((t - a) / .06) * (1 - o) : 0;
+  el.style.transform = `scale(${lerp(2.4, 1, k) * (1 + .6 * o)}) rotate(${rot * (1 - k) + rot * .25}deg)`;
+}
+function pop(id, t, a, b, rot = -4) {
+  const el = $(id), k = E.back(clamp((t - a) / .3));
+  el.style.opacity = t >= a && t < b ? clamp((t - a) / .08) * clamp((b - t) / .12) : 0;
+  el.style.transform = `scale(${k}) rotate(${rot * k}deg)`;
+}
+function flash(t, times) { let f = 0; times.forEach(tt => { if (t >= tt && t < tt + .18) f = Math.max(f, .55 * (1 - (t - tt) / .18)); }); $('flash').style.opacity = f; }
+function emojis(t) {
+  document.querySelectorAll('.em').forEach(e => {
+    const t0 = +e.dataset.t, dx = +e.dataset.dx, dy = +e.dataset.dy, k = clamp((t - t0) / .9);
+    e.style.opacity = t >= t0 && k < 1 ? 1 - k * k : 0;
+    e.style.transform = `translate(${dx * E.out(k)}px, ${dy * E.out(k) + 500 * k * k}px) rotate(${dx * k * .5}deg)`;
+  });
+}
+// bouquets d'emojis aux moments forts
+[[V.a2, '✋🔥⚡'], [Z[0].tap + .05, '⚡🎉🎶'], [Z[1].tap + .05, '🍸✨🎤'], [Z[2].tap + .05, '💃🔥🎧🪩'], [V.e1 + .9, '🎉✨🔥']].forEach(([t0, s], j) => {
+  [...s].filter(c => c.trim()).forEach((c, i) => { for (let r = 0; r < 2; r++) {
+    const e = document.createElement('div'); e.className = 'em'; e.textContent = c;
+    const a = (i * 2 + r) / (s.length * 2) * Math.PI * 2 + j;
+    e.style.left = '490px'; e.style.top = (j === 0 || j === 4 ? 900 : 1100) + 'px';
+    e.dataset.t = t0; e.dataset.dx = Math.cos(a) * (380 + 120 * r); e.dataset.dy = Math.sin(a) * 420 - 200;
+    document.body.appendChild(e); } });
+});
+
+window.render = function (t) {
+  // fond : couleur qui saute, rayons qui tournent, rayures qui défilent
+  let bg = BG[0][1]; BG.forEach(([tt, c]) => { if (t >= tt) bg = c; });
+  $('bg').style.background = bg;
+  $('burst').style.transform = `rotate(${t * 22}deg)`;
+  $('stripes').style.transform = `translate(${(t * 140) % 226}px, 0)`;
+  for (const k in S) $(k).style.opacity = clamp((t - S[k][0]) / .08) * clamp((S[k][1] - t) / .08);
+  flash(t, [.12, V.a2, SEC[0], SEC[1], SEC[2], V.d2 - .1, SEC[3], ...TAPS]);
+
+  // S1
+  slam('w1', t, ...W.w1, -6); slam('w2', t, ...W.w2, 5); slam('w3', t, ...W.w3, -4); slam('w4', t, ...W.w4, 8); slam('w5', t, ...W.w5, -3);
+  [...$('dots3').children].forEach((d, i) => {
+    const a = V.a2 + 1.0 + i * .22, k = E.back(clamp((t - a) / .3));
+    d.style.opacity = t >= a && t < W.w5[1] ? clamp((t - a) / .06) : 0;
+    d.style.transform = `scale(${k}) rotate(${(1 - k) * 180 + (i === 2 ? 12 * Math.sin(t * 14) : 0)}deg)`;
+  });
+
+  // S2 : chiffre + libellé de section
+  [1, 2, 3].forEach(i => {
+    const a = SEC[i - 1], b = SEC[i];
+    slam('n' + i, t, a, b, -10);
+    const lk = E.back(clamp((t - a - .12) / .35)), l = $('l' + i);
+    l.style.opacity = t >= a + .12 && t < b ? 1 : 0; l.style.transform = `translateX(${(1 - lk) * 600}px) rotate(${-3 * lk}deg)`;
+  });
+  // téléphone : arrive en tournant à chaque section, se balance
+  let sec = SEC.filter((s, i) => i < 3 && t >= s).length - 1; sec = Math.max(0, sec);
+  const pk = E.back(clamp((t - SEC[sec] - .05) / .45));
+  $('phone').style.transform = `translateY(${(1 - pk) * 900}px) rotate(${(1 - pk) * (sec % 2 ? -14 : 14) + 2.5 * Math.sin(t * 3)}deg) scale(${1 + .03 * Math.sin(t * 6)})`;
+  // captures + zoom vers le bouton
+  let ring = 0, rx = 0, ry = 0, fop = 0, fx = 0, fy = 0, fs = 1;
+  Z.forEach((z, i) => {
+    const el = $(z.img); el.style.opacity = sec === i ? 1 : 0;
+    // secret : capture Night floutée tant que le secret n'est pas révélé
+    el.style.filter = i === 2 ? `blur(${18 * (1 - clamp((t - V.d2 + .35) / .25))}px)` : 'none';
+    const k = E.io(clamp((t - z.t[0]) / (z.t[1] - z.t[0]))) * (1 - E.io(clamp((t - z.tap - .5) / .35)));
+    const tx = z.x * SC, ty = z.y * SC, s = lerp(1, z.s, k), cx = 276, cy = 560;
+    const ox = lerp(0, cx - tx * z.s, k), oy = lerp(0, cy - ty * z.s, k);
+    el.style.transform = `translate(${ox}px, ${oy}px) scale(${SC * s})`;
+    if (sec === i) {
+      const px = ox + tx * s, py = oy + ty * s;
+      if (t > z.tap - .7 && t < z.tap + .4) {
+        const a = clamp((t - z.tap + .7) / .5); fop = clamp((t - z.tap + .7) / .15) * clamp((z.tap + .4 - t) / .15);
+        fx = lerp(px + 150, px, E.io(a)); fy = lerp(py + 260, py, E.io(a)); fs = 1 - .2 * win(t, z.tap - .05, z.tap + .1, .05);
+      }
+      if (t >= z.tap && t < z.tap + .5) { ring = (t - z.tap) / .5; rx = px; ry = py; }
+    }
+    el.style.width = '828px'; el.style.height = '1792px';
+  });
+  const R = 40 + 110 * E.out(ring);
+  $('ring').style.opacity = ring > 0 ? 1 - ring : 0; $('ring').style.width = $('ring').style.height = 2 * R + 'px';
+  $('ring').style.transform = `translate(${rx - R}px, ${ry - R}px)`;
+  $('finger').style.opacity = fop; $('finger').style.transform = `translate(${fx}px, ${fy}px) scale(${fs})`;
+  // stickers et puces
+  pop('k1', t, Z[0].tap + .2, SEC[1], -4); pop('k2', t, Z[0].tap + .55, SEC[1], 6);
+  pop('c1', t, V.c2 + .05, SEC[2], -5); pop('c2', t, V.c2 + .3, SEC[2], 4); pop('c3', t, V.c2 + .55, SEC[2], -3);
+  pop('k3', t, V.c2 + 1.2, SEC[2], 3);
+  const sk = E.back(clamp((t - V.d1 - .9) / .3)), so = clamp((t - V.d2 + .2) / .15);
+  $('secret').style.opacity = t > V.d1 + .9 && t < V.d2 ? clamp((t - V.d1 - .9) / .06) * (1 - so) : 0;
+  $('secret').style.transform = `scale(${sk * (1 + .04 * Math.sin(t * 18)) * (1 + .8 * so)}) rotate(${-4 * sk}deg)`;
+  ['d1c', 'd2c', 'd3c', 'd4c', 'd5c', 'd6c'].forEach((id, i) => pop(id, t, V.d3 + i * .16, SEC[3], i % 2 ? 4 : -4));
+  pop('k4', t, V.d3 + 1.15, SEC[3], -3);
+  emojis(t);
+
+  // S3
+  const a3 = SEC[3];
+  slam('e1', t, a3 + .05, DUR + 1, -5); slam('e2', t, a3 + .35, DUR + 1, 4);
+  const lk = E.back(clamp((t - V.e1 - .1) / .35)); $('logo').style.opacity = clamp((t - V.e1 - .1) / .1); $('logo').style.transform = `scale(${lk})`;
+  [...$('rec').children].forEach((d, i) => { const k = E.back(clamp((t - V.e1 - .9 - i * .15) / .35)); d.style.opacity = clamp((t - V.e1 - .9 - i * .15) / .1); d.style.transform = `translateX(${(1 - k) * (i % 2 ? 500 : -500)}px)`; });
+  const st = E.back(clamp((t - V.e1 - 1.6) / .4)); $('stores').style.opacity = clamp((t - V.e1 - 1.6) / .15); $('stores').style.transform = `translateY(${(1 - st) * 120}px)`;
+};
+window.DUR = DUR; window.TAPS = TAPS;
+window.HITS = [.12, V.a1 + .85, V.a1 + 1.2, V.a2, V.a2 + .75, SEC[0], SEC[1], SEC[2], V.d2 - .1, SEC[3], SEC[3] + .35, V.e1 + .1];
+</script>
+</body>
+</html>

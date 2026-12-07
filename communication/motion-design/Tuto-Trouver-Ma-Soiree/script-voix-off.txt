@@ -1,0 +1,15 @@
+a1	Il est vingt heures, et tu ne sais toujours pas quoi faire ce soir ?
+a2	MaCity cache trois façons de trouver ta soirée. La troisième, presque personne ne la connaît.
+b1	Un : le bouton Ce soir, en haut de l'accueil.
+b2	Tous les events de la soirée, rangés en concerts, soirées et spectacles.
+b3	Tu fais défiler, tu choisis, tu y vas.
+c1	Deux : la bulle néon, Quoi faire ce soir.
+c2	Trois questions. Avec qui tu sors…
+c3	ce dont tu as envie…
+c4	et à quelle heure.
+c5	Et MaCity te propose des events, des lieux où aller, et même des balades du soir.
+d1	Et la troisième… elle se cache dans la rubrique Night.
+d2	En bas de l'écran : Trouver ma soirée.
+d3	Avec qui, ton âge, l'ambiance, la musique, le jour, et jusqu'à quelle heure.
+d4	Résultat : les clubs et les bars faits pour toi, et les soirées de la période.
+e1	Ce soir, tu as trois boutons, et plus aucune excuse. MaCity, gratuit sur iPhone et Android.

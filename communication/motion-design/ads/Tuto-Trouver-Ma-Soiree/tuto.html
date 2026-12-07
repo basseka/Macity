@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tuto 3 façons de trouver ta soirée</title>
+<style>
+  @font-face { font-family: Inter; src: url(assets/Inter-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Inter; src: url(assets/Inter-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Inter; src: url(assets/Inter-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Black.ttf); font-weight: 900; }
+  :root { --rose: #FF1E8E; --mag: #E91E63; --violet: #6A1B9A; --nuit: #1A0F2E; --nuit2: #0A0514;
+          --cream: #F6F1E6; --ink: #0B1410; --muted: #6B6F66; --dimc: #9CA095; --stroke: rgba(11,20,16,.10);
+          --neon: #FF2D95; --cyan: #22D3EE; --navy: #060B2D; --navy2: #1B2456; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit2); font-family: Inter, sans-serif; color: #fff; }
+  #bg { position: absolute; inset: 0; background: radial-gradient(ellipse 120% 70% at 50% 110%, #2a0f3d 0%, #140a24 45%, #0A0514 80%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(140px); opacity: .45; }
+  #b1 { width: 800px; height: 800px; background: #FF1E8E; }
+  #b2 { width: 760px; height: 760px; background: #6d28d9; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .line { opacity: 0; }
+  .kick { font: 800 32px Inter; letter-spacing: .2em; text-transform: uppercase; color: var(--rose); }
+  .big { font: 900 136px/0.98 Inter; letter-spacing: -.03em; }
+  .grad { background: linear-gradient(90deg, #FF1E8E, #FF6FB5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font: 600 44px/1.35 Inter; color: rgba(255,255,255,.92); }
+
+  /* S1 accroche : l'horloge et les 3 cartes mystère */
+  #clock { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font: 900 250px/1 Inter; letter-spacing: -.02em; color: #fff; text-shadow: 0 0 30px rgba(255,45,149,.9), 0 0 90px rgba(255,45,149,.6); }
+  #clock span { display: inline-block; }
+  #s1 .in { position: absolute; left: 80px; right: 80px; top: 520px; }
+  #mys { position: absolute; left: 80px; right: 80px; top: 1170px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+  .mc { height: 300px; border-radius: 36px; background: rgba(255,255,255,.07); border: 3px solid rgba(255,255,255,.18); display: grid; place-items: center; font: 900 150px Inter; color: rgba(255,255,255,.9); position: relative; opacity: 0; }
+  .mc.q { border-color: var(--rose); color: var(--rose); background: rgba(255,30,142,.12); box-shadow: 0 0 60px rgba(255,30,142,.45); }
+  .mc small { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font: 800 24px Inter; letter-spacing: .12em; color: rgba(255,255,255,.75); }
+  #s1 .badge { position: absolute; left: 0; right: 0; top: 1540px; text-align: center; }
+  #s1 .badge span { display: inline-block; font: 800 30px/1 Inter; letter-spacing: .14em; text-transform: uppercase; background: #fff; color: var(--nuit); padding: 16px 26px; border-radius: 999px; }
+
+  /* En-têtes de façon */
+  .head { position: absolute; left: 80px; right: 80px; top: 120px; }
+  .head .big { font-size: 100px; margin-top: 16px; }
+  #dots { position: absolute; left: 80px; top: 470px; display: flex; gap: 12px; }
+  #dots i { width: 90px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.18); }
+  #dots i.on { background: var(--rose); }
+
+  /* Téléphone */
+  #phone { position: absolute; left: 230px; top: 540px; width: 620px; height: 1300px; border-radius: 76px; background: #111; padding: 16px; box-shadow: 0 0 0 3px #2c2438, 0 50px 140px rgba(0,0,0,.7), 0 0 120px rgba(255,30,142,.18); }
+  #screen { width: 588px; height: 1268px; border-radius: 62px; background: var(--cream); overflow: hidden; position: relative; color: var(--ink); }
+  .scr { position: absolute; inset: 0; opacity: 0; z-index: 1; background: var(--cream); overflow: hidden; }
+  .scr.tr { background: transparent; }
+  .sb { position: absolute; left: 44px; right: 44px; top: 18px; display: flex; justify-content: space-between; font: 700 20px Inter; color: var(--ink); z-index: 6; }
+  .sb.w { color: #fff; }
+  .island { position: absolute; left: 224px; top: 14px; width: 140px; height: 36px; border-radius: 20px; background: #000; z-index: 30; }
+
+  /* Accueil */
+  #homeIn { position: absolute; left: 0; right: 0; top: 0; }
+  .prof { position: absolute; left: 26px; right: 26px; top: 66px; display: flex; align-items: center; gap: 14px; }
+  .prof .av { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #FF6FB5, #7B2D8E); display: grid; place-items: center; font: 800 24px Inter; color: #fff; }
+  .prof b { display: block; font: 800 24px Inter; }
+  .prof span { display: block; font: 600 18px Inter; color: var(--muted); }
+  .mlive { margin-left: auto; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 10px 0 16px; border-radius: 999px; background: #fff; border: 1px solid rgba(26,15,46,.08); box-shadow: 0 3px 12px rgba(0,0,0,.08); font: 700 17px Inter; color: var(--nuit); }
+  .mlive i { width: 12px; height: 12px; border-radius: 50%; background: #FBBF24; box-shadow: 0 0 9px #FBBF24; }
+  .mlive em { font-style: normal; min-width: 30px; height: 30px; border-radius: 15px; background: var(--mag); color: #fff; display: grid; place-items: center; font: 800 16px Inter; padding: 0 8px; }
+  .search { position: absolute; left: 26px; right: 26px; top: 146px; height: 62px; border-radius: 31px; background: #fff; border: 1px solid rgba(11,20,16,.1); box-shadow: 0 4px 14px rgba(0,0,0,.06); display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 500 19px Inter; color: var(--dimc); }
+  .band { position: absolute; left: 18px; right: 18px; top: 226px; height: 96px; border-radius: 26px; background: radial-gradient(circle at 90% 0%, rgba(255,30,142,.55), transparent 50%), radial-gradient(circle at 10% 100%, rgba(123,45,142,.6), transparent 55%), #2e1a45; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+  .bp { flex: 2; height: 54px; border-radius: 27px; background: linear-gradient(90deg, #FFC93C, #FBBF24); color: #2A1E06; font: 800 18px Inter; display: grid; place-items: center; }
+  .bq { flex: 1.5; height: 54px; border-radius: 27px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; font: 700 16px Inter; display: grid; place-items: center; white-space: nowrap; }
+  .qpills { position: absolute; left: 18px; top: 340px; display: flex; gap: 9px; }
+  .qp { display: flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 999px; background: #fff; border: 3px solid rgba(26,11,38,.08); font: 700 19px Inter; color: #6B5A7C; }
+  .qp svg { width: 19px; height: 19px; }
+  .qp.on { background: #E8177A; color: #fff; border-color: #2E1A45; }
+  .boost { position: absolute; left: 18px; right: 18px; top: 412px; height: 300px; border-radius: 28px; overflow: hidden; background: linear-gradient(135deg, #3b1d6e 0%, #FF1E8E 100%); }
+  .boost::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.8)); }
+  .boost .gold { position: absolute; left: 18px; top: 18px; z-index: 2; padding: 7px 13px; border-radius: 999px; background: #C79A3E; color: #2A1E06; font: 800 15px Inter; letter-spacing: .06em; }
+  .boost .t { position: absolute; left: 22px; right: 22px; bottom: 20px; z-index: 2; color: #fff; }
+  .boost .t b { display: block; font: 800 30px/1.1 Inter; }
+  .boost .t span { display: block; margin-top: 6px; font: 600 18px Inter; opacity: .85; }
+  .lights { position: absolute; inset: 0; }
+  .lights i { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .bubbles { position: absolute; left: 0; right: 0; top: 744px; height: 220px; display: flex; gap: 26px; padding-left: 34px; align-items: flex-start; }
+  .bub { width: 112px; text-align: center; font: 700 16px/1.2 Inter; color: var(--nuit); }
+  .bub .c { width: 104px; height: 104px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 44px; border: 1px solid rgba(0,0,0,.13); box-shadow: 0 3px 8px rgba(0,0,0,.13); }
+  #neonB { width: 168px; }
+  #neonDisc { position: relative; width: 150px; height: 150px; margin: 0 auto 10px; }
+  #neonDisc .halo { position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle at 50% 75%, rgba(255,45,149,.45), rgba(255,45,149,0) 65%); }
+  #neonDisc .disc { position: absolute; inset: 0; border-radius: 50%; background: #120626; border: 4px solid var(--neon); box-shadow: 0 0 14px rgba(255,45,149,.55), inset 0 0 18px rgba(255,45,149,.15); }
+  #neonDisc .ring { position: absolute; inset: 14px; border-radius: 50%; border: 2px solid var(--cyan); box-shadow: 0 0 10px rgba(34,211,238,.5); }
+  #neonDisc .ico { position: absolute; inset: 0; display: grid; place-items: center; }
+  #neonDisc .ico svg { width: 64px; height: 64px; filter: drop-shadow(0 0 6px #fff); }
+  #neonDisc .cnt { position: absolute; right: -2px; top: 2px; min-width: 40px; height: 40px; border-radius: 20px; background: var(--mag); color: #fff; font: 800 18px Inter; display: grid; place-items: center; border: 3px solid var(--cream); }
+  #neonB b { font: 800 19px/1.2 Inter; color: #1A1533; }
+  .tiles { position: absolute; left: 18px; right: 18px; top: 990px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .tile { height: 112px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: 800 16px Inter; color: #fff; }
+  .tile span { font-size: 36px; }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #fff; border-top: 1px solid rgba(0,0,0,.07); display: grid; grid-template-columns: repeat(5, 1fr); padding: 14px 6px 0; z-index: 4; }
+  .nav div { text-align: center; font: 600 16px Inter; color: #8C8597; }
+  .nav svg { display: block; margin: 0 auto 6px; width: 34px; height: 34px; }
+  .nav .plus { width: 56px; height: 56px; margin: -4px auto 4px; border-radius: 50%; background: linear-gradient(135deg, #FF1E6E, #FF5A93); display: grid; place-items: center; box-shadow: 0 8px 26px rgba(255,30,110,.45); }
+  .nav .plus svg { width: 30px; height: 30px; margin: 0; }
+  .nav .act { color: var(--mag); }
+
+  /* Page « Ce soir » */
+  #scTonight { background: #fff; }
+  .appbar { position: absolute; left: 0; right: 0; top: 0; height: 134px; padding: 64px 26px 0; display: flex; align-items: center; gap: 18px; font: 800 28px Inter; color: #15121C; background: #fff; z-index: 3; border-bottom: 1px solid #EEE8F2; }
+  .appbar svg { width: 32px; height: 32px; }
+  #tnIn { position: absolute; left: 0; right: 0; top: 134px; padding: 10px 22px; }
+  .sec { display: flex; align-items: center; gap: 10px; margin: 22px 4px 12px; font: 800 18px Inter; letter-spacing: .12em; color: var(--mag); }
+  .sec em { font-style: normal; color: #8C8597; letter-spacing: 0; }
+  .ev { display: grid; grid-template-columns: 124px 1fr; gap: 16px; align-items: center; padding: 12px; border-radius: 22px; background: #fff; border: 1px solid #EEE8F2; box-shadow: 0 4px 14px rgba(26,15,46,.06); margin-bottom: 12px; }
+  .ev .th { width: 124px; height: 124px; border-radius: 16px; position: relative; overflow: hidden; display: grid; place-items: center; font-size: 48px; }
+  .ev b { display: block; font: 800 22px/1.2 Inter; color: #15121C; }
+  .ev span { display: block; margin-top: 6px; font: 600 17px Inter; color: #6B6880; }
+  .ev .hr { display: inline-block; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: rgba(233,30,99,.1); color: var(--mag); font: 800 16px Inter; }
+
+  /* Feuilles questionnaire */
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+  .qs { position: absolute; left: 0; right: 0; bottom: 0; height: 1166px; background: var(--cream); border-radius: 36px 36px 0 0; overflow: hidden; }
+  .qs .handle { width: 54px; height: 6px; border-radius: 3px; background: var(--stroke); margin: 14px auto 0; }
+  .qh { display: flex; align-items: center; gap: 14px; padding: 12px 28px 8px 18px; font: 800 23px Inter; color: var(--ink); }
+  .qh svg { width: 36px; height: 36px; }
+  .qh .n { margin-left: auto; font: 600 18px Inter; color: var(--muted); }
+  #scQ1, #scQ2 { z-index: 3; }
+  .panel { position: absolute; left: 0; right: 0; top: 92px; bottom: 110px; padding: 10px 26px; opacity: 0; }
+  .panel.res { bottom: 0; overflow: hidden; }
+  .panel h3 { font: 800 28px Inter; color: var(--ink); margin-top: 6px; }
+  .panel p.s { font: 500 19px/1.4 Inter; color: var(--muted); margin: 8px 0 22px; }
+  .o { display: grid; grid-template-columns: 44px 1fr 36px; gap: 18px; align-items: center; padding: 19px 22px; border-radius: 26px; background: #fff; border: 1.5px solid var(--stroke); margin-bottom: 14px; color: var(--ink); }
+  .o .e { font-size: 33px; text-align: center; }
+  .o b { display: block; font: 800 21px Inter; }
+  .o span { display: block; margin-top: 3px; font: 500 16px Inter; color: var(--muted); }
+  .o .ck { width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--dimc); }
+  .o.on { background: var(--mag); border-color: var(--mag); color: #fff; box-shadow: 0 10px 26px rgba(233,30,99,.35); }
+  .o.on span { color: rgba(255,255,255,.75); }
+  .o.on .ck { border: none; background: var(--violet); display: grid; place-items: center; }
+  .o.on .ck::after { content: ''; width: 9px; height: 16px; border: solid #fff; border-width: 0 3.5px 3.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .qf { position: absolute; left: 26px; right: 26px; bottom: 38px; height: 70px; border-radius: 35px; display: grid; place-items: center; font: 800 22px Inter; background: var(--stroke); color: var(--dimc); }
+  .qf.ok { background: var(--mag); color: #fff; box-shadow: 0 10px 26px rgba(233,30,99,.35); }
+  .rh { font: 800 28px Inter; color: var(--ink); margin: 6px 0 4px; }
+  .eyb { margin: 20px 0 10px; font: 800 17px Inter; letter-spacing: .12em; color: var(--mag); }
+  .subl { font: 700 17px Inter; color: var(--muted); margin: 4px 0 10px; }
+  .card { display: grid; grid-template-columns: 116px 1fr; gap: 16px; align-items: center; padding: 12px; border-radius: 22px; background: #fff; border: 1px solid var(--stroke); margin-bottom: 12px; color: var(--ink); }
+  .card .th { width: 116px; height: 116px; border-radius: 16px; display: grid; place-items: center; font-size: 46px; position: relative; overflow: hidden; }
+  .card b { display: block; font: 800 21px/1.2 Inter; }
+  .card span { display: block; margin-top: 5px; font: 600 16px/1.35 Inter; color: var(--muted); }
+  .card .go { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 7px 16px; border-radius: 999px; background: var(--mag); color: #fff; font: 800 16px Inter; }
+  .card .tag { display: inline-block; margin-top: 8px; margin-right: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(233,30,99,.1); color: var(--mag); font: 800 14px Inter; }
+  .alltn { font: 800 18px Inter; letter-spacing: .06em; color: var(--ink); padding: 14px 18px; border-radius: 18px; background: rgba(233,30,99,.12); margin: 6px 0 12px; }
+
+  /* Rubrique Night */
+  #scNight { background: var(--cream); }
+  #nIn { position: absolute; left: 0; right: 0; top: 0; }
+  .nhero { position: absolute; left: 0; right: 0; top: 0; height: 520px; background: radial-gradient(circle at 85% 20%, rgba(255,45,149,.35), transparent 45%), radial-gradient(circle at 10% 90%, rgba(34,211,238,.18), transparent 45%), linear-gradient(160deg, var(--navy2), var(--navy)); border-radius: 0 0 40px 40px; color: #fff; padding: 96px 30px 0; }
+  .nhero .back { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+  .nhero .eb { margin-top: 26px; display: flex; justify-content: space-between; font: 800 16px Inter; letter-spacing: .2em; color: #FF6FB5; }
+  .nhero h2 { font: 900 110px/1 Inter; letter-spacing: -.04em; margin-top: 14px; }
+  .nhero p { font: 600 21px/1.4 Inter; color: rgba(255,255,255,.8); margin-top: 14px; width: 440px; }
+  .nchips { position: absolute; left: 22px; top: 548px; display: flex; gap: 10px; white-space: nowrap; }
+  .nchip { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--stroke); font: 700 18px Inter; color: var(--ink); }
+  .nsec { position: absolute; left: 26px; top: 636px; font: 800 26px Inter; color: var(--ink); }
+  .ngrid { position: absolute; left: 22px; right: 22px; top: 690px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .nv { height: 250px; border-radius: 24px; position: relative; overflow: hidden; }
+  .nv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.8)); }
+  .nv b { position: absolute; left: 16px; right: 16px; bottom: 36px; z-index: 2; font: 800 20px Inter; color: #fff; }
+  .nv span { position: absolute; left: 16px; bottom: 14px; z-index: 2; font: 600 15px Inter; color: rgba(255,255,255,.8); }
+  #nBtn { position: absolute; left: 0; right: 0; bottom: 148px; display: flex; justify-content: center; z-index: 5; }
+  #nBtn div { display: flex; align-items: center; gap: 12px; padding: 13px 24px 13px 26px; border-radius: 999px; background: linear-gradient(135deg, #E91E63, #6A1B9A 70%, #3b0d5e); border: 3px solid #fff; box-shadow: 0 10px 30px rgba(233,30,99,.6), 0 0 40px rgba(233,30,99,.35); font: 800 23px Inter; color: #fff; }
+  #nBtn svg { width: 26px; height: 26px; }
+
+  /* Doigt */
+  #finger { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: rgba(255,255,255,.55); border: 4px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; z-index: 40; }
+  #ripple { position: absolute; left: 0; top: 0; border-radius: 50%; border: 5px solid var(--mag); opacity: 0; z-index: 39; }
+
+  /* Bulles explicatives hors téléphone */
+  .callout { position: absolute; padding: 24px 32px; border-radius: 32px; background: linear-gradient(135deg, #FF1E8E, #C2187A); box-shadow: 0 26px 70px rgba(255,30,142,.5); font: 800 34px/1.2 Inter; opacity: 0; z-index: 50; }
+  .callout small { display: block; font: 600 25px/1.3 Inter; opacity: .92; margin-top: 6px; }
+  .callout.l { left: 30px; } .callout.r { right: 30px; }
+  .secret { position: absolute; left: 80px; top: 470px; font: 800 26px Inter; letter-spacing: .14em; color: #FFD93D; opacity: 0; }
+
+  /* S3 fin */
+  #s3 .in { position: absolute; left: 70px; right: 70px; top: 200px; text-align: center; }
+  #s3 .big { font-size: 128px; }
+  #recap { margin: 80px auto 0; display: grid; gap: 22px; text-align: left; width: 900px; }
+  .rc { display: grid; grid-template-columns: 84px 1fr; gap: 26px; align-items: center; padding: 22px 28px; border-radius: 30px; background: rgba(255,255,255,.08); }
+  .rc i { font-style: normal; width: 84px; height: 84px; border-radius: 50%; background: var(--rose); display: grid; place-items: center; font: 900 42px Inter; }
+  .rc b { display: block; font: 800 40px Inter; }
+  .rc span { display: block; margin-top: 4px; font: 600 27px Inter; color: rgba(255,255,255,.75); }
+  #s3 .sub { margin-top: 70px; }
+  #stores { display: flex; justify-content: center; align-items: center; gap: 34px; margin-top: 40px; }
+  #stores img { height: 112px; display: block; }
+  #credits { position: absolute; left: 60px; right: 60px; bottom: 50px; text-align: center; font: 500 19px/1.4 Inter; color: rgba(255,255,255,.5); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div>
+
+<!-- S1 accroche -->
+<section class="scene" id="s1">
+  <div id="clock" class="line"><span id="ck">19:59</span></div>
+  <div class="in">
+    <div class="big line" id="s1t1">Ce soir,</div>
+    <div class="big grad line" id="s1t2">tu fais quoi ?</div>
+    <p class="sub line" id="s1s">3 façons de trouver dans MaCity.<br>La 3<sup>e</sup>, presque personne ne la connaît.</p>
+  </div>
+  <div id="mys"><div class="mc" id="m1">1<small>CONNU</small></div><div class="mc" id="m2">2<small>CONNU</small></div><div class="mc q" id="m3">?<small>SECRET</small></div></div>
+  <div class="badge line" id="s1b"><span>Tuto · Trouver ta soirée</span></div>
+</section>
+
+<!-- S2 tuto téléphone -->
+<section class="scene" id="s2">
+  <div class="head" id="h1"><div class="kick">Façon 1 / 3</div><div class="big">Le bouton <span class="grad">Ce soir</span></div></div>
+  <div class="head" id="h2"><div class="kick">Façon 2 / 3</div><div class="big">Quoi faire <span class="grad">ce soir</span></div></div>
+  <div class="head" id="h3"><div class="kick">Façon 3 / 3 · la secrète</div><div class="big">Trouver <span class="grad">ma soirée</span></div></div>
+  <div id="dots"><i></i><i></i><i></i></div>
+
+  <div id="phone"><div id="screen">
+    <div class="island"></div>
+
+    <!-- Accueil -->
+    <div class="scr" id="scHome">
+      <div class="sb"><span>20:00</span><span>5G ▮▮▮</span></div>
+      <div id="homeIn">
+        <div class="prof"><div class="av">L</div><div><b>Salut Léo 👋</b><span>Toulouse ▾</span></div><div class="mlive"><i></i>Map Live<em>14</em></div></div>
+        <div class="search"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9CA095" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Rechercher un événement…</div>
+        <div class="band"><div class="bp">⚡ Les bons plans</div><div class="bq">🔒 Events privés</div><div class="bq">✉️ Invitations</div></div>
+        <div class="qpills">
+          <div class="qp on"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z"/></svg>À la une</div>
+          <div class="qp"><svg viewBox="0 0 24 24" fill="none" stroke="#E8177A" stroke-width="2.8"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Top</div>
+          <div class="qp" id="pTonight"><svg viewBox="0 0 24 24" fill="#E8177A"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4 8.5 8.5 0 1 0 20 15.3z"/></svg>Ce soir</div>
+          <div class="qp"><svg viewBox="0 0 24 24" fill="#E8177A"><path d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg>Offres</div>
+        </div>
+        <div class="boost"><div class="lights" data-n="1"></div><div class="gold">★ À LA UNE</div><div class="t"><b>Nuit électro · Warehouse</b><span>Ce soir · 23:00 · Le Hangar 31</span></div></div>
+        <div class="bubbles">
+          <div class="bub" id="neonB"><div id="neonDisc"><div class="halo" id="nHalo"></div><div class="disc"></div><div class="ring"></div><div class="ico"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 3h10l-4 7v6h3v2H8v-2h3v-6z"/><circle cx="18" cy="17" r="2.2" fill="#22D3EE"/><path d="M19.6 17V7h-1.4v10z" fill="#22D3EE"/></svg></div><div class="cnt">27</div></div><b>Quoi faire ce soir</b></div>
+          <div class="bub"><div class="c" style="background:#1F3A93">📻</div>Radio FMR</div>
+          <div class="bub"><div class="c" style="background:#F2B548">📰</div>Le Mag</div>
+        </div>
+        <div class="tiles">
+          <div class="tile" style="background:#0F3D2E"><span>🍽️</span>Food</div>
+          <div class="tile" id="tNight" style="background:linear-gradient(160deg,#1B2456,#060B2D)"><span>🌙</span>Night</div>
+          <div class="tile" style="background:#7B2D8E"><span>🎭</span>Culture</div>
+          <div class="tile" style="background:#F59E0B"><span>🧸</span>Famille</div>
+          <div class="tile" style="background:#2563EB"><span>⚽</span>Sport</div>
+        </div>
+      </div>
+      <div class="nav" id="nav1"></div>
+    </div>
+
+    <!-- Page Ce soir -->
+    <div class="scr" id="scTonight">
+      <div class="sb"><span>20:00</span><span>5G ▮▮▮</span></div>
+      <div class="appbar"><svg viewBox="0 0 24 24" fill="none" stroke="#15121C" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Ce soir</div>
+      <div id="tnIn">
+        <div class="sec">🎤 CONCERTS <em>· 6</em></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#0f3b5c,#7B2D8E)">🎷</div><div><b>Jazz manouche au bord du canal</b><span>Le Petit Quai</span><i class="hr" style="font-style:normal">21:00</i></div></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#1A0F2E,#E91E63)">🎤</div><div><b>Open mic rap FR</b><span>La Cave à Sons</span><i class="hr" style="font-style:normal">20:30</i></div></div>
+        <div class="sec">🕺 SOIRÉES <em>· 9</em></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#3b1d6e,#FF1E8E)">🎧</div><div><b>Nuit électro · Warehouse</b><span>Le Hangar 31</span><i class="hr" style="font-style:normal">23:00</i></div></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#FF6B00,#E91E63)">💃</div><div><b>Soirée latino</b><span>La Rumba</span><i class="hr" style="font-style:normal">22:00</i></div></div>
+        <div class="sec">🎭 SPECTACLES <em>· 4</em></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#F2B548,#E64A8F)">😂</div><div><b>Plateau stand-up</b><span>Le Comptoir du Rire</span><i class="hr" style="font-style:normal">20:30</i></div></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#2563EB,#6A1B9A)">🩰</div><div><b>Danse contemporaine</b><span>Salle Garonne</span><i class="hr" style="font-style:normal">21:00</i></div></div>
+        <div class="sec">✨ AUTRES SORTIES <em>· 8</em></div>
+        <div class="ev"><div class="th" style="background:linear-gradient(135deg,#0F3D2E,#22D3EE)">🎬</div><div><b>Ciné plein air</b><span>Jardin des Plantes</span><i class="hr" style="font-style:normal">21:30</i></div></div>
+      </div>
+    </div>
+
+    <!-- Questionnaire « Quoi faire ce soir » -->
+    <div class="scr tr" id="scQ1">
+      <div class="dim" id="q1Dim"></div>
+      <div class="qs" id="q1S">
+        <div class="handle"></div>
+        <div class="qh"><svg id="q1X" viewBox="0 0 24 24" fill="none" stroke="#0B1410" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>Quoi faire ce soir<span class="n" id="q1N">1 / 3</span></div>
+        <div class="panel" id="q1p0"><h3>Tu sors avec qui ?</h3><p class="s">On adapte les idées à ta soirée.</p>
+          <div class="o"><div class="e">🙋</div><div><b>Solo</b><span>Juste moi</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">💑</div><div><b>En couple</b><span>Une soirée à deux</span></div><div class="ck"></div></div>
+          <div class="o" id="a1o"><div class="e">🎉</div><div><b>Entre amis</b><span>En bande</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">👨‍👩‍👧</div><div><b>En famille</b><span>Avec les enfants</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q1p1"><h3>Envie de quoi ?</h3><p class="s">Plusieurs choix possibles.</p>
+          <div class="o" id="a2o"><div class="e">🎤</div><div><b>Un concert</b><span>Du live ce soir</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🕺</div><div><b>Une soirée</b><span>Club, DJ, danser</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🍸</div><div><b>Boire un cocktail</b><span>Bars à cocktails et bars de nuit</span></div><div class="ck"></div></div>
+          <div class="o" id="a2b"><div class="e">🌙</div><div><b>Se promener</b><span>Balades du soir dans la ville</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎳</div><div><b>Une activité nocturne</b><span>Escape game, bowling, cinéma…</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎭</div><div><b>Un spectacle</b><span>Théâtre, humour, danse</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q1p2"><h3>Quand ?</h3><p class="s">On cherche ce qui colle à ton horaire.</p>
+          <div class="o"><div class="e">⚡</div><div><b>Maintenant</b><span>Dans les 2 prochaines heures</span></div><div class="ck"></div></div>
+          <div class="o" id="a3o"><div class="e">🍽️</div><div><b>Après dîner</b><span>Entre 20 h et 22 h 30</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🌃</div><div><b>Tard dans la nuit</b><span>À partir de 22 h</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel res" id="q1r"><div id="q1rIn">
+          <div class="rh">Ta soirée à Toulouse</div>
+          <div class="eyb">🎤 UN CONCERT</div>
+          <div class="subl">Ce soir</div>
+          <div class="card"><div class="th" style="background:linear-gradient(135deg,#0f3b5c,#7B2D8E)">🎷</div><div><b>Jazz manouche au bord du canal</b><span>21:00 · Le Petit Quai</span></div></div>
+          <div class="subl">Où aller</div>
+          <div class="card"><div class="th" style="background:linear-gradient(135deg,#1A0F2E,#7B2D8E)">🎸</div><div><b>La Cave à Sons</b><span>Bar concert · Saint-Cyprien</span></div></div>
+          <div class="eyb">🌙 SE PROMENER</div>
+          <div class="card" id="walkC"><div class="th" style="background:linear-gradient(160deg,#1B2456,#0f3b5c)">🌉</div><div><b>Les quais illuminés</b><span>Départ : Place de la Daurade<br>45 min</span><i class="go" style="font-style:normal">📍 Y aller</i></div></div>
+        </div></div>
+        <div class="qf" id="q1F">Suivant</div>
+      </div>
+    </div>
+
+    <!-- Rubrique Night -->
+    <div class="scr" id="scNight">
+      <div id="nIn">
+        <div class="nhero">
+          <div class="back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="eb"><span>RUBRIQUE</span><span>AFTER</span></div>
+          <h2>Nuit.</h2>
+          <p>Clubs, bars, soirées : la ville change de visage.</p>
+        </div>
+        <div class="nchips"><div class="nchip">🎉 Discothèque</div><div class="nchip">🌃 Bar de nuit</div><div class="nchip">🍸 Cocktails</div><div class="nchip">💨 Chicha</div></div>
+        <div class="nsec">Où sortir</div>
+        <div class="ngrid">
+          <div class="nv" style="background:linear-gradient(135deg,#3b1d6e,#FF1E8E)"><b>Le Hangar 31</b><span>Discothèque</span></div>
+          <div class="nv" style="background:linear-gradient(135deg,#0f3b5c,#22D3EE)"><b>Neon Room</b><span>Bar de nuit</span></div>
+          <div class="nv" style="background:linear-gradient(135deg,#F2B548,#E64A8F)"><b>La Terrasse Rose</b><span>Cocktails</span></div>
+          <div class="nv" style="background:linear-gradient(135deg,#1A0F2E,#6A1B9A)"><b>Le Velvet</b><span>Discothèque</span></div>
+        </div>
+      </div>
+      <div class="sb w"><span>20:01</span><span>5G ▮▮▮</span></div>
+      <div id="nBtn"><div id="nBtnIn">🕺 Trouver ma soirée <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      <div class="nav" id="nav2"></div>
+    </div>
+
+    <!-- Questionnaire « Trouver ma soirée » -->
+    <div class="scr tr" id="scQ2">
+      <div class="dim" id="q2Dim"></div>
+      <div class="qs" id="q2S">
+        <div class="handle"></div>
+        <div class="qh"><svg viewBox="0 0 24 24" fill="none" stroke="#0B1410" stroke-width="2.4" id="q2Ic"><path d="M6 6l12 12M18 6L6 18"/></svg>Trouver ma soirée<span class="n" id="q2N">1 / 6</span></div>
+        <div class="panel" id="q2p0"><h3>Tu sors avec qui ?</h3><p class="s">On adapte les lieux à ta soirée.</p>
+          <div class="o"><div class="e">🙋</div><div><b>Solo</b><span>Envie de faire des rencontres</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">💑</div><div><b>En couple</b><span>Un date, un verre à deux</span></div><div class="ck"></div></div>
+          <div class="o" id="n0"><div class="e">🥂</div><div><b>Entre amis</b><span>Une soirée entre potes</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎊</div><div><b>En grosse bande</b><span>Anniversaire, EVJF, EVG…</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q2p1"><h3>Tu as quel âge ?</h3><p class="s">Certains lieux visent une tranche d'âge.</p>
+          <div class="o"><div class="e">🧑</div><div><b>Moins de 25 ans</b><span>18 à 24 ans</span></div><div class="ck"></div></div>
+          <div class="o" id="n1"><div class="e">🧔</div><div><b>25 ans et plus</b><span>Des lieux pour les plus de 25 ans</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q2p2"><h3>Quelle ambiance ?</h3><p class="s">Plusieurs choix possibles.</p>
+          <div class="o"><div class="e">🍸</div><div><b>Un verre au calme</b><span>Bars à cocktails, pubs, bars à vin</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🍻</div><div><b>Un bar qui bouge</b><span>Bars de nuit, ambiance festive</span></div><div class="ck"></div></div>
+          <div class="o" id="n2"><div class="e">💃</div><div><b>Danser</b><span>Clubs et discothèques</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎤</div><div><b>Un concert</b><span>Live et salles de concert</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎉</div><div><b>Une soirée à thème</b><span>Afterworks, soirées spéciales, karaokés</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q2p3"><h3>Quelle musique ?</h3><p class="s">Plusieurs choix possibles. Sans choix, on te propose de tout.</p>
+          <div class="o" id="n3"><div class="e">🎧</div><div><b>Électro / Techno</b><span>House, techno, électro</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎤</div><div><b>Hip-hop / R&amp;B / Afro</b><span>Rap, R&amp;B, afrobeats, dancehall</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">💃</div><div><b>Latino / Reggaeton</b><span>Reggaeton, salsa, bachata</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎶</div><div><b>Généraliste / Hits</b><span>Tubes du moment, années 80 à 2000</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎸</div><div><b>Rock / Indie</b><span>Rock, indie, pop-rock</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q2p4"><h3>C'est pour quand ?</h3><p class="s">On te montre les soirées de la période.</p>
+          <div class="o" id="n4"><div class="e">🌙</div><div><b>Ce soir</b></div><div class="ck"></div></div>
+          <div class="o"><div class="e">📅</div><div><b>Demain soir</b></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🎉</div><div><b>Ce week-end</b><span>Vendredi, samedi et dimanche</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel" id="q2p5"><h3>Jusqu'à quelle heure ?</h3><p class="s">On privilégie les lieux qui ferment à cette heure-là.</p>
+          <div class="o"><div class="e">🛌</div><div><b>Pas trop tard</b><span>Rentrer vers minuit, 1 h</span></div><div class="ck"></div></div>
+          <div class="o" id="n5"><div class="e">🕑</div><div><b>Jusqu'à 2 h</b><span>La soirée classique</span></div><div class="ck"></div></div>
+          <div class="o"><div class="e">🌅</div><div><b>Toute la nuit</b><span>Jusqu'au petit matin</span></div><div class="ck"></div></div>
+        </div>
+        <div class="panel res" id="q2r"><div id="q2rIn">
+          <div class="rh">Ta soirée à Toulouse</div>
+          <div class="eyb">💃 LES ÉTABLISSEMENTS</div>
+          <div class="card"><div class="th" style="background:linear-gradient(135deg,#3b1d6e,#FF1E8E)">🎧</div><div><b>Le Hangar 31</b><span>Discothèque · ferme à 2 h</span><i class="tag" style="font-style:normal">Électro</i><i class="tag" style="font-style:normal">25 ans et +</i></div></div>
+          <div class="card"><div class="th" style="background:linear-gradient(135deg,#1A0F2E,#6A1B9A)">🪩</div><div><b>Le Velvet</b><span>Discothèque · ferme à 2 h</span><i class="tag" style="font-style:normal">House</i></div></div>
+          <div class="card"><div class="th" style="background:linear-gradient(135deg,#0f3b5c,#22D3EE)">🍸</div><div><b>Neon Room</b><span>Bar de nuit · DJ dès 22 h</span></div></div>
+          <div class="eyb">🌙 LES SOIRÉES DE LA PÉRIODE</div>
+          <div class="alltn">🌙  CE SOIR · 12</div>
+          <div class="card"><div class="th" style="background:linear-gradient(135deg,#3b1d6e,#FF1E8E)">🎧</div><div><b>Nuit électro · Warehouse</b><span>23:00 · Le Hangar 31</span></div></div>
+        </div></div>
+        <div class="qf" id="q2F">Suivant</div>
+      </div>
+    </div>
+
+    <div id="ripple"></div><div id="finger"></div>
+  </div></div>
+
+  <div class="callout r" id="co1" style="top:1180px;width:360px">Tout ce soir<small>concerts, soirées, spectacles</small></div>
+  <div class="callout l" id="co2" style="top:1260px;width:360px">3 questions<small>et c'est tout</small></div>
+  <div class="callout r" id="co3" style="top:1380px;width:400px">Balades du soir<small>pensées pour ta ville</small></div>
+  <div class="callout l" id="co4" style="top:1500px;width:400px">Dans Night<small>en bas de l'écran</small></div>
+  <div class="callout r" id="co5" style="top:1140px;width:380px">6 questions<small>15 secondes chrono</small></div>
+  <div class="callout l" id="co6" style="top:1300px;width:400px">Les lieux faits<small>pour toi, ce soir</small></div>
+</section>
+
+<!-- S3 fin -->
+<section class="scene" id="s3">
+  <div class="in">
+    <div class="big line" id="s3t">3 boutons.<br><span class="grad">0 excuse.</span></div>
+    <div id="recap">
+      <div class="rc line" id="r1"><i>1</i><div><b>Ce soir</b><span>tous les events de la soirée</span></div></div>
+      <div class="rc line" id="r2"><i>2</i><div><b>Quoi faire ce soir</b><span>3 questions, des idées sur mesure</span></div></div>
+      <div class="rc line" id="r3"><i>3</i><div><b>Trouver ma soirée</b><span>dans Night : les lieux faits pour toi</span></div></div>
+    </div>
+    <p class="sub line" id="s3s">MaCity · gratuit sur iPhone et Android</p>
+    <div id="stores" class="line"><img src="assets/badge-app-store-fr.svg" alt="App Store"><img src="assets/badge-google-play-fr.png" alt="Google Play"></div>
+  </div>
+  <p id="credits">Écrans de démonstration, lieux et soirées fictifs.</p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+// Repères de la voix off (s), générés par timeline.py
+var V = /*CUES*/{"a1": 0.2, "a1_end": 2.85, "a2": 3.25, "a2_end": 8.243, "b1": 9.143, "b1_end": 11.346, "b2": 12.446, "b2_end": 16.004, "b3": 16.504, "b3_end": 18.75, "c1": 20.05, "c1_end": 22.349, "c2": 23.449, "c2_end": 25.759, "c3": 26.659, "c3_end": 27.518, "c4": 28.618, "c4_end": 29.119, "c5": 30.619, "c5_end": 34.511, "d1": 35.911, "d1_end": 38.193, "d2": 39.093, "d2_end": 40.835, "d3": 41.835, "d3_end": 46.343, "d4": 48.743, "d4_end": 52.302, "e1": 53.902, "e1_end": 59.909, "DUR": 62.31}/*END*/;
+const DUR = V.DUR;
+
+const IC = {
+  home: c => `<svg viewBox="0 0 24 24" fill="${c}"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>`,
+  feed: c => `<svg viewBox="0 0 24 24" fill="${c}"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>`,
+  plus: '<div class="plus"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>',
+  fav: c => `<svg viewBox="0 0 24 24" fill="${c}"><path d="M12 21l-1.5-1.3C5 15 2 12.2 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.7-3 6.5-8.5 11.2z"/></svg>`,
+  city: c => `<svg viewBox="0 0 24 24" fill="${c}"><path d="M12 2L3 7v2h18V7zM5 11v7h3v-7zm5.5 0v7h3v-7zM16 11v7h3v-7zM3 20v2h18v-2z"/></svg>`,
+};
+const g = '#8C8597', m = '#E91E63';
+$('nav1').innerHTML = `<div class="act">${IC.home(m)}Home</div><div>${IC.feed(g)}Feed</div><div>${IC.plus}Publier</div><div>${IC.fav(g)}Favoris</div><div>${IC.city(g)}Ma Ville</div>`;
+$('nav2').innerHTML = `<div>${IC.home(g)}Home</div><div>${IC.feed(g)}Feed</div><div>${IC.plus}Publier</div><div>${IC.fav(g)}Favoris</div><div>${IC.city(g)}Ma Ville</div>`;
+// petites lumières de club sur la carte À la une
+document.querySelectorAll('.lights').forEach(a => {
+  const cols = ['#FFD93D', '#fff', '#22D3EE', '#FF6FB5'];
+  for (let i = 0; i < 18; i++) { const c = document.createElement('i');
+    const r = Math.sin(i * 12.9898) * 43758.5453, f = r - Math.floor(r), s = 6 + 18 * f;
+    c.style.cssText = `left:${(i * 37) % 100}%;top:${8 + 60 * f}%;width:${s}px;height:${s}px;background:${cols[i % 4]};opacity:${.3 + .5 * f}`; a.appendChild(c); }
+});
+
+// ---- Moments clés (s) ----
+// Façon 1 : bouton « Ce soir »
+const T_CS = V.b1_end + .35;                 // tap sur la pilule Ce soir
+const SC_TN = [V.b3 - .1, V.b3_end + .6];    // défilement de la liste
+const T_POP1 = V.c1 - .5;                    // retour à l'accueil
+// Façon 2 : bulle néon + questionnaire
+const T_BUB = V.c1_end + .3;
+const Q1 = [ // [tap option(s), tap bouton]
+  [[V.c2_end + .05], V.c2_end + .7],
+  [[V.c3_end + .05, V.c3_end + .5], V.c3_end + .95],
+  [[V.c4_end + .15], V.c4_end + .75],
+];
+const SC_Q1R = [V.c5 + 1.7, V.c5_end + .3];
+const T_CLOSE1 = V.d1 - .45;                 // feuille refermée
+const T_TILE = V.d1 + 1.25;                  // tap sur la tuile Night
+// Façon 3 : Night > Trouver ma soirée
+const T_NBTN = V.d2_end + .15;
+const Q2_0 = T_NBTN + .9, Q2_END = V.d4 - .25, Q2_STEP = (Q2_END - Q2_0) / 6;
+const Q2 = [...Array(6).keys()].map(i => [[Q2_0 + i * Q2_STEP + .2], Q2_0 + i * Q2_STEP + Q2_STEP * .72]);
+const SC_Q2R = [V.d4 + 1.6, V.d4_end + .4];
+
+const S = { s1: [-1, V.a2_end + .5], s2: [V.a2_end + .3, V.d4_end + 1.3], s3: [V.d4_end + 1.2, DUR + 1] };
+
+// centre de chaque cible dans l'écran (588 × 1268), mesuré sans transformation
+const ctr = el => { const s = $('screen').getBoundingClientRect(), r = (typeof el === 'string' ? $(el) : el).getBoundingClientRect(); return [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top]; };
+// la feuille est mesurée à sa place finale ; les panneaux sont tous au même endroit
+const footer1 = ctr('q1F'), footer2 = ctr('q2F');
+const taps = [[T_CS, ...ctr('pTonight')], [T_BUB, ...ctr('neonDisc')], [T_TILE, ...ctr('tNight')], [T_NBTN, ...ctr('nBtnIn')]];
+const ids1 = [['a1o'], ['a2o', 'a2b'], ['a3o']];
+Q1.forEach(([ts, tb], i) => { ts.forEach((tt, j) => taps.push([tt, ...ctr(ids1[i][j])])); taps.push([tb, ...footer1]); });
+Q2.forEach(([ts, tb], i) => { taps.push([ts[0], ...ctr('n' + i)]); taps.push([tb, ...footer2]); });
+taps.sort((a, b) => a[0] - b[0]);
+
+function sceneOp(t, [a, b]) { return clamp((t - a) / .35) * clamp((b - t) / .35); }
+function win(t, a, b, f = .25) { return clamp((t - a) / f) * clamp((b - t) / f); }
+function rise(id, t, d, dist = 80) {
+  const p = E.back(clamp((t - d) / .6)); const el = $(id);
+  el.style.opacity = clamp((t - d) / .3); el.style.transform = `translateY(${(1 - p) * dist}px)`;
+}
+function head(id, t, a, b) {
+  const el = $(id), k = E.out(clamp((t - a) / .45));
+  el.style.opacity = clamp((t - a) / .3) * clamp((b - t) / .25);
+  el.style.transform = `translateY(${(1 - k) * 60}px)`;
+}
+function show(id, on) { $(id).style.opacity = on ? 1 : 0; }
+function push(id, t, a, b) { // écran qui arrive de la droite et repart vers la droite
+  const el = $(id), k = E.out(clamp((t - a) / .4)), kb = b == null ? 0 : E.io(clamp((t - b) / .4));
+  el.style.opacity = (t > a && (b == null || t < b + .45)) ? 1 : 0; el.style.transform = `translateX(${(1 - k + kb) * 588}px)`; el.style.zIndex = 2;
+}
+function scroll(t, [a, b], d) { return d * E.io(clamp((t - a) / (b - a))); }
+
+// questionnaire générique : panneaux, réponses, compteur, bouton
+function quiz(t, p, T, ids, nSteps, open, close, labels) {
+  const up = E.out(clamp((t - open - .1) / .45)), down = close == null ? 0 : E.io(clamp((t - close) / .4));
+  show('sc' + p, t > open && (close == null || t < close + .45));
+  $(p.toLowerCase() + 'S').style.transform = `translateY(${(up - down < 1 ? (1 - up + down) : 0) * 1200}px)`;
+  $(p.toLowerCase() + 'Dim').style.opacity = up - down;
+  const pre = p === 'Q1' ? 'q1' : 'q2';
+  let step = 0; T.forEach(([, tb]) => { if (t > tb + .12) step++; });
+  for (let i = 0; i <= nSteps; i++) {
+    const el = $(i < nSteps ? `${pre}p${i}` : `${pre}r`);
+    const st = i === 0 ? -1 : T[i - 1][1] + .12, en = i < nSteps ? T[i][1] + .12 : 1e9;
+    const k = E.out(clamp((t - st - .1) / .3));
+    el.style.opacity = t >= st + .1 && t < en + .1 ? clamp((t - st - .1) / .18) * clamp((en + .1 - t) / .1) : 0;
+    el.style.transform = `translateX(${(1 - k) * 80}px)`;
+  }
+  ids.forEach((grp, i) => grp.forEach((id, j) => $(id).classList.toggle('on', t > T[i][0][j] + .05)));
+  $(pre + 'N').textContent = `${Math.min(step + 1, nSteps)} / ${nSteps}`;
+  $(pre + 'N').style.opacity = step >= nSteps ? 0 : 1;
+  const cur = Math.min(step, nSteps - 1);
+  const f = $(pre + 'F');
+  f.textContent = cur === nSteps - 1 ? labels[1] : labels[0];
+  f.classList.toggle('ok', step < nSteps && t > T[cur][0][0] + .05);
+  f.style.opacity = step >= nSteps ? 0 : 1;
+  f.style.transform = `scale(${1 - .05 * win(t, T[cur][1] - .05, T[cur][1] + .15, .08)})`;
+}
+
+function screens(t) {
+  // Accueil, visible jusqu'à l'arrivée sur Night
+  show('scHome', t < T_TILE + .7);
+  $('pTonight').classList.toggle('on', t > T_CS - .05 && t < T_CS + .5);
+  $('neonDisc').style.transform = `scale(${1 - .08 * win(t, T_BUB - .05, T_BUB + .2, .08)})`;
+  $('nHalo').style.opacity = .7 + .3 * Math.sin(t * 2.2) ** 2;
+  $('tNight').style.transform = `scale(${1 - .08 * win(t, T_TILE - .05, T_TILE + .2, .08)})`;
+  // Page Ce soir
+  push('scTonight', t, T_CS + .15, T_POP1);
+  $('tnIn').style.transform = `translateY(${-scroll(t, SC_TN, 520)}px)`;
+  // Questionnaire 1
+  quiz(t, 'Q1', Q1, ids1, 3, T_BUB + .1, T_CLOSE1, ['Suivant', 'Voir mes idées']);
+  $('q1rIn').style.transform = `translateY(${-scroll(t, SC_Q1R, 0)}px)`;
+  $('walkC').style.boxShadow = t > SC_Q1R[1] - .2 && t < SC_Q1R[1] + 1.2 ? '0 0 0 4px #E91E63' : 'none';
+  // Night
+  push('scNight', t, T_TILE + .15, null);
+  const bp = .5 + .5 * Math.sin(t * 5);
+  $('nBtnIn').style.transform = `scale(${(t > V.d2 && t < T_NBTN ? 1 + .05 * bp : 1) * (1 - .06 * win(t, T_NBTN - .05, T_NBTN + .15, .08))})`;
+  // Questionnaire 2
+  quiz(t, 'Q2', Q2, [['n0'], ['n1'], ['n2'], ['n3'], ['n4'], ['n5']], 6, T_NBTN + .1, null, ['Suivant', 'Voir mes idées']);
+  $('q2rIn').style.transform = `translateY(${-scroll(t, SC_Q2R, 0)}px)`;
+}
+function finger(t) {
+  const f = $('finger'), r = $('ripple');
+  let op = 0, x = 0, y = 0, s = 1, rp = -1, rx = 0, ry = 0;
+  for (let i = 0; i < taps.length; i++) {
+    const [tt, tx, ty] = taps[i];
+    const chained = i > 0 && tt - taps[i - 1][0] < 1.3;
+    const lead = chained ? Math.min(.7, (tt - taps[i - 1][0]) * .85) : .75;
+    if (t >= tt - lead && t <= tt + .45) {
+      const prev = chained ? taps[i - 1] : [0, tx + 120, ty + 200];
+      const k = E.io(clamp((t - (tt - lead)) / (lead * .8)));
+      x = lerp(prev[1], tx, k); y = lerp(prev[2], ty, k);
+      const nextChained = i + 1 < taps.length && taps[i + 1][0] - tt < 1.3;
+      op = (chained ? 1 : clamp((t - tt + lead) / .2)) * (nextChained ? 1 : clamp((tt + .45 - t) / .2));
+      s = 1 - .18 * win(t, tt - .06, tt + .12, .06);
+    }
+    if (t >= tt && t <= tt + .55) { rp = (t - tt) / .55; rx = tx; ry = ty; }
+  }
+  f.style.opacity = op; f.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  if (rp >= 0) { const R = 30 + 70 * E.out(rp); r.style.opacity = 1 - rp; r.style.width = r.style.height = 2 * R + 'px'; r.style.transform = `translate(${rx - R}px, ${ry - R}px)`; }
+  else r.style.opacity = 0;
+}
+function callout(id, t, a, b) {
+  const el = $(id), k = E.back(clamp((t - a) / .5)), left = el.classList.contains('l');
+  el.style.opacity = clamp((t - a) / .25) * clamp((b - t) / .3);
+  el.style.transform = `translateX(${(1 - k) * (left ? -200 : 200)}px) rotate(${(left ? 3 : -3) * k}deg)`;
+}
+
+window.render = function (t) {
+  $('b1').style.transform = `translate(${-220 + 160 * Math.sin(t * .33)}px, ${-140 + 150 * Math.cos(t * .26)}px)`;
+  $('b2').style.transform = `translate(${520 + 140 * Math.cos(t * .29)}px, ${1150 + 160 * Math.sin(t * .21)}px)`;
+  for (const k in S) $(k).style.opacity = sceneOp(t, S[k]);
+
+  // S1 : l'horloge passe à 20:00 dès la première seconde, néon qui grésille
+  $('ck').textContent = t < .7 ? '19:59' : '20:00';
+  const fl = t < .7 ? 1 : (t < 1.0 ? (Math.floor(t * 30) % 2 ? .35 : 1) : 1);
+  $('clock').style.opacity = clamp(t / .15) * fl;
+  $('ck').style.transform = `scale(${1 + .08 * win(t, .7, 1.1, .1)})`;
+  rise('s1t1', t, .25, 120); rise('s1t2', t, .6, 120); rise('s1s', t, V.a2 + .2);
+  ['m1', 'm2', 'm3'].forEach((id, i) => {
+    const d = V.a2 + .5 + i * .35; rise(id, t, d, 100);
+    if (i === 2) $(id).style.transform += ` scale(${1 + .07 * Math.sin(Math.max(0, t - d) * 6) ** 2 * clamp((t - V.a2 - 2.8) / .3)})`;
+  });
+  rise('s1b', t, V.a2 + 1.6, 60);
+
+  // S2
+  const a2 = S.s2[0];
+  const hs = [a2, V.c1 - .3, V.d1 - .3, S.s2[1] + .5];
+  ['h1', 'h2', 'h3'].forEach((id, i) => head(id, t, hs[i], hs[i + 1]));
+  const step = hs.filter((h, i) => i < 3 && t >= h).length;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < step));
+  const ph = E.back(clamp((t - a2 - .1) / .8));
+  $('phone').style.transform = `translateY(${(1 - ph) * 700}px) rotate(${(1 - ph) * 5}deg)`;
+  screens(t); finger(t);
+  callout('co1', t, V.b2 + .3, V.b3_end + .3);
+  callout('co2', t, V.c2 + .1, V.c2_end + .5);
+  callout('co3', t, V.c5 + 2.2, V.c5_end + 1.0);
+  callout('co4', t, V.d2 - .1, T_NBTN + .3);
+  callout('co5', t, V.d3 + .3, V.d3_end + .6);
+  callout('co6', t, V.d4 + .6, V.d4_end + .6);
+
+  // S3
+  const a3 = S.s3[0];
+  rise('s3t', t, a3 + .15, 110);
+  ['r1', 'r2', 'r3'].forEach((id, i) => rise(id, t, a3 + .7 + i * .25, 60));
+  rise('s3s', t, V.e1 + 3.0); rise('stores', t, V.e1 + 3.3, 90);
+  $('credits').style.opacity = clamp((t - V.e1 - 3.6) / .5);
+};
+window.DUR = DUR; window.TAPS = taps.map(x => x[0]);
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Soirées du week-end</title>
+<style>
+@font-face { font-family: Anton; src: url(assets/Anton-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(assets/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(assets/Poppins-Bold.ttf); }
+@font-face { font-family: Poppins; font-weight: 800; src: url(assets/Poppins-ExtraBold.ttf); }
+:root { --rose: #FF1E8E; --vio: #7C4DFF; --cyan: #00E5FF; --yel: #FFE14D; --bg: #07060d; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: Poppins, sans-serif; color: #fff; }
+#cam { position: absolute; inset: 0; }
+#mosaic { position: absolute; left: -60px; top: -60px; width: 1200px; display: grid; grid-template-columns: repeat(4, 300px); gap: 0; opacity: 0; }
+#mosaic div { width: 300px; height: 300px; background-size: cover; background-position: center; }
+#bgs .bg { position: absolute; inset: -60px; background-size: cover; background-position: center; opacity: 0; filter: blur(6px) brightness(.5) saturate(1.15); will-change: opacity, transform; }
+#shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,6,13,.55) 0%, rgba(7,6,13,.15) 35%, rgba(7,6,13,.25) 65%, rgba(7,6,13,.8) 100%); }
+#old-beams { position: absolute; left: -540px; top: -200px; width: 2160px; height: 2400px; opacity: .55; mix-blend-mode: screen; }
+#glow { position: absolute; inset: 0; }
+#grid { position: absolute; left: -200px; right: -200px; bottom: -100px; height: 900px; transform: perspective(600px) rotateX(62deg); transform-origin: bottom;
+  background-image: linear-gradient(rgba(255,30,142,.5) 2px, transparent 2px), linear-gradient(90deg, rgba(255,30,142,.5) 2px, transparent 2px); background-size: 90px 90px; opacity: .35; }
+#parts { position: absolute; inset: 0; }
+.p { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; will-change: transform, opacity; opacity: 0; }
+.ant { font-family: Anton, sans-serif; text-transform: uppercase; line-height: .95; }
+.neon { text-shadow: 0 0 18px var(--c, var(--rose)), 0 0 50px var(--c, var(--rose)), 6px 6px 0 #000; }
+.card { position: absolute; left: 40px; width: 1000px; height: 460px; display: flex; background: #120f1f; border: 4px solid var(--c); border-radius: 28px; overflow: hidden;
+  box-shadow: 0 0 30px var(--c), 0 0 80px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.6); opacity: 0; will-change: transform, opacity, filter; }
+.card .im { position: relative; width: 452px; height: 100%; overflow: hidden; flex: none; border-right: 4px solid var(--c); }
+.card .im .bl { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(26px) brightness(.6) saturate(1.4); }
+.card .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.card .im .emo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 200px; background: radial-gradient(circle, var(--c), #120f1f 75%); }
+.card .tx { flex: 1; padding: 34px 34px 30px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.card .h { align-self: flex-start; font-family: Anton; font-size: 64px; line-height: 1; background: var(--c); color: #000; padding: 6px 22px 10px; border-radius: 14px; transform: skewX(-8deg); }
+.card .n { font-family: Anton; text-transform: uppercase; line-height: 1.02; margin-top: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .l { font-weight: 800; font-size: 34px; margin-top: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .g { align-self: flex-start; font-weight: 700; font-size: 24px; margin-top: 12px; padding: 4px 16px 6px; border: 2px solid var(--c); border-radius: 30px; color: var(--c); text-transform: uppercase; letter-spacing: 1px; }
+#hud { position: absolute; left: 40px; right: 40px; top: 120px; height: 150px; opacity: 0; }
+#hud .d { position: absolute; left: 0; top: 0; font-family: Anton; font-size: 110px; line-height: 1; text-transform: uppercase; }
+#hud .c { position: absolute; right: 0; top: 30px; font-family: Anton; font-size: 64px; color: rgba(255,255,255,.85); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; mix-blend-mode: screen; }
+.pill { display: inline-block; background: var(--rose); color: #fff; font-weight: 800; font-size: 52px; padding: 20px 54px 24px; border-radius: 80px; box-shadow: 0 0 40px var(--rose); }
+.badges img { height: 120px; margin: 0 14px; vertical-align: middle; }
+</style></head><body>
+<div id="cam">
+  <div id="mosaic"></div>
+  <div id="bgs"></div>
+  <div id="shade"></div>
+  <!-- intro -->
+  <div class="a ant neon" id="i0" style="top:330px;font-size:150px">Ce week-end</div>
+  <div class="a ant neon" id="i1" style="top:520px;font-size:520px;color:var(--yel);--c:var(--rose)">34</div>
+  <div class="a ant neon" id="i2" style="top:1010px;font-size:190px">soirées</div>
+  <div class="a ant neon" id="i3" style="top:1230px;font-size:120px;--c:var(--cyan)">à Toulouse</div>
+  <div class="a" id="i4" style="top:1460px;font-weight:800;font-size:52px;letter-spacing:3px">VEN. 27 &amp; SAM. 28 NOV.</div>
+  <!-- titres des jours -->
+  <div class="a ant neon" id="dV" style="top:640px;font-size:250px;--c:var(--rose)">Vendredi</div>
+  <div class="a ant neon" id="dV2" style="top:920px;font-size:170px;color:var(--yel)">27 nov.</div>
+  <div class="a ant neon" id="dS" style="top:640px;font-size:250px;--c:var(--cyan)">Samedi</div>
+  <div class="a ant neon" id="dS2" style="top:920px;font-size:170px;color:var(--yel);--c:var(--cyan)">28 nov.</div>
+  <div id="hud"><div class="d ant neon" id="hudD"></div><div class="c" id="hudC"></div></div>
+  <div id="cards"></div>
+  <!-- fin -->
+  <div class="a ant neon" id="o0" style="top:300px;font-size:120px">Toutes ces soirées</div>
+  <div class="a ant neon" id="o1" style="top:440px;font-size:120px;color:var(--yel)">sont sur</div>
+  <div class="a" id="o2" style="top:640px"><img src="assets/macity-logo.svg" style="width:760px;filter:drop-shadow(0 0 30px rgba(255,30,142,.7))" alt=""></div>
+  <div class="a ant neon" id="o3" style="top:930px;font-size:96px;--c:var(--cyan)">Ta ville bouge.</div>
+  <div class="a" id="o4" style="top:1170px"><span class="pill">📲 Télécharge MaCity</span></div>
+  <div class="a badges" id="o5" style="top:1420px"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+  <div class="a" id="o6" style="top:1640px;font-weight:700;font-size:34px;opacity:.8">Gratuit · infos, horaires et billets dans l'appli</div>
+  <div id="flash"></div>
+</div>
+<script>
+const EV = /*DATA*/[{"j": "ven", "h": "18h", "n": "Friday Fever", "l": "Caribee Bar", "g": "Soirée", "ph": "assets/photos/e00.jpg"}, {"j": "ven", "h": "18h", "n": "20 Years Kicking : Svinkels + Poésie Zéro", "l": "Le Bikini", "g": "Concert", "ph": "assets/photos/e01.jpg"}, {"j": "ven", "h": "19h", "n": "After Work", "l": "Le 101", "g": "Afterwork", "ph": "assets/photos/e02.jpg"}, {"j": "ven", "h": "19h30", "n": "Candlelight : Vivaldi", "l": "Chapelle des Carmélites", "g": "Concert", "ph": "assets/photos/e03.jpg"}, {"j": "ven", "h": "19h30", "n": "Imperial Triumphant & Knoll", "l": "Le Rex", "g": "Metal", "ph": "assets/photos/e04.jpg"}, {"j": "ven", "h": "20h", "n": "Emma", "l": "Le Metronum", "g": "Concert", "ph": "assets/photos/e06.jpg"}, {"j": "ven", "h": "20h", "n": "Rounhaa", "l": "Interference", "g": "Rap", "ph": "assets/photos/e07.jpg"}, {"j": "ven", "h": "20h", "n": "Tolosa Trobadors", "l": "COMDT", "g": "Concert", "ph": "assets/photos/e08.jpg"}, {"j": "ven", "h": "21h", "n": "Very Love Trip", "l": "Casino Barrière", "g": "Musical", "ph": "assets/photos/e09.jpg"}, {"j": "ven", "h": "21h", "n": "Vicky Trix", "l": "Flashback Café", "g": "Soirée", "ph": "assets/photos/e10.jpg"}, {"j": "ven", "h": "22h", "n": "Anzul Project + DJ Nobreakfast", "l": "Breughel l'Ancien", "g": "Soirée", "ph": "assets/photos/e11.jpg"}, {"j": "ven", "h": "22h55", "n": "Sublime Club", "l": "Interference", "g": "DJ set", "ph": "assets/photos/e12.jpg"}, {"j": "ven", "h": "22h55", "n": "Bikini House Party : Bellaire", "l": "Le Bikini", "g": "Club", "ph": "assets/photos/e13.jpg"}, {"j": "ven", "h": "23h55", "n": "Plein Phare : Schleife", "l": "Le Rex", "g": "Hard techno", "ph": "assets/photos/e14.jpg"}, {"j": "ven", "h": "Soirée", "n": "Kalash", "l": "L'Étoile", "g": "Soirée", "ph": "assets/photos/e15.jpg"}, {"j": "ven", "h": "Soirée", "n": "Buridane", "l": "Le Bijou", "g": "Concert", "ph": "assets/photos/e16.jpg"}, {"j": "sam", "h": "18h", "n": "La Caribbean", "l": "La Caribbean", "g": "Soirée", "ph": "assets/photos/e17.jpg"}, {"j": "sam", "h": "18h", "n": "20 Years Kicking : Les Sheriff + Not Scientists", "l": "Le Bikini", "g": "Concert", "ph": "assets/photos/e18.jpg"}, {"j": "sam", "h": "19h30", "n": "Candlelight : Hans Zimmer", "l": "Chapelle des Carmélites", "g": "Concert", "ph": "assets/photos/e19.jpg"}, {"j": "sam", "h": "19h30", "n": "Dinaa", "l": "Le Rex", "g": "Pop-rock", "ph": "assets/photos/e20.jpg"}, {"j": "sam", "h": "20h", "n": "The Depeche Mode Experience", "l": "Casino Barrière", "g": "Concert", "ph": "assets/photos/e21.jpg"}, {"j": "sam", "h": "20h", "n": "Ibeyi", "l": "Le Metronum", "g": "Concert", "ph": "assets/photos/e22.jpg"}, {"j": "sam", "h": "20h", "n": "Luther", "l": "Interference", "g": "Rap", "ph": "assets/photos/e23.jpg"}, {"j": "sam", "h": "20h", "n": "Apéro Blues", "l": "Studio Hop", "g": "Soirée", "ph": null}, {"j": "sam", "h": "20h30", "n": "Astro Boum", "l": "L'Astronef", "g": "Soirée", "ph": "assets/photos/e25.jpg"}, {"j": "sam", "h": "21h", "n": "Nana Light Fever", "l": "Évasion", "g": "Soirée", "ph": "assets/photos/e26.jpg"}, {"j": "sam", "h": "21h30", "n": "ElectroNyx DnB", "l": "Dagobar", "g": "Drum & bass", "ph": "assets/photos/e27.jpg"}, {"j": "sam", "h": "22h", "n": "Groovy Party by Ory", "l": "Flashback Café", "g": "Soirée", "ph": null}, {"j": "sam", "h": "22h55", "n": "Girls On Rave XXL", "l": "Le Bikini", "g": "Club", "ph": "assets/photos/e29.jpg"}, {"j": "sam", "h": "23h55", "n": "KX CHR", "l": "Interference", "g": "Concert", "ph": null}, {"j": "sam", "h": "23h55", "n": "La P'tite Koa", "l": "Le Rex", "g": "Acid & tribe", "ph": "assets/photos/e31.jpg"}, {"j": "sam", "h": "0h", "n": "La Nuit de l'Afro", "l": "Bentleys Club", "g": "Afro", "ph": "assets/photos/e32.jpg"}, {"j": "sam", "h": "Soirée", "n": "Soirée Spéciale Fluo", "l": "Wanted Jack Saloon", "g": "Soirée", "ph": "assets/photos/e33.jpg"}, {"j": "sam", "h": "Soirée", "n": "The Howlers", "l": "Le Labo des Arts", "g": "Concert", "ph": "assets/photos/e34.jpg"}]/*END*/;
+const BPM = 140, BEAT = 60 / BPM, LEAD = .3;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 4);
+const back = x => { x = cl(x); const c = 2.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const COL = { ven: ['#FF1E8E', '#FFE14D', '#7C4DFF'], sam: ['#00E5FF', '#FF1E8E', '#B6FF3B'] };
+const EMO = { 'Soirée': '🪩', 'Concert': '🎤', 'Club': '🪩', 'Rap': '🎤' };
+// séquence en temps musical
+const groups = d => { const L = EV.map((e, i) => ({ ...e, i })).filter(e => e.j === d), G = []; const sizes = d === 'ven' ? [3, 3, 3, 3, 2, 2] : [3, 3, 3, 3, 3, 3]; let k = 0; sizes.forEach(s => { G.push(L.slice(k, k + s)); k += s; }); return G; };
+const SEQ = []; let b = 0;
+SEQ.push({ type: 'intro', b0: b }); b += 8;
+for (const d of ['ven', 'sam']) {
+  SEQ.push({ type: 'day', d, b0: b }); b += 4;
+  const G = groups(d); let done = 0;
+  G.forEach((g, gi) => { SEQ.push({ type: 'grp', d, g, gi, b0: b, done, tot: G.flat().length }); done += g.length; b += 6; });
+}
+SEQ.push({ type: 'outro', b0: b }); b += 12;
+window.DUR = LEAD + b * BEAT + .6;
+window.SEQ_INFO = SEQ.map(s => ({ type: s.type, d: s.d, t: +(LEAD + s.b0 * BEAT).toFixed(3) }));
+// cartes
+const wrap = $('cards');
+SEQ.filter(s => s.type === 'grp').forEach(s => s.g.forEach((e, k) => {
+  const c = document.createElement('div'); c.className = 'card'; c.id = 'c' + e.i;
+  const col = COL[s.d][k % 3]; c.style.setProperty('--c', col);
+  const fs = e.n.length > 34 ? 50 : e.n.length > 22 ? 58 : 70;
+  c.innerHTML = `<div class="im">${e.ph ? `<div class="bl" style="background-image:url(${e.ph})"></div><img src="${e.ph}">` : `<div class="emo">${EMO[e.g] || '🎶'}</div>`}</div>
+    <div class="tx"><div class="h">${e.h === 'Soirée' ? 'En soirée' : e.h}</div><div class="n" style="font-size:${fs}px">${e.n}</div><div class="l">📍 ${e.l}</div><div class="g">${e.g}</div></div>`;
+  c.style.top = (330 + k * 500) + 'px';
+  wrap.appendChild(c); s['el' + k] = c;
+}));
+// fonds photo : un par soirée + mosaïque
+const PH = EV.map(e => e.ph).filter(Boolean);
+for (let i = 0; i < 28; i++) { const d = document.createElement('div'); d.style.backgroundImage = `url(${PH[(i * 7) % PH.length]})`; $('mosaic').appendChild(d); }
+const BG = {}; EV.forEach((e, i) => { if (!e.ph) return; const d = document.createElement('div'); d.className = 'bg'; d.style.backgroundImage = `url(${e.ph})`; $('bgs').appendChild(d); BG[i] = d; });
+const dayFirst = d => EV.findIndex(e => e.j === d && e.ph);
+// particules
+function slam(id, t, t0, from = 2.2, d = .22) {
+  const e = typeof id === 'string' ? $(id) : id, k = (t - t0) / d;
+  if (k < 0) { e.style.opacity = 0; return false; }
+  e.style.opacity = cl(k * 3); e.style.transform = `scale(${lerp(from, 1, eo(k))})`; return true;
+}
+const off = (...ids) => ids.forEach(i => $(i).style.opacity = 0);
+window.render = async function (t) {
+  const beatF = (t - LEAD) / BEAT, bi = Math.floor(beatF), bp = beatF - bi;
+  let cur = SEQ[0]; for (const s of SEQ) if (beatF >= s.b0) cur = s;
+  const T = s => LEAD + s.b0 * BEAT, TB = (s, n) => T(s) + n * BEAT;
+  const day = cur.d || (cur.type === 'outro' ? 'ven' : 'ven');
+  const pulse = beatF > 0 ? Math.exp(-bp * 5) : 0;
+  let shake = 0, flash = 0;
+  const hit = (t0, s = 22, f = .5) => { const k = t - t0; if (k >= 0 && k < .28) { shake = Math.max(shake, s * (1 - k / .28)); flash = Math.max(flash, f * (1 - k / .18)); } };
+  // tout éteindre puis rallumer la scène courante
+  ['i0', 'i1', 'i2', 'i3', 'i4', 'dV', 'dV2', 'dS', 'dS2', 'o0', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6'].forEach(i => $(i).style.opacity = 0);
+  document.querySelectorAll('.card').forEach(c => c.style.opacity = 0);
+  $('hud').style.opacity = 0;
+  const pal = cur.d === 'sam' ? ['#00E5FF', '#7C4DFF'] : ['#FF1E8E', '#7C4DFF'];
+  if (cur.type === 'intro') {
+    slam('i0', t, TB(cur, 0) - .05); hit(TB(cur, 0));
+    if (slam('i1', t, TB(cur, 2) - .05, 3)) { $('i1').textContent = Math.round(lerp(1, 34, eo((t - TB(cur, 2)) / .5))); } hit(TB(cur, 2), 30, .8);
+    slam('i2', t, TB(cur, 3) - .05); hit(TB(cur, 3));
+    slam('i3', t, TB(cur, 4) - .05); hit(TB(cur, 4));
+    slam('i4', t, TB(cur, 5) - .05, 1.6);
+    // aspiration avant le drop
+    const k = cl((t - TB(cur, 7)) / BEAT);
+    if (k > 0) ['i0', 'i1', 'i2', 'i3', 'i4'].forEach(i => { $(i).style.transform += ` scale(${1 - .6 * k})`; $(i).style.opacity = 1 - k; });
+  } else if (cur.type === 'day') {
+    const [a1, a2] = cur.d === 'ven' ? ['dV', 'dV2'] : ['dS', 'dS2'];
+    slam(a1, t, T(cur) - .03, 3, .25); hit(T(cur), 36, 1);
+    slam(a2, t, TB(cur, 1) - .03, 2); hit(TB(cur, 1), 20, .4);
+    // glitch : décalage RVB sur le contretemps
+    const gl = (bi % 2 === 1 && bp < .3) ? 18 : 0;
+    $(a1).style.textShadow = gl ? `${gl}px 0 #00E5FF, -${gl}px 0 #FF1E8E, 6px 6px 0 #000` : '';
+    const k = cl((t - TB(cur, 3.5)) / (BEAT * .5));
+    if (k > 0) [a1, a2].forEach(i => { $(i).style.transform = `scale(${1 + 1.5 * k})`; $(i).style.opacity = 1 - k; });
+  } else if (cur.type === 'grp') {
+    $('hud').style.opacity = 1;
+    $('hudD').textContent = cur.d === 'ven' ? 'Vendredi 27' : 'Samedi 28';
+    $('hudD').style.setProperty('--c', pal[0]);
+    cur.g.forEach((e, k) => {
+      const el = cur['el' + k], t0 = TB(cur, k) - .04, kk = (t - t0) / .26;
+      if (kk < 0) return;
+      const dir = (k + cur.gi) % 2 ? -1 : 1;
+      el.style.opacity = cl(kk * 4);
+      const x = dir * 1200 * (1 - back(kk)), sk = dir * -25 * (1 - eo(kk));
+      el.style.transform = `translateX(${x}px) skewX(${sk}deg) scale(${1 + .06 * Math.exp(-(t - t0) * 8)})`;
+      el.style.filter = `blur(${12 * (1 - eo(kk))}px) brightness(${1 + .6 * Math.exp(-(t - t0) * 6)})`;
+      const im = el.querySelector('img'); if (im) im.style.transform = `scale(${1 + .05 * cl((t - t0) / 2.5)})`;
+      hit(TB(cur, k), 16, .25);
+      // sortie : les cartes s'envolent à la fin du groupe
+      const ko = cl((t - (TB(cur, 5.5) + k * .04)) / (BEAT * .5));
+      if (ko > 0) { el.style.transform += ` translateY(${-260 * ko}px) scale(${1 - .3 * ko})`; el.style.opacity = 1 - ko; }
+    });
+    const n = cur.done + cl(Math.floor((t - T(cur)) / BEAT) + 1, 0, cur.g.length);
+    $('hudC').textContent = String(n).padStart(2, '0') + ' / ' + cur.tot;
+  } else {
+    slam('o0', t, TB(cur, 0) - .05); hit(TB(cur, 0), 20, .5);
+    slam('o1', t, TB(cur, 1) - .05); hit(TB(cur, 1));
+    slam('o2', t, TB(cur, 2) - .05, 2.6, .3); hit(TB(cur, 2), 34, .9);
+    slam('o3', t, TB(cur, 4) - .05, 1.5);
+    slam('o4', t, TB(cur, 5) - .05, 1.8); hit(TB(cur, 5), 12, .2);
+    if (t > TB(cur, 6)) $('o4').style.transform = `scale(${1 + .05 * pulse})`;
+    slam('o5', t, TB(cur, 6) - .05, 1.4);
+    slam('o6', t, TB(cur, 7) - .05, 1.2);
+  }
+  // fond photo (sans état : fenêtres de temps)
+  const BEATT = b => LEAD + b * BEAT, W = [];
+  SEQ.forEach((s, si) => {
+    const nb = si + 1 < SEQ.length ? SEQ[si + 1].b0 : s.b0 + 12;
+    if (s.type === 'intro' || s.type === 'outro') W.push(['M', BEATT(s.b0), BEATT(nb)]);
+    else if (s.type === 'day') W.push([dayFirst(s.d), BEATT(s.b0), BEATT(nb)]);
+    else s.g.forEach((e, k) => { const id = e.ph ? e.i : (s.g.find(x => x.ph) || {}).i; W.push([id, BEATT(s.b0 + k), k + 1 < s.g.length ? BEATT(s.b0 + k + 1) : BEATT(nb)]); });
+  });
+  const op = {}; W.forEach(([id, a, b]) => { op[id] = Math.max(op[id] || 0, cl((t - a) / .35) * (1 - cl((t - b) / .35))); });
+  Object.entries(BG).forEach(([i, d]) => { const v = op[i] || 0; d.style.opacity = v; if (v > 0) d.style.transform = `scale(${1.08 + .05 * cl((t % 6) / 6)})`; });
+  $('mosaic').style.opacity = (op['M'] || 0) * .55;
+  $('mosaic').style.transform = `translateY(${-((t * 40) % 300)}px)`;
+  $('mosaic').style.filter = 'blur(3px) brightness(.55)';
+  // flash + secousse + battement sur chaque temps
+  $('flash').style.opacity = 0;
+  const sx = .4 * shake * Math.sin(t * 97), sy = .4 * shake * Math.cos(t * 83);
+  const zoom = 1;
+  $('cam').style.transform = `translate(${sx}px, ${sy}px) scale(${zoom})`;
+  $('cam').style.opacity = cl(t / .25) * cl((window.DUR - t) / .4);
+  const imgs = [...document.images].filter(i => !i.complete);
+  await Promise.all(imgs.map(i => new Promise(r => { i.onload = r; i.onerror = r; })));
+};
+</script>
+</body></html>

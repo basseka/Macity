@@ -1,0 +1,3 @@
+Affiche « MaCity recherche des créateurs UGC » (2026-12-06).
+Photos : images extraites de vidéos Mixkit (licence libre) : 51252 (fond), 42299 et 49647 (vignettes story), rushes dans src/.
+Rendu : PW=<playwright-core> node render.js (post 1080x1350 et story 1080x1920 depuis affiche.html).

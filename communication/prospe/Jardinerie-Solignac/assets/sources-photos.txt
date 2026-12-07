@@ -1,0 +1,7 @@
+Toutes les images viennent du site officiel jardinerie-solignac.com (récupérées le 2026-11-23) :
+raison.png	https://kfduoqouyiaduograbnv.supabase.co/storage/v1/object/public/site-assets/homepage/photo-raison-detre-22x.png
+lama.png	https://kfduoqouyiaduograbnv.supabase.co/storage/v1/object/public/site-assets/general/1782376401946-lama-ferme-solignac.png
+logo_solignac.png	https://kfduoqouyiaduograbnv.supabase.co/storage/v1/object/public/site-assets/homepage/logo.png
+noel.png	page événement « Ouverture village de Noël » (promotion-olivier-13.png)
+village.png	https://tfznawnzjvpwmdlktrzq.supabase.co/storage/v1/object/public/product-images/_uncategorized/1788430622636-site-internet-visuels-100-x-100-cm-12.png
+anim1..8.png	affiches de la page « Animations de Noël » (facebook-1..8.png)

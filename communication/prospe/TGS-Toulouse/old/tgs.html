@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>MaCity x TGS Toulouse</title>
+<style>
+@font-face { font-family: Anton; src: url(assets/Anton-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(assets/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(assets/Poppins-Bold.ttf); }
+@font-face { font-family: Poppins; font-weight: 800; src: url(assets/Poppins-ExtraBold.ttf); }
+:root { --red: #E52521; --dark: #0c0b0f; --yel: #FFD21F; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: var(--dark); font-family: Poppins, sans-serif; color: #fff; }
+#cam { position: absolute; inset: 0; }
+#bg { position: absolute; inset: -20px; width: 1120px; height: 1960px; object-fit: cover; }
+#tint { position: absolute; inset: 0; }
+#dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.13) 22%, transparent 24%); background-size: 22px 22px; mix-blend-mode: overlay; }
+#vign { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0,0,0,.5) 100%); }
+.sc { position: absolute; inset: 0; opacity: 0; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; will-change: transform, opacity; }
+.ant { font-family: Anton, sans-serif; text-transform: uppercase; line-height: 1; letter-spacing: 1px; }
+.slab { display: inline-block; background: var(--red); padding: 14px 34px 18px; transform: skewX(-9deg); box-shadow: 10px 10px 0 #000; }
+.slab > span { display: inline-block; transform: skewX(9deg); }
+.hard { text-shadow: 7px 7px 0 #000; }
+.stroke { -webkit-text-stroke: 3px #000; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#wipe { position: absolute; top: -200px; left: 0; width: 1700px; height: 2320px; background: var(--red); border-left: 40px solid #000; border-right: 40px solid var(--yel); transform: translateX(-2000px) skewX(-18deg); }
+/* S2 */
+.stat { font-family: Anton; font-size: 150px; line-height: 1; text-transform: uppercase; }
+.stat b { color: var(--yel); font-weight: 400; }
+/* cartes invités */
+.card { position: absolute; width: 640px; background: #fff; padding: 14px 14px 0; box-shadow: 14px 14px 0 #000; border: 5px solid #000; }
+.card img { display: block; width: 100%; aspect-ratio: 360/448; object-fit: cover; }
+.card .lab { background: var(--red); margin: 12px -14px 0; padding: 14px 10px 16px; text-align: center; }
+.card .lab .n { font-family: Anton; font-size: 52px; line-height: 1.02; text-transform: uppercase; color: #fff; }
+.card .lab .s { font-weight: 700; font-size: 28px; color: #fff; opacity: .95; margin-top: 4px; }
+.sticker { position: absolute; background: var(--yel); color: #000; font-family: Anton; font-size: 64px; padding: 10px 30px 14px; border: 5px solid #000; box-shadow: 8px 8px 0 #000; white-space: nowrap; }
+.av { display: inline-block; width: 190px; height: 190px; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 6px #000, 8px 10px 0 6px #000; background-size: cover; background-position: 50% 15%; margin: 0 12px; }
+/* programme */
+.row { position: absolute; left: 50px; width: 980px; height: 250px; display: flex; align-items: center; background: rgba(12,11,15,.88); border: 5px solid #000; box-shadow: 10px 10px 0 var(--red); }
+.row img { width: 200px; height: 240px; object-fit: cover; margin-left: 0; border-right: 5px solid #000; background: #fff; }
+.row .t { padding: 0 28px; text-align: left; }
+.row .t .n { font-family: Anton; font-size: 74px; line-height: 1.02; text-transform: uppercase; }
+.row .t .s { display: inline-block; margin-top: 10px; background: var(--red); font-weight: 800; font-size: 28px; padding: 4px 16px 6px; text-transform: uppercase; }
+/* billets */
+.ticket { position: absolute; left: 90px; width: 900px; background: var(--red); border: 6px solid #000; box-shadow: 16px 16px 0 #000; text-align: center;
+  -webkit-mask: radial-gradient(circle 46px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 46px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+.ticket .ln { border-top: 6px dashed rgba(0,0,0,.45); margin: 0 70px; }
+.pill { display: inline-block; background: #fff; color: #000; font-weight: 800; font-size: 46px; padding: 16px 44px 20px; border-radius: 60px; border: 5px solid #000; box-shadow: 8px 8px 0 var(--red); }
+.badges img { height: 120px; margin: 0 14px; vertical-align: middle; }
+</style></head><body>
+<div id="cam">
+  <img id="bg" src="clip/crowd/0001.jpg" alt="">
+  <div id="tint"></div><div id="dots"></div><div id="vign"></div>
+
+  <!-- S1 accroche -->
+  <div class="sc" id="s1">
+    <div class="a" id="h1" style="top:250px"><div class="slab ant" style="font-size:110px"><span>Aujourd'hui</span></div></div>
+    <div class="a" id="h2" style="top:470px"><img src="assets/macity-logo.svg" style="width:560px" alt=""></div>
+    <div class="a ant hard" id="h3" style="top:640px;font-size:100px">met en avant</div>
+    <div class="a" id="h4" style="top:810px"><img src="assets/img/tgs-logo.png" style="width:960px;filter:drop-shadow(10px 10px 0 #000)" alt=""></div>
+    <div class="a ant hard" id="h5" style="top:1170px;font-size:128px;line-height:1.05">Le salon de<br><span style="color:var(--yel)">la pop culture</span></div>
+    <div class="a" id="h6" style="top:1500px"><div class="sticker" style="position:relative;display:inline-block;transform:rotate(-5deg)">19<sup style="font-size:36px">ème</sup> édition</div></div>
+  </div>
+
+  <!-- S2 dates + chiffres -->
+  <div class="sc" id="s2">
+    <div class="a" id="d1" style="top:210px"><div class="slab ant" style="font-size:96px"><span>Ce week-end</span></div></div>
+    <div class="a ant hard" id="d2" style="top:400px;font-size:290px">28 &amp; 29</div>
+    <div class="a ant hard" id="d3" style="top:700px;font-size:150px;color:var(--yel)">novembre</div>
+    <div class="a" id="d4" style="top:895px;font-weight:800;font-size:46px;letter-spacing:3px;text-shadow:3px 3px 0 #000">📍 MEETT · TOULOUSE</div>
+    <div class="a stat hard" id="n1" style="top:1080px"><b id="c40">40 000</b> m²</div>
+    <div class="a stat hard" id="n2" style="top:1290px"><b id="c500">500</b> stands</div>
+    <div class="a stat hard" id="n3" style="top:1500px"><b id="c7">7</b> scènes</div>
+  </div>
+
+  <!-- S3 univers -->
+  <div class="sc" id="s3">
+    <div class="a ant" id="u0" style="top:820px"><div class="slab" style="font-size:190px"><span>Mangas</span></div></div>
+    <div class="a ant" id="u1" style="top:820px"><div class="slab" style="font-size:190px"><span>Jeux vidéo</span></div></div>
+    <div class="a ant" id="u2" style="top:820px"><div class="slab" style="font-size:190px"><span>Comics</span></div></div>
+    <div class="a ant" id="u3" style="top:820px"><div class="slab" style="font-size:190px"><span>Cinéma</span></div></div>
+    <div class="a ant" id="u4" style="top:720px"><div class="slab" style="font-size:170px;line-height:1.05"><span>Culture<br>japonaise</span></div></div>
+    <div class="a ant hard" id="u5" style="top:640px;font-size:150px;line-height:1.08">Il y en a<br>pour <span style="color:var(--yel)">tous</span><br>les fans !</div>
+  </div>
+
+  <!-- S4 invités -->
+  <div class="sc" id="s4">
+    <div class="a" id="g0" style="top:150px"><div class="slab ant" style="font-size:110px"><span>Les invités</span></div></div>
+    <div class="card" id="cL"><img src="assets/img/lana.png" alt=""><div class="lab"><div class="n">Lana Parrilla</div><div class="s">Once Upon a Time</div></div></div>
+    <div class="card" id="cR"><img src="assets/img/gerard.png" alt=""><div class="lab"><div class="n">Gérard Hernandez</div><div class="s">Scènes de ménages</div></div></div>
+    <div class="card" id="cP"><img src="assets/img/phelps.png" alt=""><div class="lab"><div class="n">James &amp; Oliver Phelps</div><div class="s">Fred &amp; George Weasley · samedi 28</div></div></div>
+    <div class="sticker" id="g1" style="left:560px;top:1330px;background:var(--red);color:#fff">⚡ Harry Potter</div>
+    <div class="a" id="g2" style="top:1380px"><div class="av" style="background-image:url(assets/img/peter.png)"></div><div class="av" style="background-image:url(assets/img/bouraly.png)"></div><div class="av" style="background-image:url(assets/img/chambon.png)"></div><div class="av" style="background-image:url(assets/img/rolles.png)"></div></div>
+    <div class="a ant hard" id="g3" style="top:1640px;font-size:86px">Et plein d'autres <span style="color:var(--yel)">invités !</span></div>
+  </div>
+
+  <!-- S5 programme -->
+  <div class="sc" id="s5">
+    <div class="a" id="p0" style="top:110px"><div class="slab ant" style="font-size:110px"><span>Au programme</span></div></div>
+    <div class="row" id="p1" style="top:340px"><img src="assets/img/cosplay-contest.png" alt=""><div class="t"><div class="n">Cosplay contest</div><div class="s">Cosplay</div></div></div>
+    <div class="row" id="p2" style="top:625px"><img src="assets/img/e2c.png" alt="" style="object-fit:contain"><div class="t"><div class="n">Europa Cosplay Cup</div><div class="s">Cosplay</div></div></div>
+    <div class="row" id="p3" style="top:910px"><img src="assets/img/nintendo.jpg" alt=""><div class="t"><div class="n">Espace Nintendo</div><div class="s">Jeux vidéo</div></div></div>
+    <div class="row" id="p4" style="top:1195px"><img src="assets/img/goldorak.png" alt=""><div class="t"><div class="n">Concert Goldorak</div><div class="s">Enriqué &amp; Franck Animé Live</div></div></div>
+    <div class="row" id="p5" style="top:1480px"><img src="assets/img/village-coreen.jpg" alt=""><div class="t"><div class="n">Village coréen</div><div class="s">K-pop · K-food · K-beauty</div></div></div>
+  </div>
+
+  <!-- S6 billets -->
+  <div class="sc" id="s6">
+    <div class="ticket" id="k1" style="top:380px;padding:60px 0 70px">
+      <div class="ant" style="font-size:110px">Billets</div>
+      <div class="ant stroke" style="font-size:250px;color:var(--yel);text-shadow:10px 10px 0 #000">dès 15 €</div>
+    </div>
+    <div class="ticket" id="k2" style="top:1080px;padding:44px 0 50px;background:var(--yel);color:#000">
+      <div class="ant" style="font-size:96px">Billet famille 55 €</div>
+      <div class="ln" style="margin-top:18px"></div>
+      <div style="font-weight:800;font-size:44px;margin-top:18px">👨‍👩‍👧‍👦 2 adultes + 2 enfants (8-12 ans)</div>
+    </div>
+    <div class="a" id="k3" style="top:1560px;font-weight:800;font-size:46px;text-shadow:3px 3px 0 #000">Entrée dès 9h30 · 28 &amp; 29 novembre</div>
+  </div>
+
+  <!-- S7 fin -->
+  <div class="sc" id="s7">
+    <div class="a" id="e1" style="top:220px"><img src="assets/img/tgs-logo.png" style="width:900px;filter:drop-shadow(10px 10px 0 #000)" alt=""></div>
+    <div class="a" id="e2" style="top:520px;font-weight:800;font-size:48px;letter-spacing:2px;text-shadow:3px 3px 0 #000">28 &amp; 29 NOVEMBRE · MEETT</div>
+    <div class="a ant hard" id="e3" style="top:720px;font-size:96px">Retrouve le TGS sur</div>
+    <div class="a" id="e4" style="top:880px"><img src="assets/macity-logo.svg" style="width:640px" alt=""></div>
+    <div class="a" id="e5" style="top:1130px"><div class="pill">🎟️ Réserve vite ta place !</div></div>
+    <div class="a badges" id="e6" style="top:1560px"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="wipe"></div>
+</div>
+<script>
+const C = /*CUES*/{"a1": 0.5, "a1_end": 5.699, "b1": 5.999, "b1_end": 11.269, "c1": 11.519, "c1_end": 16.711, "d1": 17.011, "d1_end": 24.555, "e1": 24.855, "e1_end": 30.753, "f1": 31.053, "f1_end": 34.196, "h1": 34.546, "h1_end": 37.796, "DUR": 40.2}/*END*/;
+window.DUR = C.DUR;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const NF = { crowd: 58, hall: 20, armor: 113, harry: 117, stage: 56, gaming: 29, luigi: 15, manga: 60, comics: 57, ironman: 30, japan: 52, dance: 60, pink: 53, pika: 29 };
+const fr = (n, k) => `clip/${n}/${String(Math.max(1, Math.min(NF[n], k))).padStart(4, '0')}.jpg`;
+// apparition « slam » : grossit puis se pose
+function slam(id, t, t0, from = 1.8, d = .35) {
+  const e = $(id), k = (t - t0) / d;
+  if (k < 0) { e.style.opacity = 0; return; }
+  e.style.opacity = cl(k * 3);
+  e.style.transform = `scale(${lerp(from, 1, eo(k))})`;
+}
+function pop(id, t, t0, d = .45, extra = '') {
+  const e = $(id), k = (t - t0) / d;
+  e.style.opacity = k < 0 ? 0 : cl(k * 2.5);
+  e.style.transform = `${extra} scale(${k < 0 ? .4 : lerp(.4, 1, back(k))})`;
+}
+function slide(id, t, t0, dx = 1100, d = .45, dy = 0) {
+  const e = $(id), k = eo((t - t0) / d);
+  e.style.opacity = t < t0 ? 0 : 1;
+  e.style.transform = `translate(${dx * (1 - k)}px, ${dy * (1 - k)}px)`;
+}
+const hide = id => { $(id).style.opacity = 0; };
+let last = '';
+function bgSet(src, bright, tint) {
+  if (src !== last) { $('bg').src = src; last = src; }
+  $('bg').style.filter = `brightness(${Math.min(.9, bright * 1.65)}) contrast(1.08) saturate(1.2)`;
+  $('tint').style.background = tint;
+}
+const ready = () => new Promise(r => { const i = $('bg'); if (i.complete) r(); else { i.onload = r; i.onerror = r; } });
+
+window.render = async function (t) {
+  const SC = [0, C.b1 - .15, C.c1 - .12, C.d1 - .15, C.e1 - .15, C.f1 - .15, C.h1 - .18];
+  let s = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i]) s = i;
+  for (let i = 0; i < 7; i++) $('s' + (i + 1)).style.opacity = i === s ? 1 : 0;
+  // fond vidéo par scène
+  const play = (n, t0, rate = 1) => fr(n, Math.floor((t - t0) * 30 * rate) + 1);
+  const a = C.a1, b = C.b1, c = C.c1, d = C.d1, e = C.e1, f = C.f1, h = C.h1;
+  const red = 'linear-gradient(180deg, rgba(229,37,33,.18), rgba(0,0,0,.15))';
+  if (s === 0) {
+    if (t < a + 1.9) bgSet(play('crowd', 0, .7), .42, red);
+    else if (t < a + 3.27) bgSet(play('hall', a + 1.9, .5), .38, red);
+    else bgSet(play('stage', a + 3.27, .7), .4, red);
+  } else if (s === 1) {
+    if (t < b + 4.04) bgSet(play('armor', SC[1], .85), .4, red);
+    else bgSet(play('pika', b + 4.04, .6), .38, red);
+  } else if (s === 2) {
+    const cuts = [[0, 'manga'], [.68, 'gaming'], [1.52, 'comics'], [2.15, 'ironman'], [2.87, 'japan'], [4.08, 'dance']];
+    let j = 0; for (let i = 0; i < cuts.length; i++) if (t >= c + cuts[i][0] - .05) j = i;
+    const st = j === 0 ? SC[2] : c + cuts[j][0] - .05;
+    bgSet(play(cuts[j][1], st, j === 5 ? .7 : 1), j === 5 ? .36 : .55, j === 5 ? red : 'rgba(0,0,0,.1)');
+  } else if (s === 3) {
+    if (t < d + 3.9) bgSet(play('harry', SC[3], .8), .3, 'linear-gradient(180deg, rgba(229,37,33,.25), rgba(0,0,0,.3))');
+    else bgSet(play('pink', d + 3.9, .6), .28, 'linear-gradient(180deg, rgba(229,37,33,.25), rgba(0,0,0,.3))');
+  } else if (s === 4) {
+    if (t < e + 2.8) bgSet(play('stage', SC[4], .55), .3, red);
+    else if (t < e + 4.25) bgSet(play('luigi', e + 2.8, .4), .3, red);
+    else bgSet(play('dance', e + 4.25, .7), .3, red);
+  } else if (s === 5) {
+    bgSet(play('crowd', SC[5], .5), .25, 'linear-gradient(160deg, rgba(229,37,33,.5), rgba(12,11,15,.55))');
+  } else {
+    bgSet(play('armor', SC[6], .5), .22, 'linear-gradient(180deg, rgba(229,37,33,.35), rgba(12,11,15,.6))');
+  }
+  // léger zoom continu du fond
+  $('bg').style.transform = `scale(${1.04 + .03 * ((t * .35) % 1)})`;
+
+  let shake = 0;
+  const kick = t0 => { const k = t - t0; if (k > 0 && k < .3) shake = Math.max(shake, 18 * (1 - k / .3)); };
+
+  // S1
+  pop('h1', t, a - .05);
+  pop('h2', t, a + .75);
+  pop('h3', t, a + 1.25);
+  slam('h4', t, a + 1.85, 2.4, .3); kick(a + 2.15);
+  slide('h5', t, a + 3.2, 0, .45, 160); $('h5').style.opacity = cl((t - a - 3.2) / .3);
+  pop('h6', t, a + 4.0);
+
+  // S2
+  pop('d1', t, b - .05);
+  slam('d2', t, b + .95, 2, .3); kick(b + 1.25);
+  slide('d3', t, b + 1.45, -1100, .4);
+  pop('d4', t, b + 1.9);
+  const cnt = (id, num, t0, v) => { const k = eo((t - t0) / .7); $(id).textContent = Math.round(v * k).toLocaleString('fr-FR').replace(/ /g, ' '); };
+  slide('n1', t, b + 2.65, 1100, .35); cnt('c40', 0, b + 2.65, 40000);
+  slide('n2', t, b + 4.0, -1100, .35); cnt('c500', 0, b + 4.0, 500);
+  slide('n3', t, b + 4.65, 1100, .35); cnt('c7', 0, b + 4.65, 7);
+
+  // S3 : un mot par plan
+  const U = [0, .68, 1.52, 2.15, 2.87, 4.08];
+  for (let i = 0; i < 6; i++) {
+    const on = t >= c + U[i] - .05 && (i === 5 || t < c + U[i + 1] - .05);
+    if (!on) { hide('u' + i); continue; }
+    if (i < 5) { slam('u' + i, t, c + U[i] - .05, 1.7, .22); kick(c + U[i] + .1); }
+    else pop('u5', t, c + U[i] - .05, .5, 'rotate(-3deg)');
+  }
+
+  // S4 : invités
+  pop('g0', t, d - .1);
+  // Phelps : grand au centre, puis rejoint l'éventail
+  const P = $('cP'), L = $('cL'), R = $('cR');
+  const kP = eo((t - (d + 3.85)) / .45);
+  const inP = back((t - d) / .5);
+  P.style.opacity = t < d ? 0 : 1;
+  P.style.left = lerp(220, 330, kP) + 'px'; P.style.top = lerp(360, 340, kP) + 'px';
+  P.style.width = lerp(640, 420, kP) + 'px';
+  P.style.transform = `translateY(${(1 - inP) * 900}px) rotate(${lerp(-2, 0, kP)}deg)`;
+  P.querySelector('.n').style.fontSize = lerp(56, 40, kP) + 'px';
+  P.querySelector('.s').style.fontSize = lerp(28, 21, kP) + 'px';
+  const fan = (el, t0, x, rot, from) => {
+    const k = eo((t - t0) / .45);
+    el.style.opacity = t < t0 ? 0 : 1; el.style.width = '420px';
+    el.style.left = x + 'px'; el.style.top = '610px';
+    el.style.transform = `translateX(${from * (1 - k)}px) rotate(${rot * k}deg)`;
+    el.querySelector('.n').style.fontSize = '40px'; el.querySelector('.s').style.fontSize = '21px';
+  };
+  fan(L, d + 3.9, 50, -8, -1000);
+  fan(R, d + 5.2, 610, 8, 1000);
+  const kg1 = (t - (d + 2.1));
+  pop('g1', t, d + 2.1, .4, 'rotate(6deg)');
+  if (t > d + 3.8) $('g1').style.opacity = cl(1 - (t - d - 3.8) / .2);
+  slide('g2', t, d + 6.45, 0, .45, 400); $('g2').style.opacity = cl((t - d - 6.45) / .25);
+  pop('g3', t, d + 6.75);
+
+  // S5 : programme
+  pop('p0', t, e - .1);
+  [[.85, 1], [1.85, -1], [2.8, 1], [4.25, -1], [5.0, 1]].forEach(([o, dir], i) => slide('p' + (i + 1), t, e + o, 1150 * dir, .35));
+
+  // S6 : billets
+  pop('k1', t, f - .1, .5, 'rotate(-3deg)'); kick(f + .15);
+  pop('k2', t, f + 1.2, .5, 'rotate(2deg)');
+  pop('k3', t, f + 2.2);
+
+  // S7 : fin
+  slam('e1', t, h - .15, 2, .3); kick(h + .15);
+  pop('e2', t, h + .3);
+  pop('e3', t, h + .45);
+  pop('e4', t, h + 1.05, .5);
+  pop('e5', t, h + 2.0);
+  slide('e6', t, h + 2.5, 0, .4, 300); $('e6').style.opacity = cl((t - h - 2.5) / .25);
+  // battement du bouton
+  if (t > h + 2.6) $('e5').style.transform = `scale(${1 + .04 * Math.sin((t - h) * 6)})`;
+
+  // flash + secousse caméra
+  let fl = 0; [a + 1.95, b + 1.0].forEach(x => { const k = t - x; if (k > 0 && k < .25) fl = Math.max(fl, .7 * (1 - k / .25)); });
+  $('flash').style.opacity = fl;
+  const sx = shake * Math.sin(t * 90), sy = shake * Math.cos(t * 77);
+  $('cam').style.transform = `translate(${sx}px, ${sy}px)`;
+  // volet rouge entre les scènes
+  let wx = -2600;
+  for (let i = 1; i < SC.length; i++) { const k = (t - (SC[i] - .22)) / .44; if (k >= 0 && k <= 1) wx = lerp(-2400, 1700, k); }
+  $('wipe').style.transform = `translateX(${wx}px) skewX(-18deg)`;
+  await ready();
+};
+</script>
+</body></html>

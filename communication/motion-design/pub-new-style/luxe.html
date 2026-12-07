@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MaCity : version luxe</title>
+<style>
+  @font-face { font-family: Play; src: url(assets/Playfair.ttf); }
+  @font-face { font-family: PlayI; src: url(assets/Playfair-Italic.ttf); }
+  @font-face { font-family: InterM; src: url(assets/Inter-Medium.ttf); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Pub MaCity, version luxe (codes « parfum ») : plans longs au ralenti, fondus enchaînés,
+// étalonnage chaud, grain, poussière d'or, téléphone filmé comme un flacon. 9:16, 30 i/s.
+const C = /*CUES*/{"v1": 0.9, "v2": 4.5, "v3": 10.4, "v4": 13.6, "v5": 19.0, "DUR": 24.0}/*END*/;
+window.DUR = C.DUR;
+const W = 1080, H = 1920, CX = W / 2, CY = H / 2, NF = 150;
+const GOLD = '#D4AF6A', CHAMP = '#F2E6CF';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const mk = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const off = mk(), ox = off.getContext('2d');
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const rnd = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// Images : cache + deux passes (dessin, chargement de ce qui manque, nouveau dessin).
+const cache = new Map(); let need = new Set();
+function IM(src) { const im = cache.get(src); if (im && im._ok) return im; need.add(src); return null; }
+function loadAll(srcs) {
+  return Promise.all([...srcs].map(src => {
+    if (cache.size > 300) cache.delete(cache.keys().next().value);
+    const im = new Image(); im.src = src; cache.set(src, im);
+    return im.decode().then(() => { im._ok = true; }).catch(() => { im._ok = true; });
+  }));
+}
+const frame = (id, lt) => IM(`clip_luxe/${id}/${String(clamp(Math.floor(lt * 30), 0, NF - 1) + 1).padStart(4, '0')}.jpg`);
+function cover(c, im, x, y, w, h, z = 1, dx = 0, dy = 0) {
+  if (!im) return;
+  const s = Math.max(w / im.width, h / im.height) * z, iw = im.width * s, ih = im.height * s;
+  c.drawImage(im, x - iw / 2 + dx, y - ih / 2 + dy, iw, ih);
+}
+const GRADE = 'sepia(.22) saturate(.85) contrast(1.12) brightness(.92)';
+
+// Plan plein écran : poussée lente, étalonnage chaud.
+function shot(id, t, t0, z0 = 1.02, z1 = 1.12, dx = 0, dy = 0) {
+  const p = (t - t0) / 4.4;
+  ctx.save(); ctx.filter = GRADE;
+  cover(ctx, frame(id, t - t0), CX, CY, W, H, z0 + (z1 - z0) * p, dx * p, dy * p);
+  ctx.restore();
+  // dégradé sombre en bas : lisibilité du texte
+  const g = ctx.createLinearGradient(0, 1150, 0, H);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,.8)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// ── Texte : apparition douce (flou -> net, légère montée), espacement large ──
+function line(str, font, size, y, t, tIn, tOut, color = CHAMP, spacing = 2) {
+  const a = out(prog(t, tIn, 1.1)) * (1 - prog(t, tOut, .7));
+  if (a <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.filter = `blur(${(1 - out(prog(t, tIn, 1.1))) * 10}px)`;
+  ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.letterSpacing = `${spacing + (1 - out(prog(t, tIn, 1.6))) * 6}px`;
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30;
+  ctx.fillStyle = color; ctx.fillText(str, CX, y + 14 * (1 - out(prog(t, tIn, 1.1))));
+  ctx.restore();
+}
+function rule(y, t, tIn, tOut, w = 120) {   // fin filet doré
+  const p = ease(prog(t, tIn, 1)) * (1 - prog(t, tOut, .7));
+  if (p <= 0) return;
+  ctx.save(); ctx.globalAlpha = p; ctx.strokeStyle = GOLD; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(CX - w * p / 2, y); ctx.lineTo(CX + w * p / 2, y); ctx.stroke(); ctx.restore();
+}
+
+// ── Atmosphère : poussière d'or, halo, vignette, grain ──────────────────────
+function dust(t, a = 1) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 46; i++) {
+    const sp = .2 + rnd(i, 1) * .6, r = 1.5 + rnd(i, 2) * (rnd(i, 7) > .85 ? 14 : 4);
+    const x = (rnd(i, 3) * W + Math.sin(t * .3 + i) * 40) % W;
+    const y = ((rnd(i, 4) * H - t * 40 * sp) % H + H) % H;
+    const tw = .35 + .65 * Math.pow(Math.sin(t * (.6 + rnd(i, 5)) + i * 2) * .5 + .5, 2);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+    g.addColorStop(0, `rgba(255,226,160,${.55 * tw * a})`); g.addColorStop(1, 'rgba(255,226,160,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+  }
+  ctx.restore();
+}
+function leak(t, a = .22) {   // fuite de lumière dorée qui dérive
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const x = CX + Math.sin(t * .25) * 500, y = 300 + Math.cos(t * .2) * 200;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, 900);
+  g.addColorStop(0, `rgba(255,190,110,${a})`); g.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function vignette(a = .75) {
+  const g = ctx.createRadialGradient(CX, CY, 350, CX, CY, 1250);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+const GRAIN = [0, 1, 2, 3].map(s => {
+  const c = mk(540, 960), g = c.getContext('2d'), d = g.createImageData(540, 960);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (rnd(i, s) - .5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c;
+});
+function grain(t) {
+  ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .1;
+  ctx.drawImage(GRAIN[Math.floor(t * 30) % 4], 0, 0, W, H); ctx.restore();
+}
+
+// ── Le téléphone comme un flacon : noir laqué, liseré doré, reflet au sol ────
+const ph = mk(), pc = ph.getContext('2d');
+function phoneTo(c, h, screen, t) {
+  const w = h / 2.05, b = w * .035;
+  c.save();
+  c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, w * .16);
+  const body = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+  body.addColorStop(0, '#2a2622'); body.addColorStop(.08, '#0b0a09'); body.addColorStop(.92, '#0b0a09'); body.addColorStop(1, '#2a2622');
+  c.fillStyle = body; c.fill();
+  const rim = c.createLinearGradient(0, -h / 2, 0, h / 2);
+  rim.addColorStop(0, '#f6e2b0'); rim.addColorStop(.5, '#8a6a35'); rim.addColorStop(1, '#e8cf94');
+  c.lineWidth = Math.max(2, h * .004); c.strokeStyle = rim; c.stroke();
+  c.beginPath(); c.roundRect(-w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b, w * .13); c.clip();
+  screen(c, w - 2 * b, h - 2 * b);
+  // reflet de vitre qui balaie lentement
+  const sx = -w + ((t * .22) % 1.6) * w * 2;
+  const g = c.createLinearGradient(sx - w * .4, -h / 2, sx + w * .4, h / 2);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,240,215,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h);
+  c.beginPath(); c.roundRect(-w * .13, -h / 2 + b * 2.2, w * .26, w * .065, w * .033); c.fillStyle = '#000'; c.fill();
+  c.restore();
+}
+function heroPhone(t, y, h, screen, alpha = 1) {
+  pc.setTransform(1, 0, 0, 1, 0, 0); pc.clearRect(0, 0, W, H);
+  pc.translate(CX, y); phoneTo(pc, h, screen, t); pc.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.save(); ctx.globalAlpha = alpha;
+  // halo doré derrière
+  const g = ctx.createRadialGradient(CX, y, 0, CX, y, h * .8);
+  g.addColorStop(0, 'rgba(212,175,106,.22)'); g.addColorStop(1, 'rgba(212,175,106,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 60; ctx.drawImage(ph, 0, 0); ctx.shadowBlur = 0;
+  // reflet au sol, qui s'efface
+  const floor = y + h / 2 + 6;
+  ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, W, H);
+  ox.save(); ox.translate(0, 2 * floor); ox.scale(1, -1); ox.drawImage(ph, 0, 0); ox.restore();
+  ox.globalCompositeOperation = 'destination-in';
+  const fg = ox.createLinearGradient(0, floor, 0, floor + h * .35);
+  fg.addColorStop(0, 'rgba(0,0,0,.28)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+  ox.fillStyle = fg; ox.fillRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
+  ctx.drawImage(off, 0, 0);
+  ctx.restore();
+}
+function studio(t) {   // fond noir chaud, sol légèrement éclairé
+  ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(CX, 1300, 50, CX, 1300, 900);
+  g.addColorStop(0, 'rgba(80,60,35,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// ── Scènes ──────────────────────────────────────────────────────────────────
+const SC = { A: [0, 3.8], B: [3.2, 7.6], Cc: [7.0, 10.2], D: [9.6, 13.4], E: [12.8, 16.8], F: [16.2, 24] };
+const XF = .6;   // durée des fondus enchaînés
+function layer(t, [a, b], fn) {
+  if (t < a || t > b) return;
+  const alpha = Math.min(a === 0 ? 1 : prog(t, a, XF), 1 - prog(t, b - XF, XF) * (b === C.DUR ? 0 : 1));
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; fn(t); ctx.restore();
+}
+function sceneA(t) {   // la ville la nuit, vue d'en haut
+  shot('10', t, 0, 1.18, 1.04, 0, 40);
+  leak(t, .18);
+}
+function sceneB(t) {   // le flacon : téléphone, écran = mer de lumières
+  studio(t);
+  const p = (t - SC.B[0]) / 4.4;
+  heroPhone(t, 900 - 30 * p, 1080 + 60 * p, (c, w, h) => {
+    c.filter = GRADE; cover(c, frame('11', t - SC.B[0]), 0, 0, w, h, 1.15); c.filter = 'none';
+  });
+}
+function sceneC(t) { shot('20', t, SC.Cc[0], 1.05, 1.16, 0, -30); }
+function sceneD(t) { shot('23', t, SC.D[0], 1.12, 1.02, 20, 0); leak(t, .14); }
+function sceneE(t) { shot('13', t, SC.E[0], 1.02, 1.14, 0, 0); }
+function sceneF(t) {   // signature : flacon + logo
+  studio(t);
+  const lt = t - SC.F[0];
+  const ic = IM('assets/macity-icone-app.png');
+  const glow = out(prog(t, C.v5 - .4, 1.2));
+  heroPhone(t, 800 - 20 * out(prog(lt, 0, 6)), 860, (c, w, h) => {
+    c.fillStyle = '#000'; c.fillRect(-w / 2, -h / 2, w, h);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, w * .9);
+    g.addColorStop(0, `rgba(255,30,142,${.18 * glow})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h);
+    if (ic) { const s = w * .36; c.globalAlpha = .25 + .75 * glow; c.drawImage(ic, -s / 2, -s / 2, s, s); c.globalAlpha = 1; }
+  });
+  // logo
+  const lg = IM('assets/macity-logo.svg'), la = out(prog(t, C.v5 - .2, 1.4));
+  if (lg && la > 0) {
+    const w = 520, h = w * 450 / 1275;
+    ctx.save(); ctx.globalAlpha = la; ctx.filter = `blur(${(1 - la) * 8}px)`;
+    ctx.drawImage(lg, CX - w / 2, 1500 - h / 2 + 10 * (1 - la), w, h); ctx.restore();
+  }
+  rule(1640, t, C.v5 + .9, 99, 90);
+  line('TOUTE TA VILLE DANS TA POCHE', 'InterM', 26, 1700, t, C.v5 + 1.1, 99, CHAMP, 9);
+  // badges, très discrets
+  const ba = out(prog(t, C.v5 + 2, 1.2)) * .85;
+  const as = IM('assets/badge-app-store-fr.svg'), gp = IM('assets/badge-google-play-fr.png');
+  ctx.save(); ctx.globalAlpha = ba;
+  if (as) { const h = 72, w = h * as.width / as.height; ctx.drawImage(as, CX - 24 - w, 1810 - h / 2, w, h); }
+  if (gp) { const h = 72, w = h * gp.width / gp.height; ctx.drawImage(gp, CX + 24, 1810 - h / 2, w, h); }
+  ctx.restore();
+}
+
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  layer(t, SC.A, sceneA); layer(t, SC.B, sceneB); layer(t, SC.Cc, sceneC);
+  layer(t, SC.D, sceneD); layer(t, SC.E, sceneE); layer(t, SC.F, sceneF);
+  // textes (au-dessus des fondus)
+  line('Toute ta ville', 'PlayI', 104, 1480, t, C.v1 - .3, 3.1);
+  rule(1580, t, C.v1 + .2, 3.1);
+  line('dans ta poche.', 'PlayI', 96, 230, t, C.v2 - .3, 7.0);
+  line('Toujours imité,', 'PlayI', 100, 1500, t, C.v3 - .3, 12.8);
+  rule(1600, t, C.v3 + .2, 12.8);
+  line('mais jamais égalé.', 'PlayI', 96, 1500, t, C.v4 - .3, 16.0);
+  rule(1600, t, C.v4 + .2, 16.0);
+  dust(t, .9);
+  vignette(.7);
+  grain(t);
+  // ouverture au noir, fermeture au noir
+  ctx.fillStyle = `rgba(0,0,0,${1 - out(prog(t, 0, .7))})`; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = `rgba(0,0,0,${prog(t, C.DUR - .6, .6)})`; ctx.fillRect(0, 0, W, H);
+}
+
+window.READY = Promise.all([
+  ...['Play', 'PlayI', 'InterM'].map(f => document.fonts.load(`100px ${f}`, 'Éé')),
+  loadAll(['assets/macity-logo.svg', 'assets/macity-icone-app.png', 'assets/badge-app-store-fr.svg', 'assets/badge-google-play-fr.png']),
+]);
+window.render = async function (t) {
+  await window.READY;
+  for (let pass = 0; pass < 3; pass++) {
+    need = new Set(); draw(t);
+    if (!need.size) return;
+    await loadAll(need);
+  }
+};
+</script>
+</body>
+</html>

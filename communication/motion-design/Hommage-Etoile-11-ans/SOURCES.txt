@@ -1,0 +1,9 @@
+Rushes L'Étoile : site officiel etoile-toulouse.com (vidéos de fond de la page d'accueil, hébergées sur etoile.websfv.com), récupérés le 2026-12-04 à la demande de l'utilisateur (contact Enzo / L'Étoile club).
+- rushes/TEASER-PAYSAGE-PAGE-D_ACCUEIL-2_1.mp4 (1920x1080, 18,5 s, muet)
+- rushes/TEASER-PAYSAGE-PAGE-D_ACCUEIL-1-2-1.mp4 (1280x720, 31,3 s, muet)
+- rushes/ETOILEFPVHORIZONTAL_4.webm (1280x720, 13,8 s, muet, drone FPV)
+Affiche L'Étoile Birthday : base MaCity (scraped_events).
+Plans de ville la nuit : Mixkit (licence libre).
+Musique : « idek » (yvngLing), fichier fourni par l'utilisateur.
+- rushes/story_2911.mp4 : story MaCity publiée par L'ÉTOILE CLUB le 29/11/2026 (base, reported_events.videos)
+- grilles/etoile1-10.png : captures de la grille Instagram de L'Étoile fournies par l'utilisateur, découpées dans cases/ et assets/ph/

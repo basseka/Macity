@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Affiche MaCity organisateurs</title>
+<style>
+@font-face { font-family: Inter; font-weight: 800; src: url(../assets/Inter-ExtraBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/Poppins-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/Poppins-SemiBold.ttf); }
+@font-face { font-family: Mono; font-weight: 500; src: url(../assets/GeistMono-Medium.ttf); }
+:root { --nuit: #1A0F2E; --nuit2: #0A0514; --rose: #FF1E8E; --mag: #E91E63; --creme: #FAFAF7; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1350px; overflow: hidden; background: var(--nuit2); color: var(--creme); font-family: Poppins; position: relative; }
+#bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.42) contrast(1.15) saturate(.8); }
+#tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.75) 0%, rgba(26,15,46,.25) 40%, rgba(90,10,60,.45) 75%, rgba(10,5,20,.95) 100%); }
+#leak { position: absolute; inset: 0; background: radial-gradient(circle at 85% 45%, rgba(255,30,142,.3), transparent 45%), radial-gradient(circle at 10% 95%, rgba(124,77,255,.22), transparent 45%); mix-blend-mode: screen; }
+.lbl { font-family: Mono; font-size: 22px; letter-spacing: .32em; text-transform: uppercase; color: var(--rose); }
+.top { position: absolute; left: 70px; top: 64px; right: 70px; display: flex; justify-content: space-between; }
+.top .w { color: rgba(250,250,247,.65); }
+h1 { position: absolute; left: 70px; top: 150px; width: 560px; font-family: Inter; font-weight: 800; font-size: 66px; line-height: .98; letter-spacing: -.045em; }
+h1 .n { display: block; margin-bottom: 14px; font-size: 190px; letter-spacing: -.06em; line-height: .9; }
+.sub { position: absolute; left: 70px; top: 580px; width: 520px; font-family: Inter; font-weight: 800; font-size: 50px; line-height: 1.05; letter-spacing: -.035em; color: var(--rose); }
+.rule { position: absolute; left: 70px; top: 548px; width: 140px; height: 2px; background: var(--rose); box-shadow: 0 0 14px var(--rose); }
+.list { position: absolute; left: 70px; top: 760px; width: 540px; }
+.it { display: flex; gap: 22px; align-items: baseline; padding: 20px 0 22px; border-top: 1px solid rgba(250,250,247,.22); font-size: 29px; white-space: nowrap; font-weight: 600; letter-spacing: -.01em; }
+.it:last-child { border-bottom: 1px solid rgba(250,250,247,.22); }
+.it .k { font-family: Mono; font-size: 20px; letter-spacing: .2em; color: var(--rose); width: 44px; flex: none; }
+.it small { font-family: Poppins; font-weight: 400; font-size: 25px; color: rgba(250,250,247,.65); }
+.phone { position: absolute; left: 640px; top: 210px; width: 400px; height: 866px; border-radius: 58px; background: linear-gradient(145deg, #3a3346, #0c0a12 40%, #26202f);
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.16), 0 60px 120px rgba(0,0,0,.7), 0 0 100px rgba(255,30,142,.3); transform: perspective(2000px) rotateY(-14deg) rotateX(4deg) rotate(3deg); }
+.phone .s { position: absolute; inset: 9px; border-radius: 50px; overflow: hidden; }
+.phone .s img { width: 100%; }
+.phone .g { position: absolute; inset: 9px; border-radius: 50px; background: linear-gradient(115deg, rgba(255,255,255,.18), transparent 35%); }
+.notch { position: absolute; left: 50%; top: 20px; width: 110px; height: 30px; margin-left: -55px; background: #000; border-radius: 20px; }
+.foot { position: absolute; left: 70px; right: 70px; bottom: 60px; display: flex; align-items: center; justify-content: space-between; }
+.foot img { width: 300px; }
+.pill { background: var(--mag); color: #fff; font-family: Inter; font-weight: 800; font-size: 32px; letter-spacing: -.01em; padding: 22px 40px 24px; border-radius: 60px; box-shadow: 0 16px 50px rgba(233,30,99,.5); }
+.url { position: absolute; left: 70px; right: 70px; bottom: 30px; text-align: center; }
+.fm { position: absolute; left: 70px; top: 1035px; background: rgba(250,250,247,.1); backdrop-filter: blur(20px); border: 1px solid rgba(250,250,247,.2); border-radius: 22px; padding: 14px 22px; }
+.fm .lbl { font-size: 15px; }
+.fm b { display: block; font-family: Inter; font-weight: 800; font-size: 30px; letter-spacing: -.03em; }
+</style></head><body>
+<img id="bg" src="../clip/foule/0090.jpg" alt=""><div id="tint"></div><div id="leak"></div>
+<div class="top"><span class="lbl">Organisateurs · Lieux · Marques</span><span class="lbl w">Toulouse</span></div>
+<h1><span class="n">5 000</span>Toulousains cherchent où sortir.</h1>
+<div class="rule"></div>
+<div class="sub">Ton événement,<br>ils le voient ?</div>
+<div class="list">
+  <div class="it"><span class="k">01</span><div>Publie ton événement <small>gratuitement</small></div></div>
+  <div class="it"><span class="k">02</span><div>Passe à la une et sur la carte</div></div>
+  <div class="it"><span class="k">03</span><div>Deviens annonceur</div></div>
+</div>
+<div class="phone"><div class="s"><img src="../assets/ecran-1.png" alt=""></div><div class="notch"></div><div class="g"></div></div>
+<div class="fm"><div class="lbl">Diffusé sur</div><b>Toulouse FM</b></div>
+<div class="foot"><img src="../assets/macity-logo-couleur-fond-sombre.svg" alt=""><div class="pill">Ouvre ton espace pro</div></div>
+<div class="url lbl w" style="font-size:18px">macity.app · gratuit sur iPhone et Android</div>
+</body></html>

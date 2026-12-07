@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>MaCity organisateurs et annonceurs</title>
+<style>
+@font-face { font-family: Inter; font-weight: 800; src: url(assets/Inter-ExtraBold.ttf); }
+@font-face { font-family: Inter; font-weight: 900; src: url(assets/Inter-Black.ttf); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(assets/Poppins-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(assets/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(assets/Poppins-SemiBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(assets/Poppins-Bold.ttf); }
+@font-face { font-family: Poppins; font-weight: 800; src: url(assets/Poppins-ExtraBold.ttf); }
+:root { --nuit: #1A0F2E; --nuit2: #0A0514; --rose: #FF1E8E; --mag: #E91E63; --creme: #FAFAF7; --vio: #7C4DFF; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit2); font-family: Poppins, sans-serif; color: var(--creme); }
+#cam { position: absolute; inset: 0; }
+#bg { position: absolute; inset: -30px; width: 1140px; height: 1980px; object-fit: cover; }
+#tint { position: absolute; inset: 0; }
+#vign { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(10,5,20,.75) 100%); }
+#fx { position: absolute; inset: 0; }
+.sc { position: absolute; inset: 0; opacity: 0; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; will-change: transform, opacity; opacity: 0; }
+.t { font-family: Inter, sans-serif; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+.glow { text-shadow: 0 0 30px rgba(255,30,142,.85), 0 6px 0 rgba(10,5,20,.9); }
+.sh { text-shadow: 0 6px 30px rgba(10,5,20,.9), 0 3px 0 rgba(10,5,20,.9); }
+.rose { color: var(--rose); }
+.slab { display: inline-block; background: var(--rose); color: #fff; font-family: Inter; font-weight: 900; padding: 12px 36px 18px; border-radius: 22px; transform: rotate(-3deg); box-shadow: 0 0 40px rgba(255,30,142,.7); letter-spacing: -1px; }
+.chip { display: inline-block; background: rgba(26,15,46,.85); border: 4px solid var(--rose); color: var(--creme); font-family: Inter; font-weight: 900; font-size: 104px; padding: 16px 50px 24px; border-radius: 90px; box-shadow: 0 0 40px rgba(255,30,142,.6); letter-spacing: -2px; }
+.stk { display: inline-block; background: var(--creme); color: var(--nuit); font-family: Inter; font-weight: 900; padding: 10px 34px 16px; border-radius: 18px; box-shadow: 0 0 0 6px var(--rose), 0 16px 40px rgba(0,0,0,.5); }
+/* téléphone */
+.phone { position: absolute; width: 560px; height: 1212px; border-radius: 74px; border: 14px solid #0d0a14; background: #000; overflow: hidden;
+  box-shadow: 0 0 0 3px #3a2f52, 0 0 70px rgba(255,30,142,.55), 0 40px 80px rgba(0,0,0,.6); opacity: 0; will-change: transform, opacity; }
+.phone > img.scr { position: absolute; left: 0; top: 0; width: 100%; }
+.notch { position: absolute; left: 50%; top: 14px; width: 150px; height: 40px; margin-left: -75px; background: #0d0a14; border-radius: 30px; z-index: 5; }
+/* formulaire publier */
+.form { position: absolute; inset: 0; background: var(--creme); color: var(--nuit); padding: 90px 30px 0; }
+.form h3 { font-family: Inter; font-weight: 900; font-size: 40px; letter-spacing: -1px; margin-bottom: 22px; }
+.form .ph { height: 250px; border-radius: 26px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.form .ph .bt { position: absolute; left: 16px; bottom: 14px; background: rgba(0,0,0,.6); color: #fff; font-weight: 700; font-size: 22px; padding: 4px 14px; border-radius: 20px; }
+.fld { margin-top: 20px; }
+.fld .lb { font-weight: 600; font-size: 21px; color: #7a6f8c; margin-bottom: 6px; }
+.fld .in { height: 70px; border-radius: 18px; background: #fff; border: 3px solid #e6e1ee; font-weight: 700; font-size: 27px; padding: 16px 20px; white-space: nowrap; overflow: hidden; }
+.fld .in.on { border-color: var(--rose); }
+.btnp { position: absolute; left: 30px; right: 30px; bottom: 60px; height: 100px; border-radius: 50px; background: var(--mag); color: #fff; font-family: Inter; font-weight: 900; font-size: 40px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(233,30,99,.45); }
+.ok { position: absolute; inset: 0; background: linear-gradient(160deg, var(--rose), var(--vio)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+.ok .c { width: 210px; height: 210px; border-radius: 50%; background: #fff; color: var(--rose); font-size: 140px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.ok .w { font-family: Inter; font-weight: 900; font-size: 70px; margin-top: 30px; letter-spacing: -2px; }
+.ok .s { font-weight: 600; font-size: 28px; opacity: .9; margin-top: 8px; }
+.finger { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.35); border: 6px solid #fff; opacity: 0; z-index: 6; }
+/* notifications */
+.notif { position: absolute; left: 60px; width: 960px; background: rgba(250,250,247,.94); color: var(--nuit); border-radius: 40px; padding: 26px 32px; display: flex; gap: 26px; align-items: center; box-shadow: 0 20px 50px rgba(0,0,0,.45); opacity: 0; }
+.notif .ic { flex: none; width: 104px; height: 104px; border-radius: 26px; background: var(--rose); display: flex; align-items: center; justify-content: center; font-size: 62px; }
+.notif .tt { font-family: Inter; font-weight: 900; font-size: 38px; letter-spacing: -1px; }
+.notif .ds { font-weight: 500; font-size: 30px; color: #4a3f5e; margin-top: 2px; }
+.notif .wh { position: absolute; right: 32px; top: 22px; font-weight: 600; font-size: 24px; color: #8a7f9c; }
+/* carte */
+#map { position: absolute; left: 90px; top: 520px; width: 900px; height: 980px; border-radius: 50px; overflow: hidden; background: #221638; box-shadow: 0 0 0 5px var(--rose), 0 0 70px rgba(255,30,142,.5); opacity: 0; }
+#map svg { position: absolute; inset: 0; }
+.pin { position: absolute; width: 60px; height: 60px; margin: -60px 0 0 -30px; }
+.pin i { position: absolute; inset: 0; background: #9b8fb5; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.pin i::after { content: ''; position: absolute; left: 19px; top: 19px; width: 22px; height: 22px; border-radius: 50%; background: #221638; }
+.pin.me { width: 130px; height: 130px; margin: -130px 0 0 -65px; }
+.pin.me i { background: var(--rose); box-shadow: 0 0 40px var(--rose); }
+.pin.me i::after { left: 40px; top: 40px; width: 50px; height: 50px; }
+.lbl { position: absolute; background: var(--creme); color: var(--nuit); font-family: Inter; font-weight: 900; font-size: 36px; padding: 10px 24px 14px; border-radius: 20px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.ring { position: absolute; border: 5px solid var(--rose); border-radius: 50%; opacity: 0; }
+/* pub annonceur dans le téléphone */
+.adv { position: absolute; left: 0; top: 0; width: 100%; height: 420px; overflow: hidden; opacity: 0; }
+.adv img { width: 100%; height: 100%; object-fit: cover; }
+.adv .tag { position: absolute; left: 22px; top: 70px; background: var(--rose); color: #fff; font-family: Inter; font-weight: 900; font-size: 30px; padding: 6px 18px 9px; border-radius: 14px; }
+.adv .big { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-family: Inter; font-weight: 900; font-size: 64px; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.8); letter-spacing: -2px; }
+.band { position: absolute; left: 22px; right: 22px; top: 840px; height: 120px; border-radius: 24px; background: linear-gradient(90deg, var(--rose), var(--vio)); color: #fff; font-family: Inter; font-weight: 900; font-size: 36px; display: flex; align-items: center; justify-content: center; opacity: 0; box-shadow: 0 0 30px rgba(255,30,142,.7); }
+/* radio */
+.radio { display: inline-flex; align-items: center; gap: 28px; background: var(--creme); color: var(--nuit); border-radius: 40px; padding: 26px 46px 30px 34px; box-shadow: 0 0 0 6px var(--rose), 0 0 60px rgba(255,30,142,.6); }
+.radio .em { font-size: 110px; line-height: 1; }
+.radio .k { text-align: left; }
+.radio .k .l1 { font-weight: 700; font-size: 34px; color: #6a5f7e; }
+.radio .k .l2 { font-family: Inter; font-weight: 900; font-size: 76px; letter-spacing: -2px; line-height: 1; }
+.wave { display: inline-block; width: 12px; border-radius: 6px; background: var(--rose); margin: 0 4px; vertical-align: middle; }
+.pill { display: inline-block; background: var(--mag); color: #fff; font-family: Inter; font-weight: 900; font-size: 58px; padding: 26px 60px 32px; border-radius: 80px; box-shadow: 0 0 50px rgba(233,30,99,.7); letter-spacing: -1px; }
+.pill.o { background: transparent; border: 6px solid var(--creme); box-shadow: none; }
+.badges img { height: 120px; margin: 0 14px; vertical-align: middle; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#wipe { position: absolute; top: -200px; left: 0; width: 1700px; height: 2320px; background: var(--rose); border-left: 40px solid var(--nuit); border-right: 40px solid var(--creme); transform: translateX(-2600px) skewX(-18deg); }
+</style></head><body>
+<div id="cam">
+  <img id="bg" src="clip/foule/0001.jpg" alt="">
+  <div id="tint"></div><div id="vign"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <!-- S0 accroche -->
+  <div class="sc" id="s0">
+    <div class="a" id="o0" style="top:230px"><div class="slab" style="font-size:92px">Attends…</div></div>
+    <div class="a t glow" id="o1" style="top:470px;font-size:330px;letter-spacing:-12px">5 000</div>
+    <div class="a t sh" id="o2" style="top:820px;font-size:132px">Toulousains</div>
+    <div class="a t sh" id="o3" style="top:990px;font-size:84px;line-height:1.1">cherchent où sortir<br><span class="rose">ce soir</span> 🌙</div>
+    <div class="a t sh" id="o4" style="top:560px;font-size:120px;line-height:1.08">Et ton<br>événement ?</div>
+    <div class="a" id="o5" style="top:930px"><div class="stk" style="font-size:150px">0 vue 👀</div></div>
+    <div class="a t sh" id="o6" style="top:1250px;font-size:76px;line-height:1.1">personne<br>ne le voit ?!</div>
+  </div>
+
+  <!-- S1 même endroit (mystère) -->
+  <div class="sc" id="s1">
+    <div class="a t sh" id="q0" style="top:150px;font-size:110px">Pourtant…</div>
+    <div class="phone" id="ph1" style="left:260px;top:420px"><img class="scr" src="assets/ecran-1.png" style="filter:blur(22px) brightness(.55)" alt=""><div class="notch"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Inter;font-weight:900;font-size:420px;color:var(--rose);text-shadow:0 0 60px var(--rose)">?</div></div>
+    <div class="a t sh" id="q1" style="top:1680px;font-size:76px">ils sont <span class="rose">tous</span> au même endroit</div>
+  </div>
+
+  <!-- S2 publier -->
+  <div class="sc" id="s2">
+    <div class="a t sh" id="p0" style="top:300px;font-size:96px">Tu organises</div>
+    <div class="a" id="p1" style="top:560px"><div class="chip">🪩 une soirée</div></div>
+    <div class="a" id="p2" style="top:820px"><div class="chip">🎤 un concert</div></div>
+    <div class="a" id="p3" style="top:1080px"><div class="chip">🖼️ une expo</div></div>
+    <div class="a t glow" id="p4" style="top:120px;font-size:92px;line-height:1.05">Publie-la<br>en <span class="rose">2 minutes</span> ⏱️</div>
+    <div class="phone" id="ph2" style="left:260px;top:390px"><div class="notch"></div>
+      <div class="form">
+        <h3>Publier un événement</h3>
+        <div class="ph" id="fph" style="background-image:url(clip/fete/0040.jpg)"><span class="bt">🎬 Teaser vidéo</span></div>
+        <div class="fld"><div class="lb">Titre</div><div class="in" id="f1"></div></div>
+        <div class="fld"><div class="lb">Date et heure</div><div class="in" id="f2"></div></div>
+        <div class="fld"><div class="lb">Lieu</div><div class="in" id="f3"></div></div>
+        <div class="btnp" id="fbt">Publier</div>
+      </div>
+      <div class="ok" id="fok"><div class="c">✓</div><div class="w">Publié !</div><div class="s">Visible par toute la ville</div></div>
+      <div class="finger" id="fg"></div>
+    </div>
+    <div class="a" id="p5" style="top:1640px"><div class="slab" style="font-size:110px;transform:rotate(-4deg)">C'est gratuit</div></div>
+  </div>
+
+  <!-- S3 rappels -->
+  <div class="sc" id="s3">
+    <div class="a t glow" id="r0" style="top:170px;font-size:96px;line-height:1.05">Un rappel<br>avant le <span class="rose">jour J</span> 🔔</div>
+    <div class="notif" id="n1" style="top:560px"><div class="ic">🔔</div><div><div class="tt">Soirée Afro Vibes</div><div class="ds">C'est dans 2 jours, tu y vas ? 🔥</div></div><div class="wh">J-2</div></div>
+    <div class="notif" id="n2" style="top:780px"><div class="ic">⏰</div><div><div class="tt">C'est demain !</div><div class="ds">Soirée Afro Vibes · 23h</div></div><div class="wh">J-1</div></div>
+    <div class="notif" id="n3" style="top:1000px"><div class="ic">🎉</div><div><div class="tt">Ça commence dans 1 h</div><div class="ds">Ton itinéraire est prêt 📍</div></div><div class="wh">H-1</div></div>
+    <div class="a" id="r1" style="top:560px"><div class="slab" style="font-size:100px">Résultat :</div></div>
+    <div class="a t glow" id="r2" style="top:780px;font-size:150px;line-height:1.02">plus de<br>monde<br><span class="rose">à l'entrée</span></div>
+  </div>
+
+  <!-- S4 établissement -->
+  <div class="sc" id="s4">
+    <div class="a" id="e0" style="top:760px"><div class="chip" style="font-size:150px">🍸 un bar</div></div>
+    <div class="a" id="e1" style="top:760px"><div class="chip" style="font-size:150px">🍝 un resto</div></div>
+    <div class="a" id="e2" style="top:760px"><div class="chip" style="font-size:150px">🪩 un club</div></div>
+    <div class="a t glow" id="e3" style="top:110px;font-size:86px;line-height:1.05">Mets ton établissement<br><span class="rose">en avant</span></div>
+    <div class="phone" id="ph4" style="left:260px;top:420px"><img class="scr" src="assets/ecran-1.png" alt=""><div class="notch"></div>
+      <div id="hl" style="position:absolute;left:8px;right:8px;top:300px;height:600px;border:8px solid var(--rose);border-radius:34px;box-shadow:0 0 40px var(--rose), inset 0 0 30px rgba(255,30,142,.5);opacity:0"></div></div>
+    <div class="a" id="e4" style="top:1650px"><div class="stk" style="font-size:96px">★ À la une</div></div>
+    <div id="map">
+      <svg viewBox="0 0 900 980"><g stroke="#3b2d58" stroke-width="22" fill="none" stroke-linecap="round">
+        <path d="M-20 200 L920 320"/><path d="M-20 620 L920 520"/><path d="M180 -20 L300 1000"/><path d="M640 -20 L560 1000"/><path d="M-20 860 Q450 760 920 900"/></g>
+        <path d="M-20 420 Q300 380 450 470 T920 430" stroke="#2f5c9a" stroke-width="60" fill="none" opacity=".7"/>
+        <g stroke="#2e2248" stroke-width="10" fill="none"><path d="M60 -20 L120 1000"/><path d="M820 -20 L780 1000"/><path d="M-20 90 L920 140"/><path d="M-20 760 L920 700"/></g></svg>
+    </div>
+    <div class="a" id="e5" style="top:1600px"><div class="stk" style="font-size:96px">📍 Sur la carte</div></div>
+  </div>
+
+  <!-- S5 annonceur -->
+  <div class="sc" id="s5">
+    <div class="a t sh" id="b0" style="top:130px;font-size:100px">Tu es une <span class="rose">marque</span> ?</div>
+    <div class="a" id="b1" style="top:290px"><div class="slab" style="font-size:96px">Deviens annonceur</div></div>
+    <div class="phone" id="ph5" style="left:260px;top:520px"><img class="scr" src="assets/ecran-2.png" alt=""><div class="notch"></div>
+      <div class="adv" id="adv"><img id="advi" src="clip/terrasse/0001.jpg" alt=""><div class="tag">▶ Spot vidéo</div><div class="big">TA MARQUE ICI</div></div>
+      <div class="band" id="band">📣 Ta bannière ici</div></div>
+    <div class="a t glow" id="b2" style="top:1770px;font-size:84px">devant <span class="rose">toute la ville</span> 🏙️</div>
+  </div>
+
+  <!-- S6 preuve + énigme -->
+  <div class="sc" id="s6">
+    <div class="a t glow" id="k1" style="top:300px;font-size:300px;letter-spacing:-12px">5 000</div>
+    <div class="a t sh" id="k2" style="top:620px;font-size:92px;line-height:1.08">téléchargements<br>à <span class="rose">Toulouse</span> 📲</div>
+    <div class="a" id="k3" style="top:1000px"><div class="radio"><div class="em">📻</div><div class="k"><div class="l1">Diffusé sur</div><div class="l2">Toulouse FM</div></div>
+      <div id="waves"><span class="wave"></span><span class="wave"></span><span class="wave"></span><span class="wave"></span><span class="wave"></span></div></div></div>
+    <div class="a t sh" id="k4" style="top:560px;font-size:150px">Alors…</div>
+    <div class="a t glow" id="k5" style="top:780px;font-size:118px;line-height:1.05">tu as deviné<br><span class="rose">où ils sont ?</span></div>
+    <div class="a" id="k6" style="top:1130px;font-size:210px">🤔</div>
+  </div>
+
+  <!-- S7 révélation -->
+  <div class="sc" id="s7">
+    <div class="a t sh" id="v0" style="top:520px;font-size:120px">Ils sont tous sur</div>
+    <div class="a" id="v1" style="top:760px"><img src="assets/macity-logo-couleur-fond-sombre.svg" style="width:900px;filter:drop-shadow(0 0 40px rgba(255,30,142,.7))" alt=""></div>
+    <div class="a t sh" id="v2" style="top:1130px;font-size:64px;font-weight:800;letter-spacing:-1px">L'appli de toutes les sorties</div>
+  </div>
+
+  <!-- S8 fin -->
+  <div class="sc" id="s8">
+    <div class="a" id="h0" style="top:170px"><img src="assets/macity-logo-couleur-fond-sombre.svg" style="width:640px" alt=""></div>
+    <div class="a" id="h1" style="top:520px"><div class="pill">📅 Publie ton événement</div></div>
+    <div class="a t sh" id="h2" style="top:720px;font-size:60px">ou</div>
+    <div class="a" id="h3" style="top:830px"><div class="pill o">🤝 Deviens partenaire</div></div>
+    <div class="a" id="h4" style="top:1110px;font-weight:700;font-size:40px;line-height:1.4;text-shadow:0 3px 20px rgba(10,5,20,.9)">Espace pro dans l'appli · <span class="rose">macity.app</span></div>
+    <div class="a t sh" id="h5" style="top:1330px;font-size:70px">Gratuit sur iPhone et Android</div>
+    <div class="a badges" id="h6" style="top:1480px"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="wipe"></div>
+</div>
+<script>
+const C = /*CUES*/{"a1": 0.1, "a1_end": 4.922, "c1": 5.272, "c1_end": 7.015, "d1": 7.415, "d1_end": 12.41, "e1": 12.71, "e1_end": 16.875, "f1": 17.175, "f1_end": 22.702, "b1": 23.452, "b1_end": 28.313, "g1": 28.663, "g1_end": 34.468, "g2": 35.018, "g2_end": 36.09, "h1": 36.59, "h1_end": 41.356, "DUR": 43.66}/*END*/;
+window.DUR = C.DUR;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const NF = { boite: 212, city: 120, club: 92, concert: 38, crowd: 60, danse: 181, fete: 211, feu: 180, foule: 212, noir: 152, show: 211, soiree: 36, terrasse: 211, vide: 181 };
+// lecture en aller-retour pour les clips courts
+const fr = (n, k) => { const m = NF[n], p = 2 * m - 2; let i = ((k - 1) % p + p) % p; if (i >= m) i = p - i; return `clip/${n}/${String(i + 1).padStart(4, '0')}.jpg`; };
+function slam(id, t, t0, from = 1.8, d = .3, extra = '') {
+  const e = $(id), k = (t - t0) / d;
+  if (k < 0) { e.style.opacity = 0; return; }
+  e.style.opacity = cl(k * 3);
+  e.style.transform = `${extra} scale(${lerp(from, 1, eo(k))})`;
+}
+function pop(id, t, t0, d = .45, extra = '') {
+  const e = $(id), k = (t - t0) / d;
+  e.style.opacity = k < 0 ? 0 : cl(k * 2.5);
+  e.style.transform = `${extra} scale(${k < 0 ? .4 : lerp(.4, 1, back(k))})`;
+}
+function slide(id, t, t0, dx = 1100, d = .45, dy = 0) {
+  const e = $(id), k = eo((t - t0) / d);
+  e.style.opacity = t < t0 ? 0 : 1;
+  e.style.transform = `translate(${dx * (1 - k)}px, ${dy * (1 - k)}px)`;
+}
+const out = (id, t, t0, d = .2) => { if (t > t0) { const e = $(id); e.style.opacity = +e.style.opacity * (1 - cl((t - t0) / d)); } };
+const hide = (...ids) => ids.forEach(id => $(id).style.opacity = 0);
+let last = '';
+function bgSet(src, bright, tint, sat = 1.2) {
+  if (src !== last) { $('bg').src = src; last = src; }
+  $('bg').style.filter = `brightness(${bright}) contrast(1.08) saturate(${sat})`;
+  $('tint').style.background = tint;
+}
+const ready = () => Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = r; i.onerror = r; })));
+const typed = (id, txt, t, t0, d) => { const n = Math.round(txt.length * cl((t - t0) / d)); $(id).textContent = txt.slice(0, n); $(id).classList.toggle('on', t >= t0 && t < t0 + d + .15); };
+// hasard déterministe
+const R = (i, s = 1) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+const fx = $('fx').getContext('2d');
+const COLS = ['#FF1E8E', '#FAFAF7', '#7C4DFF', '#E91E63', '#FFD3EA'];
+function confetti(t, t0, n = 140, cx = 540, cy = 900) {
+  const k = t - t0; if (k < 0 || k > 3) return;
+  for (let i = 0; i < n; i++) {
+    const a = R(i, 1) * Math.PI * 2, v = 600 + R(i, 2) * 1500;
+    const x = cx + Math.cos(a) * v * k * .9, y = cy + Math.sin(a) * v * k * .7 + 900 * k * k;
+    fx.save(); fx.translate(x, y); fx.rotate(k * (4 + R(i, 3) * 8)); fx.globalAlpha = cl(1 - (k - 2) / 1);
+    fx.fillStyle = COLS[i % COLS.length]; fx.fillRect(-11, -6, 22, 12 + 10 * Math.abs(Math.sin(k * 9 + i))); fx.restore();
+  }
+}
+function sparkles(t, n = 40, alpha = .8) {
+  for (let i = 0; i < n; i++) {
+    const x = R(i, 5) * 1080, y = (R(i, 6) * 1920 - t * (30 + R(i, 7) * 60)) % 1920, yy = y < 0 ? y + 1920 : y;
+    const tw = .5 + .5 * Math.sin(t * (3 + R(i, 8) * 4) + i), s = 3 + R(i, 9) * 7;
+    fx.globalAlpha = alpha * tw; fx.fillStyle = i % 3 ? '#FAFAF7' : '#FF1E8E';
+    fx.beginPath(); fx.arc(x, yy, s * tw, 0, Math.PI * 2); fx.fill();
+  }
+  fx.globalAlpha = 1;
+}
+// public qui converge vers le téléphone mystère
+function swarm(t, t0, t1) {
+  const k = eo((t - t0) / (t1 - t0));
+  for (let i = 0; i < 120; i++) {
+    const a = R(i, 11) * Math.PI * 2, r0 = 700 + R(i, 12) * 600;
+    const x0 = 540 + Math.cos(a) * r0, y0 = 1020 + Math.sin(a) * r0 * 1.3;
+    const x = lerp(x0, 540 + (R(i, 13) - .5) * 300, k), y = lerp(y0, 1020 + (R(i, 14) - .5) * 700, k);
+    fx.globalAlpha = (1 - k * .85) * cl((t - t0) / .3); fx.fillStyle = i % 4 ? '#FAFAF7' : '#FF1E8E';
+    fx.beginPath(); fx.arc(x, y, 14, 0, Math.PI * 2); fx.fill();
+    fx.beginPath(); fx.arc(x, y + 30, 22, Math.PI, 0); fx.fill();
+  }
+  fx.globalAlpha = 1;
+}
+
+window.render = async function (t) {
+  const a = C.a1, c = C.c1, d = C.d1, e = C.e1, f = C.f1, b = C.b1, g1 = C.g1, g2 = C.g2, h = C.h1;
+  const SC = [0, c - .15, d - .15, e - .15, f - .15, b - .15, g1 - .15, g2 - .1, h - .2];
+  let s = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i]) s = i;
+  for (let i = 0; i < 9; i++) $('s' + i).style.opacity = i === s ? 1 : 0;
+  const play = (n, t0, rate = 1) => fr(n, Math.floor((t - t0) * 30 * rate) + 1);
+  const NUIT = 'linear-gradient(180deg, rgba(26,15,46,.55), rgba(10,5,20,.35) 45%, rgba(10,5,20,.8))';
+  const ROSE = 'linear-gradient(180deg, rgba(255,30,142,.28), rgba(26,15,46,.35) 50%, rgba(10,5,20,.85))';
+  fx.clearRect(0, 0, 1080, 1920);
+  $('vign').style.opacity = 1;
+  const EMPTY = a + 3.05;
+  if (s === 0) {
+    if (t < a + 1.6) bgSet(play('foule', -.3, .9), .75, ROSE);
+    else if (t < EMPTY) bgSet(play('fete', a + 1.6, .9), .7, ROSE);
+    else bgSet(play('vide', EMPTY, .35), lerp(.65, .42, cl((t - EMPTY) / 1.5)), 'linear-gradient(180deg, rgba(10,5,20,.35), rgba(10,5,20,.75))', .15);
+  } else if (s === 1) {
+    bgSet(play('noir', SC[1], .5), .35, NUIT, .6);
+  } else if (s === 2) {
+    if (t < d + 2.9) {
+      const cuts = [[0, 'fete'], [1.25, 'show'], [2.1, 'danse']]; let j = 0; cuts.forEach((x, i) => { if (t >= d + x[0] - .05) j = i; });
+      bgSet(play(cuts[j][1], j ? d + cuts[j][0] - .05 : SC[2], .9), .55, ROSE);
+    } else bgSet(play('show', d + 2.9, .5), .3, NUIT);
+  } else if (s === 3) {
+    if (t < e + 2.2) bgSet(play('city', SC[3], .6), .35, NUIT);
+    else bgSet(play('boite', e + 2.2, .9), .7, ROSE);
+  } else if (s === 4) {
+    if (t < f + 2.4) {
+      const cuts = [[0, 'soiree'], [.92, 'terrasse'], [1.65, 'club']]; let j = 0; cuts.forEach((x, i) => { if (t >= f + x[0] - .05) j = i; });
+      bgSet(play(cuts[j][1], j ? f + cuts[j][0] - .05 : SC[4], .9), .6, ROSE);
+    } else bgSet(play('club', f + 2.4, .5), .28, NUIT);
+  } else if (s === 5) {
+    bgSet(play('feu', SC[5], .6), .3, NUIT);
+  } else if (s === 6) {
+    if (t < g1 + 4.0) bgSet(play('crowd', SC[6], .7), .4, ROSE);
+    else bgSet(play('noir', g1 + 4.0, .3), .18, 'rgba(10,5,20,.6)', .4);
+  } else if (s === 7) {
+    bgSet(play('foule', SC[7], 1), .62, ROSE);
+  } else {
+    bgSet(play('boite', SC[8], .6), .3, 'linear-gradient(180deg, rgba(26,15,46,.7), rgba(255,30,142,.25) 60%, rgba(10,5,20,.85))');
+  }
+  $('bg').style.transform = `scale(${1.03 + .03 * ((t * .3) % 1)})`;
+
+  let shake = 0;
+  const kick = (t0, s0 = 18) => { const k = t - t0; if (k > 0 && k < .3) shake = Math.max(shake, s0 * (1 - k / .3)); };
+
+  // S0 accroche
+  if (s === 0) {
+    sparkles(t, t < EMPTY ? 50 : 0);
+    slam('o0', t, -.4, 1.6, .3, 'rotate(0deg)');
+    slam('o1', t, a + .6, 2.4, .3); kick(a + .75, 26);
+    $('o1').textContent = Math.round(5000 * eo((t - a - .6) / .9)).toLocaleString('fr-FR').replace(/\s/g, ' ');
+    slam('o2', t, a + 1.35, 1.8, .25); kick(a + 1.45);
+    pop('o3', t, a + 1.8);
+    ['o0', 'o1', 'o2', 'o3'].forEach(i => out(i, t, EMPTY - .1, .15));
+    pop('o4', t, EMPTY + .05, .4);
+    slam('o5', t, a + 4.05, 2.6, .25, 'rotate(-6deg)'); kick(a + 4.15, 30);
+    pop('o6', t, a + 4.35, .4);
+  }
+  // S1 mystère
+  if (s === 1) {
+    swarm(t, c - .1, c + 1.6);
+    slam('q0', t, c - .1, 1.5, .3);
+    const ph = $('ph1'), k = back((t - c - .2) / .55);
+    ph.style.opacity = t < c + .2 ? 0 : 1;
+    ph.style.transform = `translateY(${(1 - k) * 1200}px) rotate(${Math.sin(t * 3) * 2}deg) scale(${.95 + .02 * Math.sin(t * 6)})`;
+    pop('q1', t, c + .62, .45);
+  }
+  // S2 publier
+  if (s === 2) {
+    slam('p0', t, d - .1, 1.6, .3);
+    pop('p1', t, d + .05, .4, 'rotate(-3deg)'); pop('p2', t, d + 1.25, .4, 'rotate(2deg)'); pop('p3', t, d + 2.1, .4, 'rotate(-2deg)');
+    ['p0', 'p1', 'p2', 'p3'].forEach((i, j) => { if (t > d + 2.75) { const k = eo((t - d - 2.75 - j * .03) / .3); $(i).style.transform += ` translateY(${-1400 * k}px)`; } });
+    slam('p4', t, d + 2.85, 1.6, .3);
+    const ph = $('ph2'), k = back((t - d - 2.85) / .5);
+    ph.style.opacity = t < d + 2.85 ? 0 : 1; ph.style.transform = `translateY(${(1 - k) * 1400}px)`;
+    typed('f1', 'Soirée Afro Vibes 🔥', t, d + 3.15, .45);
+    typed('f2', 'Sam. 6 déc. · 23h', t, d + 3.6, .35);
+    typed('f3', '📍 Toulouse', t, d + 3.95, .25);
+    const tap = d + 4.25, fg = $('fg');
+    fg.style.opacity = t < tap - .35 ? 0 : t < tap + .25 ? 1 : 0;
+    fg.style.left = lerp(390, 200, eo((t - tap + .35) / .3)) + 'px'; fg.style.top = lerp(1250, 1020, eo((t - tap + .35) / .3)) + 'px';
+    fg.style.transform = `scale(${t > tap && t < tap + .12 ? .8 : 1})`;
+    $('fbt').style.transform = `scale(${t > tap && t < tap + .15 ? .94 : 1})`;
+    $('fok').style.opacity = cl((t - tap - .12) / .15);
+    $('fok').querySelector('.c').style.transform = `scale(${back((t - tap - .15) / .4)})`;
+    confetti(t, tap + .15, 120, 540, 1000); kick(tap + .15, 14);
+    slam('p5', t, d + 4.35, 2.2, .25, 'rotate(0deg)'); kick(d + 4.45, 22);
+  }
+  // S3 rappels
+  if (s === 3) {
+    slam('r0', t, e - .1, 1.5, .3);
+    [['n1', 0.05], ['n2', .65], ['n3', 1.25]].forEach(([id, o], i) => { slide(id, t, e + o, 0, .35, -500); $(id).style.opacity = cl((t - e - o) / .2); kick(e + o + .1, 8); });
+    ['r0', 'n1', 'n2', 'n3'].forEach(i => out(i, t, e + 2.1, .2));
+    slam('r1', t, e + 2.25, 1.8, .28, 'rotate(0deg)');
+    slam('r2', t, e + 3.15, 2.2, .3); kick(e + 3.3, 26);
+    if (t > e + 2.25) sparkles(t, 60, .9);
+    confetti(t, e + 3.3, 90, 540, 1100);
+  }
+  // S4 établissement
+  if (s === 4) {
+    const U = [0, .92, 1.65];
+    for (let i = 0; i < 3; i++) {
+      const on = t >= f + U[i] - .05 && (i === 2 ? t < f + 2.35 : t < f + U[i + 1] - .05);
+      if (!on) { hide('e' + i); continue; }
+      slam('e' + i, t, f + U[i] - .05, 1.7, .22, `rotate(${[-3, 3, -2][i]}deg)`); kick(f + U[i] + .1, 14);
+    }
+    const MAP = f + 4.6;
+    slam('e3', t, f + 2.4, 1.5, .3);
+    const ph = $('ph4'), k = back((t - f - 2.45) / .5);
+    ph.style.opacity = t < f + 2.45 ? 0 : 1 - cl((t - MAP + .1) / .2);
+    ph.style.transform = `translateY(${(1 - k) * 1400}px) scale(${1 + .04 * cl((t - f - 4.1) / .3)})`;
+    $('hl').style.opacity = cl((t - f - 4.05) / .15) * (.75 + .25 * Math.sin(t * 14));
+    slam('e4', t, f + 4.1, 2, .25, 'rotate(-4deg)'); kick(f + 4.2, 16); out('e4', t, MAP - .1, .2);
+    const m = $('map'), km = back((t - MAP) / .45);
+    m.style.opacity = t < MAP ? 0 : 1; m.style.transform = `scale(${lerp(.6, 1, km)})`;
+    if (!m.dataset.done) {
+      m.dataset.done = 1;
+      for (let i = 0; i < 14; i++) { const p = document.createElement('div'); p.className = 'pin'; p.style.left = (60 + R(i, 21) * 780) + 'px'; p.style.top = (100 + R(i, 22) * 820) + 'px'; p.innerHTML = '<i></i>'; m.appendChild(p); }
+      for (let i = 0; i < 3; i++) { const r = document.createElement('div'); r.className = 'ring'; m.appendChild(r); }
+      const me = document.createElement('div'); me.className = 'pin me'; me.id = 'me'; me.style.left = '450px'; me.style.top = '520px'; me.innerHTML = '<i></i>'; m.appendChild(me);
+      const lb = document.createElement('div'); lb.className = 'lbl'; lb.id = 'melb'; lb.textContent = 'Ton établissement'; lb.style.left = '260px'; lb.style.top = '560px'; m.appendChild(lb);
+    }
+    [...m.querySelectorAll('.pin:not(.me)')].forEach((p, i) => { const kp = (t - MAP - .1 - i * .03) / .3; p.style.opacity = kp < 0 ? 0 : 1; p.style.transform = `scale(${back(kp)})`; });
+    const me = $('me'), kme = (t - MAP - .15) / .35; me.style.opacity = kme < 0 ? 0 : 1; me.style.transform = `translateY(${-300 * (1 - eo(kme))}px) scale(${back(kme)})`;
+    pop('melb', t, MAP + .4, .4);
+    [...m.querySelectorAll('.ring')].forEach((r, i) => { const kr = ((t - MAP - .6 + i * .45) % 1.35) / 1.35; const on = t > MAP + .6; r.style.opacity = on ? (1 - kr) * .9 : 0; const sz = 60 + 520 * kr; r.style.width = r.style.height = sz + 'px'; r.style.left = (450 - sz / 2) + 'px'; r.style.top = (460 - sz / 2) + 'px'; });
+    slam('e5', t, MAP + .1, 2, .25, 'rotate(3deg)'); kick(MAP + .2, 16);
+  }
+  // S5 annonceur
+  if (s === 5) {
+    slam('b0', t, b - .1, 1.5, .3);
+    slam('b1', t, b + 1.05, 2, .28, 'rotate(0deg)'); kick(b + 1.2, 20);
+    const ph = $('ph5'), k = back((t - b - 1.8) / .5);
+    ph.style.opacity = t < b + 1.8 ? 0 : 1; ph.style.transform = `translateY(${(1 - k) * 1400}px)`;
+    const ka = (t - b - 2.3) / .35; $('adv').style.opacity = cl(ka * 2); $('adv').style.transform = `scaleY(${lerp(.2, 1, back(ka))})`; $('adv').style.transformOrigin = 'top';
+    $('advi').src = play('terrasse', b + 2.3, .8);
+    const kb = (t - b - 3.05) / .35; $('band').style.opacity = cl(kb * 2); $('band').style.transform = `scale(${kb < 0 ? .5 : lerp(.5, 1, back(kb))})`;
+    kick(b + 2.4, 12); kick(b + 3.1, 12);
+    pop('b2', t, b + 3.95, .45); if (t > b + 3.9) sparkles(t, 50, .9);
+  }
+  // S6 preuve + énigme
+  const Q = g1 + 4.0;
+  if (s === 6) {
+    if (t < Q) sparkles(t, 40, .7);
+    slam('k1', t, g1 - .1, 2.2, .3); kick(g1 + .05, 24);
+    $('k1').textContent = Math.round(5000 * eo((t - g1 + .1) / .8)).toLocaleString('fr-FR').replace(/\s/g, ' ');
+    pop('k2', t, g1 + .55);
+    pop('k3', t, g1 + 2.05, .5, 'rotate(-2deg)'); kick(g1 + 2.2, 14);
+    [...document.querySelectorAll('.wave')].forEach((w, i) => { w.style.height = (24 + 70 * Math.abs(Math.sin(t * 9 + i * 1.3))) + 'px'; });
+    ['k1', 'k2', 'k3'].forEach(i => out(i, t, Q - .15, .2));
+    slam('k4', t, Q, 1.5, .3);
+    slam('k5', t, g1 + 4.7, 1.6, .3);
+    pop('k6', t, g1 + 5.2, .4, `rotate(${Math.sin(t * 7) * 12}deg)`);
+    $('vign').style.opacity = 1;
+  }
+  // S7 révélation
+  if (s === 7) {
+    pop('v0', t, g2 - .05, .35);
+    slam('v1', t, g2 + .5, 2.8, .3); kick(g2 + .7, 34);
+    pop('v2', t, g2 + 1.1, .45);
+    confetti(t, g2 + .65, 180, 540, 900);
+    sparkles(t, 70, 1);
+  }
+  // S8 fin
+  if (s === 8) {
+    sparkles(t, 40, .7);
+    slam('h0', t, h - .2, 1.8, .3);
+    pop('h1', t, h + .0, .45); kick(h + .1, 10);
+    pop('h2', t, h + .95, .3);
+    pop('h3', t, h + 1.1, .45);
+    pop('h4', t, h + 2.4, .4);
+    pop('h5', t, h + 3.2, .4);
+    slide('h6', t, h + 3.5, 0, .4, 300); $('h6').style.opacity = cl((t - h - 3.5) / .25);
+    if (t > h + .6) $('h1').style.transform = `scale(${1 + .035 * Math.sin((t - h) * 6)})`;
+  }
+
+  // flash + secousse + volet rose entre les scènes
+  let fl = 0; [g2 + .7].forEach(x => { const k = t - x; if (k > 0 && k < .3) fl = Math.max(fl, .85 * (1 - k / .3)); });
+  { const k = t - (a + .75); if (k > 0 && k < .2) fl = Math.max(fl, .4 * (1 - k / .2)); }
+  $('flash').style.opacity = fl;
+  const sx = shake * Math.sin(t * 90), sy = shake * Math.cos(t * 77);
+  $('cam').style.transform = `translate(${sx}px, ${sy}px)`;
+  $('cam').style.opacity = cl((window.DUR - t) / .5);
+  let wx = -2600;
+  for (let i = 1; i < SC.length; i++) { if (i === 7) continue; const k = (t - (SC[i] - .22)) / .44; if (k >= 0 && k <= 1) wx = lerp(-2400, 1700, k); }
+  $('wipe').style.transform = `translateX(${wx}px) skewX(-18deg)`;
+  await ready();
+};
+</script>
+</body></html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Soirées du week-end 4-6 déc.</title>
+<style>
+@font-face { font-family: Mont; src: url(assets/Montserrat.ttf); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: #050409; font-family: Mont, sans-serif; color: #fff; }
+#cam { position: absolute; inset: 0; overflow: hidden; }
+.full { position: absolute; inset: 0; }
+#rush { position: absolute; inset: -40px; width: 1160px; height: 2000px; object-fit: cover; opacity: 0; }
+#bgp { position: absolute; inset: -120px; background-size: cover; background-position: center; filter: blur(46px) brightness(.42) saturate(1.25); opacity: 0; }
+#flick { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; opacity: 0; filter: brightness(.32) contrast(1.1) saturate(1.05) blur(2px); }
+#shade { background: linear-gradient(180deg, rgba(5,4,9,.7) 0%, rgba(5,4,9,.1) 22%, rgba(5,4,9,.15) 55%, rgba(5,4,9,.92) 100%); }
+#vig { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
+#grain { opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; will-change: transform, opacity; }
+.sc { font-weight: 600; letter-spacing: 12px; text-transform: uppercase; font-size: 34px; color: rgba(255,255,255,.82); }
+.big { font-weight: 800; letter-spacing: -2px; line-height: .95; }
+.lt { font-weight: 300; }
+.rose { color: #FF1E8E; }
+/* scène soirée */
+#ev { position: absolute; inset: 0; opacity: 0; }
+#frame { position: absolute; left: 110px; top: 250px; width: 860px; height: 960px; display: flex; align-items: center; justify-content: center; }
+#frame img { border-radius: 22px; box-shadow: 0 40px 120px rgba(0,0,0,.75), 0 0 0 2px rgba(255,255,255,.14); }
+#meta { position: absolute; left: 80px; right: 80px; top: 1290px; }
+#when { font-weight: 600; font-size: 34px; letter-spacing: 9px; text-transform: uppercase; color: rgba(255,255,255,.85); }
+#when b { color: #fff; font-weight: 800; }
+#name { font-weight: 800; letter-spacing: -1.5px; line-height: 1.02; margin-top: 22px; }
+#where { font-weight: 500; font-size: 48px; margin-top: 22px; color: rgba(255,255,255,.88); }
+#tag { display: inline-block; margin-top: 30px; font-weight: 600; font-size: 26px; letter-spacing: 6px; text-transform: uppercase; padding: 12px 26px 13px; border-radius: 40px; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.28); backdrop-filter: blur(10px); }
+#hud { position: absolute; left: 80px; right: 80px; top: 120px; display: flex; justify-content: space-between; align-items: baseline; opacity: 0; }
+#hudD { font-weight: 700; font-size: 34px; letter-spacing: 10px; text-transform: uppercase; }
+#hudC { font-weight: 500; font-size: 32px; letter-spacing: 4px; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+#bar { position: absolute; left: 80px; right: 80px; top: 180px; height: 3px; background: rgba(255,255,255,.15); opacity: 0; }
+#bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
+#mark { position: absolute; right: 80px; bottom: 90px; width: 200px; opacity: 0; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.badges img { height: 118px; margin: 0 14px; vertical-align: middle; }
+.pill { display: inline-block; font-weight: 700; font-size: 46px; padding: 26px 60px 28px; border-radius: 80px; background: #fff; color: #0b0912; }
+</style></head><body>
+<div id="cam">
+  <img id="rush" alt="">
+  <div id="bgp"></div>
+  <img id="flick" alt="">
+  <div class="full" id="shade"></div>
+  <div class="full" id="vig"></div>
+  <!-- intro -->
+  <div class="a sc" id="i0" style="top:560px">Ce week-end à Toulouse</div>
+  <div class="a big" id="i1" style="top:660px;font-size:330px">18</div>
+  <div class="a big" id="i2" style="top:990px;font-size:150px">soirées</div>
+  <div class="a lt" id="i3" style="top:1160px;font-size:92px">à ne pas rater</div>
+  <div class="a sc" id="i4" style="top:1340px;font-size:30px">Ven. 4 · Sam. 5 · Dim. 6 déc.</div>
+  <!-- jours -->
+  <div class="a sc" id="d0" style="top:780px"></div>
+  <div class="a big" id="d1" style="top:850px;font-size:150px"></div>
+  <!-- soirée -->
+  <div id="ev">
+    <div id="bgp2"></div>
+    <div id="frame"><img id="poster" alt=""></div>
+    <div id="meta"><div id="when"></div><div id="name"></div><div id="where"></div><div id="tag"></div></div>
+  </div>
+  <div id="hud"><div id="hudD"></div><div id="hudC"></div></div>
+  <div id="bar"><i></i></div>
+  <img id="mark" src="assets/logo.svg" alt="">
+  <!-- fin -->
+  <div class="a sc" id="o0" style="top:520px">Toutes ces soirées</div>
+  <div class="a lt" id="o1" style="top:590px;font-size:84px">sont sur</div>
+  <div class="a" id="o2" style="top:740px"><img src="assets/logo.svg" style="width:720px" alt=""></div>
+  <div class="a" id="o3" style="top:1080px"><span class="pill">Télécharge MaCity</span></div>
+  <div class="a lt" id="o4" style="top:1250px;font-size:52px">C'est gratuit.</div>
+  <div class="a badges" id="o5" style="top:1420px"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+  <div class="a sc" id="o6" style="top:1640px;font-size:26px;letter-spacing:8px">Horaires, infos et billets dans l'appli</div>
+  <div class="full" id="grain"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const EV = /*DATA*/[{"j": "ven", "h": "18h", "n": "Back 2K", "l": "Caribee Bar", "g": "Soirée", "ph": "assets/photos/e00.jpg"}, {"j": "ven", "h": "18h30", "n": "Messe Basse", "l": "Chapelle des Carmélites", "g": "Immersif", "ph": "assets/photos/e01.jpg"}, {"j": "ven", "h": "19h", "n": "Mentissa", "l": "Interference", "g": "Concert", "ph": "assets/photos/e02.jpg"}, {"j": "ven", "h": "20h", "n": "Claudio Capéo", "l": "Zénith Toulouse", "g": "Concert", "ph": "assets/photos/e03.jpg"}, {"j": "ven", "h": "21h", "n": "ElectroNyx Hard Techno", "l": "Little O'Clock", "g": "Techno", "ph": "assets/photos/e04.jpg"}, {"j": "ven", "h": "22h55", "n": "Rave On : Creeds + Gonzi", "l": "Le Bikini", "g": "Club", "ph": "assets/photos/e05.jpg"}, {"j": "ven", "h": "23h30", "n": "Naps", "l": "L'Étoile", "g": "Soirée", "ph": "assets/photos/e06.jpg"}, {"j": "ven", "h": "23h55", "n": "The Pact", "l": "Interference", "g": "Club", "ph": "assets/photos/e07.jpg"}, {"j": "sam", "h": "18h", "n": "La Caribbean Birthday", "l": "La Caribbean", "g": "Soirée", "ph": "assets/photos/e08.jpg"}, {"j": "sam", "h": "18h30", "n": "Ben PLG", "l": "Le Bikini", "g": "Concert", "ph": "assets/photos/e09.jpg"}, {"j": "sam", "h": "19h30", "n": "Winston McAnuff", "l": "La Cabane", "g": "Reggae", "ph": "assets/photos/e10.jpg"}, {"j": "sam", "h": "20h", "n": "Philippe Jaroussky", "l": "Halle aux Grains", "g": "Concert", "ph": "assets/photos/e11.jpg"}, {"j": "sam", "h": "22h55", "n": "2much 2nd Birthday", "l": "Le Bikini", "g": "Club", "ph": "assets/photos/e12.jpg"}, {"j": "sam", "h": "22h55", "n": "Thunder : El Desperado", "l": "Interference", "g": "DJ Set", "ph": "assets/photos/e13.jpg"}, {"j": "sam", "h": "23h", "n": "L'Étoile Birthday", "l": "L'Étoile", "g": "Soirée", "ph": "assets/photos/e14.jpg"}, {"j": "dim", "h": "Dès 12h", "n": "Viejoteca", "l": "El Dorado Bar Latino", "g": "Latino", "ph": "assets/photos/e15.jpg"}, {"j": "dim", "h": "18h30", "n": "Oldelaf", "l": "Le Bascala", "g": "Concert", "ph": "assets/photos/e16.jpg"}, {"j": "dim", "h": "20h", "n": "Giedré", "l": "La Cabane", "g": "Concert", "ph": "assets/photos/e17.jpg"}]/*END*/;
+const BEAT0 = 0.295, BEAT = 0.75;            // idek : 80 BPM, joué à partir de 3 s
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 4);
+const lerp = (a, b, k) => a + (b - a) * k;
+const DAYS = { ven: ['Vendredi', '4 décembre'], sam: ['Samedi', '5 décembre'], dim: ['Dimanche', '6 décembre'] };
+const DSHORT = { ven: 'Ven. 4', sam: 'Sam. 5', dim: 'Dim. 6' };
+const RUSH = { intro: 4066, ven: 42343, sam: 50998, dim: 31652, outro: 4353 };
+// séquence en temps
+const SEQ = []; let b = 0;
+SEQ.push({ type: 'intro', b0: b, n: 4 }); b += 4;
+for (const d of ['ven', 'sam', 'dim']) {
+  SEQ.push({ type: 'day', d, b0: b, n: 1 }); b += 1;
+  EV.forEach((e, i) => { if (e.j === d) { SEQ.push({ type: 'ev', d, e, i, b0: b, n: 3 }); b += 3; } });
+}
+SEQ.push({ type: 'outro', b0: b, n: 8 }); b += 8;
+const TB = (s, k = 0) => BEAT0 + (s.b0 + k) * BEAT;
+window.DUR = BEAT0 + b * BEAT + .3;
+window.SEQ_INFO = SEQ.map(s => ({ type: s.type, t: +TB(s).toFixed(3) }));
+const off = ids => ids.forEach(i => { $(i).style.opacity = 0; });
+function rise(id, t, t0, dy = 60, d = .45, sc = 1) {
+  const e = $(id), k = (t - t0) / d;
+  if (k < 0) { e.style.opacity = 0; return 0; }
+  e.style.opacity = cl(k * 2.2); e.style.transform = `translateY(${dy * (1 - eo(k))}px) scale(${lerp(sc, 1, eo(k))})`;
+  e.style.filter = `blur(${10 * (1 - eo(k))}px)`; return 1;
+}
+function rushAt(id, t, t0) {
+  const n = Math.floor((t - t0) * 15) % 88, f = n < 45 ? n : 88 - n;   // aller-retour
+  return `clip/${id}/${String(f + 1).padStart(4, '0')}.jpg`;
+}
+window.render = async function (t) {
+  let cur = SEQ[0]; for (const s of SEQ) if (t >= TB(s) - 1e-6) cur = s;
+  off(['i0', 'i1', 'i2', 'i3', 'i4', 'd0', 'd1', 'o0', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6']);
+  $('ev').style.opacity = 0; $('hud').style.opacity = 0; $('bar').style.opacity = 0; $('mark').style.opacity = 0;
+  $('flick').style.opacity = 0; $('bgp').style.opacity = 0; $('rush').style.opacity = 0;
+  let flash = 0, zoom = 1;
+  const hit = (t0, f = .45, d = .22) => { const k = t - t0; if (k >= 0 && k < d) flash = Math.max(flash, f * (1 - k / d)); };
+  const setRush = (id, t0, op = .75) => { const src = rushAt(id, t, t0); if ($('rush').getAttribute('src') !== src) $('rush').setAttribute('src', src); $('rush').style.opacity = op; $('rush').style.transform = `scale(${1.04 + .03 * cl((t - t0) / 4)})`; };
+  if (cur.type === 'intro') {
+    // affiches qui défilent sur les croches derrière le texte
+    const k8 = Math.max(0, Math.floor((t - BEAT0) / (BEAT / 2)));
+    if (t < BEAT0) { setRush(RUSH.intro, 0, .7); }
+    else { const e = EV[(k8 * 7) % EV.length]; if ($('flick').getAttribute('src') !== e.ph) $('flick').setAttribute('src', e.ph); $('flick').style.opacity = 1;
+      $('flick').style.transform = `scale(${1.18 - .06 * cl(((t - BEAT0) % (BEAT / 2)) / (BEAT / 2))})`; hit(BEAT0 + k8 * BEAT / 2, .22, .12); }
+    rise('i0', t, TB(cur, 0) - .02, 30); hit(TB(cur, 0), .6);
+    if (rise('i1', t, TB(cur, 1) - .02, 0, .35, 1.4)) $('i1').textContent = Math.round(lerp(1, EV.length, eo((t - TB(cur, 1)) / .5)));
+    hit(TB(cur, 1), .5);
+    rise('i2', t, TB(cur, 1.5) - .02, 40);
+    rise('i3', t, TB(cur, 2) - .02, 40); hit(TB(cur, 2), .35);
+    rise('i4', t, TB(cur, 3) - .02, 20); hit(TB(cur, 3), .3);
+    const k = cl((t - TB(cur, 3.6)) / (BEAT * .4));
+    if (k > 0) ['i0', 'i1', 'i2', 'i3', 'i4'].forEach(i => { $(i).style.opacity = (1 - k) * parseFloat($(i).style.opacity); $(i).style.transform += ` scale(${1 + .15 * k})`; });
+  } else if (cur.type === 'day') {
+    setRush(RUSH[cur.d], TB(cur), .8);
+    $('d0').textContent = DAYS[cur.d][1]; $('d1').textContent = DAYS[cur.d][0];
+    rise('d1', t, TB(cur) - .02, 0, .3, 1.25); hit(TB(cur), .8, .3);
+    rise('d0', t, TB(cur, .5) - .02, -20, .3);
+    zoom = 1 + .05 * cl((t - TB(cur)) / BEAT);
+  } else if (cur.type === 'ev') {
+    const e = cur.e, t0 = TB(cur);
+    $('ev').style.opacity = 1;
+    if ($('poster').getAttribute('src') !== e.ph) { $('poster').setAttribute('src', e.ph); $('bgp').style.backgroundImage = `url(${e.ph})`;
+      $('when').innerHTML = `<b>${DSHORT[e.j]}</b>&nbsp;&nbsp;·&nbsp;&nbsp;${e.h}`;
+      const im = $('poster'); await im.decode().catch(() => {}); const r = Math.min(860 / im.naturalWidth, 960 / im.naturalHeight); im.style.width = Math.round(im.naturalWidth * r) + 'px'; im.style.height = Math.round(im.naturalHeight * r) + 'px';
+      $('name').textContent = e.n; $('name').style.fontSize = (e.n.length > 22 ? 70 : e.n.length > 14 ? 86 : 104) + 'px';
+      $('where').textContent = '📍 ' + e.l; $('tag').textContent = e.g; }
+    $('bgp').style.opacity = 1; $('bgp').style.transform = `scale(${1.1 + .05 * cl((t - t0) / 1.5)})`;
+    const k = (t - t0) / .32, dir = cur.i % 2 ? 1 : -1;
+    $('frame').style.transform = `translateX(${dir * 70 * (1 - eo(k))}px) scale(${lerp(1.1, 1, eo(k)) + .035 * cl((t - t0) / 2.25)})`;
+    $('frame').style.filter = `blur(${14 * (1 - eo(k))}px)`;
+    hit(t0, .55, .2);
+    rise('when', t, t0 + .04, 24, .28); rise('name', t, t0 + .08, 30, .3); rise('where', t, t0 + .14, 24, .3); rise('tag', t, t0 + .2, 16, .3);
+    hit(TB(cur, 1.5), .08, .15);
+    // compteur et barre
+    const idx = EV.indexOf(e) + 1;
+    $('hud').style.opacity = 1; $('bar').style.opacity = 1; $('mark').style.opacity = .9;
+    $('hudD').textContent = DAYS[e.j][0]; $('hudC').textContent = String(idx).padStart(2, '0') + ' / ' + EV.length;
+    $('bar').firstElementChild.style.width = (100 * lerp(idx - 1, idx, eo((t - t0) / .4)) / EV.length) + '%';
+  } else {
+    setRush(RUSH.outro, TB(cur), .55);
+    rise('o0', t, TB(cur, 0) - .02, 30); hit(TB(cur, 0), .5);
+    rise('o1', t, TB(cur, .5) - .02, 30);
+    rise('o2', t, TB(cur, 1) - .02, 0, .4, 1.3); hit(TB(cur, 1), .7, .3);
+    rise('o3', t, TB(cur, 3) - .02, 40); hit(TB(cur, 3), .25);
+    rise('o4', t, TB(cur, 3.5) - .02, 30);
+    rise('o5', t, TB(cur, 4) - .02, 30); hit(TB(cur, 4), .2);
+    rise('o6', t, TB(cur, 5) - .02, 20);
+    zoom = 1 + .02 * cl((t - TB(cur)) / 6);
+  }
+  $('flash').style.opacity = flash;
+  $('cam').style.transform = `scale(${zoom})`;
+  $('cam').style.opacity = cl(t / .2) * cl((window.DUR - t) / .5);
+  const imgs = [...document.images].filter(i => i.getAttribute('src') && !i.complete);
+  await Promise.all(imgs.map(i => new Promise(r => { i.onload = r; i.onerror = r; })));
+  await Promise.all([...document.images].filter(i => i.getAttribute('src')).map(i => i.decode().catch(() => {})));
+};
+</script>
+</body></html>

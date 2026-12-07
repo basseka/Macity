@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les P'tites Artistes</title>
+<style>
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-ExtraBold.ttf); font-weight: 800; }
+  :root { --rouge: #B4100C; --creme: #FFF4E6; --jaune: #FFC83D; --bleu: #3D7BF4; --rose: #FF1E8E; --vert: #2BB673; --nuit: #0A0514; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--creme); font-family: Poppins, sans-serif; color: #2A1410; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .bg { position: absolute; inset: -60px; background-size: cover; background-position: center; }
+  .shade { position: absolute; inset: 0; }
+  .blob { position: absolute; border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%; }
+  .t { position: absolute; left: 70px; right: 70px; }
+  .big { font: 800 128px/1.02 Poppins; letter-spacing: -.02em; }
+  .stroke { display: inline-block; position: relative; padding: 0 22px; color: #fff; z-index: 0; }
+  .stroke::before { content: ''; position: absolute; left: 0; right: 0; top: 12%; bottom: 4%; background: var(--rouge); border-radius: 30px 60px 24px 70px; transform: rotate(-2deg) scaleX(var(--s, 1)); transform-origin: left; z-index: -1; }
+  .chip { display: inline-block; padding: 18px 36px; border-radius: 999px; font: 700 44px Poppins; background: #fff; color: var(--rouge); box-shadow: 0 14px 40px rgba(0,0,0,.25); }
+  .pola { position: absolute; background: #fff; padding: 26px 26px 100px; box-shadow: 0 30px 70px rgba(60,20,10,.35); }
+  .pola .img { width: 100%; height: 100%; background-size: cover; background-position: center; }
+  .pola b { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font: 800 46px Poppins; color: var(--rouge); }
+  .card { position: absolute; left: 80px; right: 80px; height: 200px; border-radius: 40px; background: #fff; box-shadow: 0 20px 50px rgba(120,30,10,.18); display: flex; align-items: center; gap: 34px; padding: 0 40px; }
+  .card .d { width: 140px; height: 140px; border-radius: 30px; background: var(--rouge); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; }
+  .card .d i { font: 800 64px/1 Poppins; font-style: normal; }
+  .card .d s { font: 700 28px/1.2 Poppins; text-decoration: none; text-transform: uppercase; }
+  .card .n { flex: 1; font: 700 42px/1.2 Poppins; }
+  .card .n small { display: block; font: 600 30px Poppins; color: #8a5a50; margin-top: 6px; }
+  .card .p { font: 800 46px Poppins; color: var(--rouge); }
+  .stk { position: absolute; left: 80px; right: 80px; padding: 34px 44px; border-radius: 36px; font: 800 54px/1.2 Poppins; display: flex; align-items: center; gap: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.15); }
+  .stk em { font-style: normal; font-size: 84px; }
+  #wipe { position: absolute; left: -400px; top: -400px; width: 2600px; height: 2900px; border-radius: 48% 52% 45% 55% / 50% 45% 55% 50%; pointer-events: none; z-index: 50; }
+</style>
+</head>
+<body>
+
+<!-- 1. Accroche -->
+<div class="scene" id="s1">
+  <div class="bg" id="s1bg" style="background-image:url(assets/photos/totebag_dessus.jpg)"></div>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.05) 35%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.7))"></div>
+  <div class="t" style="bottom:330px;text-align:center">
+    <div class="big" id="s1a" style="color:#fff;font-size:96px;text-shadow:0 10px 40px rgba(0,0,0,.6)">Aujourd'hui</div>
+    <img id="s1e" src="assets/macity-logo.svg" style="width:760px;margin:10px 0" alt="">
+    <div class="big" id="s1b" style="font-size:110px"><span class="stroke" id="s1st">met en avant…</span></div>
+  </div>
+</div>
+
+<!-- 2. Logo -->
+<div class="scene" id="s2">
+  <div class="blob" id="b1" style="width:520px;height:480px;left:-120px;top:160px;background:var(--jaune)"></div>
+  <div class="blob" id="b2" style="width:420px;height:440px;right:-100px;top:380px;background:var(--bleu)"></div>
+  <div class="blob" id="b3" style="width:560px;height:520px;left:600px;top:1380px;background:#FF8FB1"></div>
+  <div class="blob" id="b4" style="width:300px;height:320px;left:40px;top:1500px;background:var(--vert)"></div>
+  <img id="s2logo" src="assets/photos/logo_lpa_rouge.png" style="position:absolute;left:90px;width:900px;top:640px" alt="">
+  <div class="t" id="s2t" style="top:1080px;text-align:center;font:800 64px/1.2 Poppins;color:var(--rouge)">Ateliers créatifs<br>pour tous 🎨</div>
+  <div class="t" id="s2c" style="top:1290px;text-align:center"><span class="chip">📍 Toulouse</span></div>
+</div>
+
+<!-- 3. Qui sommes-nous -->
+<div class="scene" id="s3">
+  <div class="blob" style="width:900px;height:900px;left:-300px;top:-260px;background:var(--jaune);opacity:.9"></div>
+  <div class="t" id="s3k" style="top:150px;font:800 46px Poppins;letter-spacing:.12em;text-transform:uppercase;color:var(--rouge)">Qui sommes-nous ?</div>
+  <div class="pola" id="s3p" style="left:110px;top:260px;width:860px;height:840px"><div class="img" style="background-image:url(assets/photos/celia_jeanne.jpg);background-position:50% 40%"></div></div>
+  <div class="t" id="s3n" style="top:1170px;white-space:nowrap"><span class="big" style="font-size:104px"><span class="stroke" id="s3st">Célia &amp; Jeanne</span></span></div>
+  <div class="t" id="s3l1" style="top:1380px;font:700 54px/1.3 Poppins">🎓 Diplômées d'une licence<br>en arts plastiques</div>
+  <div class="t" id="s3l2" style="top:1560px;font:700 54px/1.3 Poppins">💛 Passionnées de création<br>et de transmission</div>
+</div>
+
+<!-- 4. Le concept -->
+<div class="scene" id="s4">
+  <div class="bg" id="s4bg" style="background-image:url(assets/photos/atelier_munitionnettes.jpg);background-position:50% 60%"></div>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 40%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.75))"></div>
+  <div class="t" id="s4a" style="top:170px;color:#fff;font:800 100px/1.05 Poppins;text-shadow:0 10px 40px rgba(0,0,0,.5)">Des ateliers<br>créatifs dans<br><span class="stroke" id="s4st">un lieu chaleureux</span></div>
+  <div class="t" id="s4c" style="bottom:250px;text-align:center"><span class="chip">📍 Les Munitionnettes · Cartoucherie</span></div>
+</div>
+
+<!-- 5. Créations -->
+<div class="scene" id="s5">
+  <div class="blob" style="width:1000px;height:900px;right:-380px;bottom:-300px;background:#FF8FB1;opacity:.7"></div>
+  <div class="t" id="s5h" style="top:110px;text-align:center"><span class="big" style="font-size:92px">On peint, on dessine,<br><span class="stroke" id="s5st">on crée !</span></span></div>
+  <div id="s5p"></div>
+</div>
+
+<!-- 6. Promesses -->
+<div class="scene" id="s6">
+  <div class="blob" style="width:900px;height:900px;left:-480px;top:-520px;background:var(--bleu);opacity:.85"></div>
+  <div class="t" id="s6h" style="top:190px;font:800 96px/1.05 Poppins;color:var(--rouge)">Tout le monde<br>est le bienvenu</div>
+  <div class="stk" id="k0" style="top:620px;background:#fff"><em>🖌️</em>Aucun niveau requis</div>
+  <div class="stk" id="k1" style="top:860px;background:var(--jaune)"><em>🧃</em>Matériel et boisson fournis</div>
+  <div class="stk" id="k2" style="top:1100px;background:var(--rouge);color:#fff"><em>🌙</em>Le mercredi soir en after work</div>
+  <div class="stk" id="k3" style="top:1340px;background:var(--vert);color:#fff"><em>🧒</em>Le dimanche matin pour les enfants</div>
+  <div class="t" id="s6f" style="top:1610px;text-align:center;font:700 44px Poppins;color:var(--rouge)">+ ateliers privés : anniversaire, EVJF, entreprise</div>
+</div>
+
+<!-- 7. Prochains ateliers -->
+<div class="scene" id="s7">
+  <div class="blob" style="width:900px;height:800px;right:-360px;top:-280px;background:var(--jaune)"></div>
+  <div class="t" id="s7h" style="top:170px"><span class="big" style="font-size:104px">Prochains<br><span class="stroke" id="s7st">ateliers</span></span></div>
+  <div class="card" id="c0" style="top:560px"><div class="d"><i>2</i><s>déc.</s></div><div class="n">Dessiner le corps humain<small>Mercredi · 19h30</small></div><div class="p">35 €</div></div>
+  <div class="card" id="c1" style="top:800px"><div class="d" style="background:var(--vert)"><i>6</i><s>déc.</s></div><div class="n">Cartes de Noël, spécial enfants<small>Dimanche · 10h</small></div><div class="p">25 €</div></div>
+  <div class="card" id="c2" style="top:1040px"><div class="d"><i>9</i><s>déc.</s></div><div class="n">Suspensions de Noël en 3D<small>Mercredi · 19h30</small></div><div class="p">35 €</div></div>
+  <div class="card" id="c3" style="top:1280px"><div class="d"><i>16</i><s>déc.</s></div><div class="n">Peinture sur le thème de Noël<small>Mercredi · 19h30</small></div><div class="p">35 €</div></div>
+  <div class="t" id="s7f" style="top:1560px;text-align:center;font:700 44px Poppins;color:#8a5a50">10 places par atelier · 🎁 carte cadeau</div>
+</div>
+
+<!-- 8. Fin -->
+<div class="scene" id="s8" style="background:radial-gradient(ellipse 120% 70% at 50% 110%, #5a1260 0%, #1c0a30 50%, #0A0514 85%);color:#fff">
+  <img id="s8logo" src="assets/photos/logo_lpa_blanc.png" style="position:absolute;left:190px;width:700px;top:170px" alt="">
+  <div class="t" id="s8q" style="top:530px;text-align:center;font:800 78px/1.15 Poppins">Créez, partagez,<br><span style="color:var(--jaune)">vivez l'instant.</span></div>
+  <div class="t" id="s8r" style="top:1430px;text-align:center"><span class="chip" style="background:var(--rouge);color:#fff">🎟️ Réserve vite ta place !</span></div>
+  <div class="t" id="s8i" style="top:790px;text-align:center;font:700 40px Poppins;color:rgba(255,255,255,.85)">@les.ptites.artistes</div>
+  <div class="t" id="s8m" style="top:980px;text-align:center;font:700 52px/1.3 Poppins;color:#fff">Retrouve tous leurs<br>ateliers sur</div>
+  <img id="s8mc" src="assets/macity-logo.svg" style="position:absolute;left:190px;width:700px;top:1130px" alt="">
+  <div id="s8s" style="position:absolute;left:0;right:0;top:1610px;display:flex;justify-content:center;gap:34px">
+    <img src="assets/badge-app-store-fr.svg" style="height:108px" alt=""><img src="assets/badge-google-play-fr.png" style="height:108px" alt="">
+  </div>
+</div>
+
+<div style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0"><img src="assets/photos/totebag_dessus.jpg"><img src="assets/photos/celia_jeanne.jpg"><img src="assets/photos/atelier_munitionnettes.jpg"><img src="assets/photos/totebags.jpg"><img src="assets/photos/suspensions_noel.jpg"><img src="assets/photos/portraits.jpg"><img src="assets/photos/enfants_peinture.jpg"><img src="assets/photos/dessins.jpg"><img src="assets/photos/peinture_automne.jpg"></div>
+<div id="wipe"></div>
+
+<script>
+const C = /*CUES*/{"a1": 0.3, "a1_end": 3.06, "a2": 2.31, "a2_end": 4.206, "b1": 3.606, "b1_end": 7.014, "c1": 6.614, "c1_end": 13.718, "d1": 13.218, "d1_end": 18.642, "e1": 18.142, "e1_end": 23.59, "f1": 22.99, "f1_end": 31.102, "g1": 30.602, "g1_end": 34.778, "h1": 34.378, "h1_end": 38.698, "DUR": 41.1}/*END*/;
+const SC = [0, C.a2 - .2, C.c1 - .2, C.d1 - .2, C.e1 - .2, C.f1 - .2, C.g1 - .2, C.h1 - .2];   // début de chaque scène, calé sur la voix
+const DUR = C.DUR; window.DUR = DUR;
+const $ = id => document.getElementById(id);
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+// apparition : rebond + glissé
+function pop(id, t, a, { dy = 60, s = .6, rot = 0, d = .45 } = {}) {
+  const el = $(id), p = prog(t, a, d), b = E.back(p);
+  el.style.opacity = clamp(p * 3);
+  el.style.transform = `translateY(${dy * (1 - b)}px) scale(${s + (1 - s) * b}) rotate(${rot * (1 - b)}deg)`;
+}
+function stroke(id, t, a) { $(id).style.setProperty('--s', E.out(prog(t, a, .4))); }
+const WIPE_COL = ['#B4100C', '#FFC83D', '#3D7BF4', '#FF8FB1', '#2BB673', '#B4100C', '#FFC83D'];
+
+const CREA = [
+  ['peinture_automne', 'Peinture', -6, 80, 430], ['dessins', 'Dessin', 5, 500, 500],
+  ['suspensions_noel', 'Déco de Noël', -3, 100, 880], ['enfants_peinture', 'Ateliers enfants', 6, 480, 950],
+  ['totebags', 'Tote bags', -5, 70, 1300], ['portraits', 'Portraits', 4, 490, 1330],
+];
+$('s5p').innerHTML = CREA.map((c, i) => `<div class="pola" id="pl${i}" style="left:${c[3]}px;top:${c[4]}px;width:510px;height:560px"><div class="img" style="background-image:url(assets/photos/${c[0]}.jpg)"></div><b>${c[1]}</b></div>`).join('');
+
+window.render = function (t) {
+  const k = SC.filter(x => t >= x).length - 1;
+  document.querySelectorAll('.scene').forEach((s, i) => s.style.display = i === k ? 'block' : 'none');
+  const a = SC[k], lt = t - a;
+
+  if (k === 0) {
+    $('s1bg').style.transform = `scale(${1.15 - .1 * t / SC[1]}) rotate(${-1.5 + t * .4}deg)`;
+    pop('s1a', t, C.a1 + .1); pop('s1e', t, C.a1 + .85, { s: .3, rot: -8 }); pop('s1b', t, C.a1 + 1.3, { s: .3 }); stroke('s1st', t, C.a1 + 1.35);
+  } else if (k === 1) {
+    ['b1', 'b2', 'b3', 'b4'].forEach((b, i) => {
+      const p = E.back(prog(lt, .05 + i * .08, .5));
+      $(b).style.transform = `scale(${p}) rotate(${lt * (i % 2 ? 10 : -10)}deg)`;
+    });
+    pop('s2logo', lt, .25, { s: .3, rot: -8, d: .55 });
+    $('s2logo').style.transform += ` rotate(${Math.sin(lt * 4) * 1.5 * prog(lt, .8, .3)}deg)`;
+    pop('s2t', t, C.b1 + .1); pop('s2c', t, C.b1 + 2.0, { s: .4 });
+  } else if (k === 2) {
+    pop('s3k', lt, .2); pop('s3p', lt, .3, { dy: 200, rot: 8, s: .8, d: .6 });
+    $('s3p').style.transform += ' rotate(-3deg)';
+    pop('s3n', lt, .9); stroke('s3st', lt, .95);
+    pop('s3l1', t, C.c1 + 2.7); pop('s3l2', t, C.c1 + 4.4);
+  } else if (k === 3) {
+    $('s4bg').style.transform = `scale(${1.05 + .08 * lt / 4}) translateX(${-lt * 8}px)`;
+    pop('s4a', lt, .25); stroke('s4st', t, C.d1 + 2.0); pop('s4c', t, C.d1 + 3.0, { s: .4 });
+  } else if (k === 4) {
+    pop('s5h', lt, .15); stroke('s5st', lt, .5);
+    CREA.forEach((c, i) => {
+      const st = C.e1 + [.15, .85, 1.5, 2.45, 3.4, 3.95][i] - SC[4], el = $('pl' + i), p = prog(lt, st, .5), b = E.back(p);
+      el.style.opacity = p > 0 ? 1 : 0;
+      el.style.transform = `translateY(${-900 * (1 - E.out(p))}px) rotate(${c[2] + 25 * (1 - b)}deg) scale(${1.25 - .25 * b})`;
+    });
+  } else if (k === 5) {
+    pop('s6h', lt, .1);
+    [.15, 1.3, 3.95, 5.8].forEach((x, i) => pop('k' + i, t, C.f1 + x, { dy: 0, s: .2, rot: i % 2 ? 6 : -6 }));
+    pop('s6f', t, C.f1_end - .5);
+  } else if (k === 6) {
+    pop('s7h', lt, .1); stroke('s7st', lt, .4);
+    [0, 1, 2, 3].forEach(i => { const p = E.back(prog(lt, .6 + i * .35, .45)); const el = $('c' + i); el.style.opacity = clamp(p * 3); el.style.transform = `translateX(${(i % 2 ? 1 : -1) * 1000 * (1 - p)}px)`; });
+    pop('s7f', lt, 2.3);
+  } else {
+    pop('s8logo', lt, .15, { s: .5 }); pop('s8q', lt, .4); pop('s8i', lt, .8);
+    pop('s8m', t, C.h1 + .2); pop('s8mc', t, C.h1 + 1.4, { s: .3, d: .5 }); pop('s8r', t, C.h1 + 2.3, { s: .4 }); pop('s8s', t, C.h1 + 2.9, { dy: 80, s: .9 });
+  }
+
+  // transition : grosse tache de peinture qui balaie l'écran autour de chaque changement de scène
+  const w = $('wipe'); w.style.display = 'none';
+  for (let i = 1; i < SC.length; i++) {
+    const p = (t - (SC[i] - .3)) / .6;
+    if (p < 0 || p > 1) continue;
+    w.style.display = 'block'; w.style.background = WIPE_COL[(i - 1) % WIPE_COL.length];
+    const y = 2400 - 4800 * E.io(p);
+    w.style.transform = `translate(${-y * .25}px, ${y}px) rotate(${-12 + p * 20}deg)`;
+  }
+  return Promise.resolve();
+};
+</script>
+</body>
+</html>

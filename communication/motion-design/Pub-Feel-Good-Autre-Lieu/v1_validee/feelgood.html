@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Semaine Feel Good · L'Autre Lieu</title>
+<style>
+@font-face { font-family: Mont; src: url(assets/Montserrat.ttf); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: #0A0514; font-family: Mont, sans-serif; color: #fff; }
+.full { position: absolute; inset: 0; }
+#cam { position: absolute; inset: 0; overflow: hidden; }
+#bg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 45%; }
+#tint { background: #1A0F2E; opacity: 0; }
+#shade { background: linear-gradient(180deg, rgba(10,5,20,.55) 0%, rgba(10,5,20,0) 26%, rgba(10,5,20,0) 52%, rgba(10,5,20,.78) 100%); }
+#vig { background: radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(0,0,0,.62) 100%); }
+#grain { opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+#flash { background: #fff; opacity: 0; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; will-change: transform, opacity; text-shadow: 0 6px 40px rgba(0,0,0,.55); }
+.sc { font-weight: 700; letter-spacing: 12px; text-transform: uppercase; font-size: 34px; }
+.big { font-weight: 900; letter-spacing: -4px; line-height: .88; text-transform: uppercase; }
+.lt { font-weight: 300; }
+.rose { color: #FF1E8E; }
+.sage { color: #A0C2B2; }
+/* étiquettes des cours */
+#lab { position: absolute; left: 70px; bottom: 300px; opacity: 0; }
+#lab .k { font-weight: 700; font-size: 30px; letter-spacing: 10px; text-transform: uppercase; color: #A0C2B2; }
+#lab .n { font-weight: 900; font-size: 128px; letter-spacing: -3px; line-height: 1; margin-top: 10px; text-transform: uppercase; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+#lab .bar { height: 10px; background: #FF1E8E; margin-top: 18px; border-radius: 6px; }
+#volonte { position: absolute; left: 0; width: 1080px; top: 330px; text-align: center; opacity: 0; }
+#volonte .p { display: inline-block; background: #FF1E8E; color: #fff; font-weight: 900; font-size: 62px; letter-spacing: 1px; padding: 18px 40px 22px; border-radius: 80px; text-transform: uppercase; box-shadow: 0 20px 60px rgba(255,30,142,.45); }
+#volonte .s { font-weight: 800; font-size: 54px; text-transform: uppercase; margin-bottom: 18px; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+/* néon */
+.neon { font-weight: 900; text-transform: uppercase; color: #fff; }
+.np { text-shadow: 0 0 10px #fff, 0 0 30px #FF1E8E, 0 0 60px #FF1E8E, 0 0 110px #FF1E8E; }
+.ng { text-shadow: 0 0 10px #fff, 0 0 30px #39FF6A, 0 0 60px #39FF6A, 0 0 110px #39FF6A; }
+/* soins */
+.card { position: absolute; left: 90px; width: 900px; padding: 34px 44px; border-radius: 30px; background: rgba(26,15,46,.62); border: 2px solid rgba(255,255,255,.16); backdrop-filter: blur(16px); display: flex; align-items: center; justify-content: space-between; opacity: 0; }
+.card .t { font-weight: 800; font-size: 46px; line-height: 1.1; }
+.card .t small { display: block; font-weight: 500; font-size: 30px; color: rgba(255,255,255,.75); margin-top: 6px; }
+.card .v { font-weight: 900; font-size: 92px; color: #FF1E8E; letter-spacing: -2px; }
+/* infos */
+#boxes { position: absolute; left: 90px; width: 900px; top: 720px; }
+.box { position: absolute; left: 0; width: 900px; height: 300px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+.box .v { font-weight: 900; font-size: 150px; letter-spacing: -4px; line-height: 1; }
+.box .s { font-weight: 600; font-size: 40px; margin-top: 14px; }
+#b1 { top: 0; background: #1A0F2E; border: 2px solid rgba(255,255,255,.14); box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+#b2 { top: 340px; background: #F5F3EE; color: #1A0F2E; box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+#b2 .v span { color: #FF1E8E; }
+img.lg { position: absolute; opacity: 0; }
+.badges { position: absolute; left: 0; width: 1080px; top: 1560px; display: flex; justify-content: center; gap: 30px; opacity: 0; }
+.badges img { height: 96px; }
+</style></head><body>
+<div id="cam">
+  <img id="bg" alt="">
+  <div class="full" id="tint"></div>
+  <div class="full" id="shade"></div>
+  <div class="full" id="vig"></div>
+</div>
+
+<!-- A · accroche -->
+<div class="a big" id="a1" style="top:780px;font-size:158px;letter-spacing:-6px">Décembre</div>
+<div class="a big" id="a2" style="top:720px;font-size:112px">te met la<br><span class="rose" style="font-size:128px">pression ?</span></div>
+<!-- B · ralentir -->
+<div class="a lt" id="b1t" style="top:720px;font-size:74px">et si tu</div>
+<div class="a" id="b2t" style="top:810px;font-size:96px;font-weight:800;text-transform:uppercase">ralentissais ?</div>
+<div class="a sc sage" id="b3t" style="top:1000px">juste une semaine</div>
+<!-- C · cours -->
+<div id="lab"><div class="k">Cours collectif</div><div class="n" id="labn"></div><div class="bar" id="labbar"></div></div>
+<div id="volonte"><div class="s">Tous les cours</div><div class="p">à volonté</div></div>
+<!-- D · Zumba BOUM -->
+<div class="a sc" id="d1" style="top:430px;font-size:40px">Vendredi 11 · 19h</div>
+<div class="a neon np" id="d2" style="top:560px;font-size:200px;letter-spacing:-4px">Zumba</div>
+<div class="a neon np" id="d3" style="top:760px;font-size:250px;letter-spacing:-6px">Boum</div>
+<div class="a neon ng" id="d4" style="top:1080px;font-size:96px;letter-spacing:6px">thème fluo</div>
+<div class="a" id="d5" style="top:1230px;font-size:40px;font-weight:600">1 h de Zumba + 1 h de dancefloor</div>
+<!-- E · soins -->
+<div class="a sc sage" id="e0" style="top:330px;font-size:40px;text-shadow:0 2px 6px rgba(0,0,0,.9),0 6px 40px rgba(0,0,0,.8)">Et du temps pour toi</div>
+<div class="card" id="e1" style="top:1180px"><div class="t">Massages<small>bien-être &amp; sportif</small></div><div class="v">-20 %</div></div>
+<div class="card" id="e2" style="top:1420px"><div class="t">Médecine chinoise<small>acupuncture, Tui Na...</small></div><div class="v">-15 %</div></div>
+<!-- F · révélation -->
+<div class="a sc" id="f1" style="top:560px">C'est la semaine</div>
+<div class="a big" id="f2" style="top:640px;font-size:210px">Feel<br>Good</div>
+<img class="lg" id="f3" src="assets/autrelieu-logo-blanc.png" style="left:340px;top:1180px;width:400px" alt="">
+<div class="a sc" id="f4" style="top:1420px;font-size:32px">La Cartoucherie · Toulouse</div>
+<!-- G · infos + fin -->
+<img class="lg" id="g0" src="assets/autrelieu-logo-blanc.png" style="left:420px;top:300px;width:240px" alt="">
+<div class="a sc sage" id="g1" style="top:560px;font-size:36px">Semaine Feel Good</div>
+<div id="boxes">
+  <div class="box" id="b1"><div class="v">30 €</div><div class="s">cours collectifs à volonté</div></div>
+  <div class="box" id="b2"><div class="v">7 <span>→</span> 13</div><div class="s">décembre · portes ouvertes</div></div>
+</div>
+<img class="lg" id="g2" src="assets/macity-logo.svg" style="left:265px;top:760px;width:550px" alt="">
+<div class="a" id="g3" style="top:1000px;font-size:58px;font-weight:800">Toutes les infos<br>sur <span class="rose">MaCity</span></div>
+<div class="a sc" id="g4" style="top:1240px;font-size:30px;color:rgba(255,255,255,.75)">Planning · praticiens · offres</div>
+<div class="badges" id="g5"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+
+<div id="overlay">
+  <div class="full" id="grain"></div>
+  <div class="full" id="flash"></div>
+</div>
+<script src="plan.js"></script>
+<script>
+/*CUES*/const V = { v1: .2, v2: 3.1, v3: 5.65, v4: 10.65, v5: 14.7, v6: 17.1, v7: 20.2, DUR: 26 }/*END*/;
+window.DUR = V.DUR;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eback = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// apparition (in) puis disparition (out) : renvoie opacité et progression d'entrée
+function io(t, a, b, din = .3, dout = .25) { const i = eo(prog(t, a, din)), o = 1 - prog(t, b - dout, dout); return { o: Math.min(i, o), i }; }
+function show(id, t, a, b, f) { const e = $(id), r = io(t, a, b); e.style.opacity = r.o; e.style.transform = f ? f(r.i, t) : ''; }
+const PLAN = window.PLAN;
+function cutAt(t) { const c = PLAN.cuts; for (let i = 0; i < c.length; i++) if (t < c[i].t1) return [i, c[i]]; return [c.length - 1, c[c.length - 1]]; }
+function loadImg(src) { return new Promise(r => { const im = $('bg'); im.onload = r; im.onerror = r; im.src = src; }); }
+
+window.render = async function (t) {
+  const f = Math.min(Math.round(t * 30) + 1, Math.round(PLAN.dur * 30));
+  await loadImg('bgframes/f' + String(f).padStart(4, '0') + '.jpg');
+  const [ci, c] = cutAt(t), p = (t - c.t0) / (c.t1 - c.t0), sinceCut = t - c.t0;
+  // poussée sur chaque plan + petit coup de zoom à la coupe (plus fort sur les séquences nerveuses)
+  const nerv = 'ACD'.includes(c.seq), punch = nerv ? .06 * (1 - eo(cl(sinceCut / .18))) : 0;
+  let sc = 1.02 + .07 * p + punch, rot = 0, blur = 0, bright = 1, sat = 1.08;
+  if (c.seq === 'A') { rot = (ci % 2 ? 1 : -1) * .6 * (1 - eo(cl(sinceCut / .2))); sat = .85; }
+  if (c.seq === 'B') { sc = 1.0 + .05 * p; sat = 1; }
+  if (c.seq === 'D') { sat = 1.3; bright = 1.05; }
+  if (c.seq === 'G') { blur = 18 * eo(prog(t, 20, .6)); bright = 1 - .45 * eo(prog(t, 20, .6)); sc = 1.08 + .03 * p; }
+  // secousse sur l'accroche
+  const sh = c.seq === 'A' ? Math.sin(t * 90) * 6 * (1 - eo(cl(sinceCut / .15))) : 0;
+  $('bg').style.transform = `translate(${sh}px,${-sh * .6}px) scale(${sc}) rotate(${rot}deg)`;
+  $('bg').style.filter = `saturate(${sat}) contrast(1.06) brightness(${bright}) blur(${blur}px)`;
+  $('tint').style.opacity = c.seq === 'G' ? .45 * eo(prog(t, 20, .6)) : 0;
+
+  // flashs : coupes de séquence
+  let fl = 0;
+  for (const [x, a] of [[3.0, .35], [5.6, .5], [10.6, .55], [12.2, .25], [12.95, .35], [14.6, .3], [17.0, .8], [20.0, .4]]) fl = Math.max(fl, a * (1 - prog(t, x, .22)) * (t >= x ? 1 : 0));
+  $('flash').style.opacity = fl;
+
+  // A
+  show('a1', t, .05, 1.5, i => `scale(${1.5 - .5 * eback(i)}) translateY(${Math.sin(t * 70) * 3}px)`);
+  show('a2', t, 1.5, 3.0, i => `scale(${1.25 - .25 * eback(i)})`);
+  // B : le texte ralentit, l'espacement s'ouvre
+  show('b1t', t, 3.2, 5.55, i => `translateY(${30 * (1 - i)}px)`);
+  const b2 = $('b2t'); const rb = io(t, 3.6, 5.55, .6); b2.style.opacity = rb.o;
+  b2.style.letterSpacing = (-4 + 16 * eo(prog(t, 3.6, 2.0))) + 'px'; b2.style.transform = `scale(${1.08 - .08 * eo(prog(t, 3.6, 2))})`;
+  show('b3t', t, 4.4, 5.55, i => `translateY(${20 * (1 - i)}px)`);
+  // C : étiquette du cours sur chaque plan
+  const lab = $('lab');
+  if (c.seq === 'C') {
+    lab.style.opacity = 1 - prog(t, 10.45, .15);
+    $('labn').textContent = c.lab;
+    const k = eo(cl(sinceCut / .16));
+    $('labn').style.transform = `translateX(${-60 * (1 - k)}px)`; $('labn').style.opacity = k;
+    $('labbar').style.width = (40 + 200 * eo(cl(sinceCut / .45))) + 'px';
+  } else lab.style.opacity = 0;
+  const rv = io(t, 8.3, 10.55, .3, .2); $('volonte').style.opacity = rv.o; $('volonte').style.transform = `scale(${1.3 - .3 * eback(rv.i)})`;
+  // D : néons qui clignotent à l'allumage
+  const flick = (a) => { const x = t - a; if (x < 0) return 0; if (x > .35) return 1; return [1, 0, 1, .2, 1, 0, 1][Math.floor(x / .05)] ?? 1; };
+  const dOut = 1 - prog(t, 14.45, .15);
+  show('d1', t, 10.75, 14.6, i => `translateY(${-20 * (1 - i)}px)`);
+  for (const [id, a] of [['d2', 11.25], ['d3', 11.9], ['d4', 12.95]]) {
+    const e = $(id); e.style.opacity = flick(a) * dOut * (t >= a ? 1 : 0);
+    e.style.transform = `scale(${1 + .04 * Math.sin((t - a) * 18) * Math.exp(-(t - a) * 3)})`;
+  }
+  show('d5', t, 13.5, 14.6);
+  // E
+  show('e0', t, 14.75, 17.0);
+  show('e1', t, 14.85, 17.0, i => `translateX(${-140 * (1 - i)}px)`);
+  show('e2', t, 15.55, 17.0, i => `translateX(${140 * (1 - i)}px)`);
+  // F : la révélation
+  show('f1', t, 17.1, 20.0);
+  show('f2', t, 17.35, 20.0, i => `scale(${1.6 - .6 * eback(i)})`);
+  const rf3 = io(t, 18.3, 20.0, .4); $('f3').style.opacity = rf3.o; $('f3').style.transform = `translateY(${40 * (1 - rf3.i)}px)`;
+  show('f4', t, 18.7, 20.0);
+  // G : infos puis MaCity
+  const gA = t < 23.6;
+  const rg0 = io(t, 20.1, 23.6, .4); $('g0').style.opacity = rg0.o;
+  show('g1', t, 20.2, 23.6);
+  const r1 = io(t, 20.3, 23.6, .35), r2 = io(t, 21.3, 23.6, .35);
+  $('b1').style.opacity = r1.o; $('b1').style.transform = `translateY(${120 * (1 - r1.i)}px) scale(${.92 + .08 * eback(r1.i)})`;
+  $('b2').style.opacity = r2.o; $('b2').style.transform = `translateY(${120 * (1 - r2.i)}px) scale(${.92 + .08 * eback(r2.i)})`;
+  const rl = io(t, 23.65, 99, .45); $('g2').style.opacity = rl.o; $('g2').style.transform = `scale(${.85 + .15 * eback(rl.i)})`;
+  show('g3', t, 24.0, 99, i => `translateY(${30 * (1 - i)}px)`);
+  show('g4', t, 24.4, 99);
+  const rb5 = io(t, 24.6, 99); $('g5').style.opacity = rb5.o; $('g5').style.transform = `translateY(${30 * (1 - rb5.i)}px)`;
+};
+</script>
+</body></html>

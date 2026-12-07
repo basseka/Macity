@@ -1,0 +1,4 @@
+Tuto « Trouver mon activité » version premium (2026-12-06). Même voix (Denise, voix/ copiée du dossier parent) et même calage que la v1.
+Rushes Mixkit (licence libre), rushes/<id>.mp4, plans et instants dans gen_bg.py. Photos des lieux : assets/photos (agenda MaCity Toulouse).
+Pipeline : python3 gen_bg.py && bash bg_cmd.sh ; python3 audio.py ; PW=<playwright-core> node render_node.js tuto.html frames 30 ;
+ffmpeg -framerate 30 -i frames/f%04d.jpg -i audio_<v>.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -ar 48000 -ac 2 -shortest ...

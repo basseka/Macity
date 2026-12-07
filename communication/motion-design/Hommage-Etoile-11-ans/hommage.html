@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>11 ans de L'Étoile</title>
+<style>
+@font-face { font-family: Mont; src: url(assets/Montserrat.ttf); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Mont, sans-serif; color: #fff; }
+#cam { position: absolute; inset: 0; overflow: hidden; }
+.full { position: absolute; inset: 0; }
+#bg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#dim { background: #000; opacity: 0; }
+#shade { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 55%, rgba(0,0,0,.7) 100%); }
+#vig { background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.6) 100%); }
+#grain { opacity: .08; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.bars { position: absolute; left: 0; right: 0; height: 0; background: #000; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; will-change: transform, opacity; text-shadow: 0 4px 40px rgba(0,0,0,.55); }
+.sc { font-weight: 600; letter-spacing: 14px; text-transform: uppercase; font-size: 34px; }
+.big { font-weight: 800; letter-spacing: -3px; line-height: .9; }
+.lt { font-weight: 300; }
+#poster { position: absolute; left: 240px; top: 470px; width: 600px; border-radius: 18px; box-shadow: 0 40px 120px rgba(0,0,0,.8), 0 0 0 2px rgba(255,255,255,.15); opacity: 0; }
+#story { position: absolute; inset: 0; opacity: 0; }
+#story .grad { position: absolute; left: 0; right: 0; top: 0; height: 380px; background: linear-gradient(180deg, rgba(0,0,0,.55), transparent); }
+#story .grad2 { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(0deg, rgba(0,0,0,.7), transparent); }
+#sbar { position: absolute; left: 36px; right: 36px; top: 70px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.32); overflow: hidden; }
+#sbar i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; border-radius: 4px; }
+#shead { position: absolute; left: 36px; right: 36px; top: 104px; display: flex; align-items: center; gap: 22px; }
+#shead .av { width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(135deg, #A855F7, #EC4899); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 44px; border: 3px solid rgba(255,255,255,.9); }
+#shead .nm { font-weight: 800; font-size: 38px; letter-spacing: .5px; }
+#shead .sub { font-weight: 500; font-size: 28px; color: rgba(255,255,255,.8); margin-top: 4px; }
+#shead .live { margin-left: 8px; font-weight: 800; font-size: 24px; letter-spacing: 2px; background: #FF2D55; padding: 6px 14px 7px; border-radius: 10px; }
+#shead .x { margin-left: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+#sfoot { position: absolute; left: 44px; right: 44px; bottom: 120px; }
+#sfoot .t { font-weight: 800; font-size: 64px; }
+#sfoot .d { font-weight: 400; font-size: 34px; color: rgba(255,255,255,.85); margin-top: 12px; }
+#sfoot .chips { margin-top: 26px; display: flex; gap: 16px; }
+#sfoot .chips span { font-weight: 600; font-size: 28px; padding: 12px 24px; border-radius: 40px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.25); }
+#scap { position: absolute; left: 0; width: 1080px; top: 1500px; text-align: center; opacity: 0; }
+#burst, #wall { position: absolute; inset: 0; opacity: 0; overflow: hidden; background: #000; }
+#bbg { position: absolute; inset: -80px; background-size: cover; background-position: center; filter: blur(40px) brightness(.4) saturate(1.2); }
+#bimg { position: absolute; left: 150px; top: 330px; width: 780px; height: 924px; object-fit: cover; border-radius: 20px; box-shadow: 0 40px 120px rgba(0,0,0,.8), 0 0 0 2px rgba(255,255,255,.14); }
+#wall .col { position: absolute; top: 0; width: 340px; }
+#wall .col img { display: block; width: 340px; height: 403px; object-fit: cover; margin-bottom: 12px; border-radius: 10px; }
+#wdim { position: absolute; inset: 0; background: #000; opacity: 0; }
+#pop { position: absolute; left: 200px; top: 360px; width: 680px; height: 805px; object-fit: cover; border-radius: 20px; opacity: 0; box-shadow: 0 40px 140px rgba(0,0,0,.9), 0 0 0 2px rgba(255,255,255,.18); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+</style></head><body>
+<div id="cam">
+  <img id="bg" alt="">
+  <div class="full" id="dim"></div>
+  <div class="full" id="shade"></div>
+  <div class="full" id="vig"></div>
+  <div id="burst"><div id="bbg"></div><img id="bimg" alt=""></div>
+  <div id="wall"><div class="col" id="w0" style="left:18px"></div><div class="col" id="w1" style="left:370px"></div><div class="col" id="w2" style="left:722px"></div><div style="position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(0deg,rgba(0,0,0,.92) 25%,transparent)"></div><div id="wdim"></div><img id="pop" alt=""></div>
+  <!-- intro -->
+  <div class="a sc" id="i0" style="top:600px">L'Étoile · Toulouse</div>
+  <div class="a big" id="i1" style="top:680px;font-size:460px">11</div>
+  <div class="a big" id="i2" style="top:1090px;font-size:170px">ans</div>
+  <div class="a lt" id="i3" style="top:1300px;font-size:70px">de nuits à L'Étoile</div>
+  <!-- montage -->
+  <div class="a big" id="m0" style="top:1490px;font-size:140px"></div>
+  <div class="a sc" id="m1" style="top:1440px;font-size:30px">11 ans de</div>
+  <!-- affiche -->
+  <div class="a sc" id="p0" style="top:300px">L'anniversaire</div>
+  <img id="poster" src="assets/affiche_birthday.jpg" alt="">
+  <div class="a big" id="p1" style="top:1300px;font-size:92px">Samedi 5 décembre</div>
+  <div class="a lt" id="p2" style="top:1420px;font-size:56px">Andyman · MTO</div>
+  <!-- fin -->
+  <div class="a sc" id="o0" style="top:640px">Joyeux anniversaire</div>
+  <div class="a big" id="o1" style="top:730px;font-size:190px">L'Étoile</div>
+  <div class="a lt" id="o2" style="top:950px;font-size:60px">Merci pour 11 ans de nuits.</div>
+  <div class="a sc" id="o3" style="top:1420px;font-size:26px;letter-spacing:9px">Toutes ses soirées sur</div>
+  <div class="a" id="o4" style="top:1480px"><img src="assets/logo.svg" style="width:380px" alt=""></div>
+  <div id="story"><div class="grad"></div><div class="grad2"></div>
+    <div id="sbar"><i></i></div>
+    <div id="shead"><div class="av">L</div><div><div class="nm">L'ÉTOILE CLUB<span class="live">LIVE</span></div><div class="sub">Story · 29 nov. · Toulouse</div></div><div class="x">✕</div></div>
+    <div id="sfoot"><div class="t">L'étoile en live 🌟</div><div class="d">Ambiance en direct, à ne pas manquer</div><div class="chips"><span>🔥 Je viens</span><span>💬 Chat</span><span>📍 Y aller</span></div></div>
+  </div>
+  <div class="full" id="grain"></div>
+  <div class="bars" id="bt" style="top:0"></div><div class="bars" id="bb" style="bottom:0"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const BEAT0 = 0.295, BEAT = 0.75, FPS = 30;
+const PLAN = /*PLAN*/{"bounds": [0, 54, 99, 144, 189, 324, 504, 526, 549, 571, 594, 616, 639, 729, 909, 999, 1143], "story": [{"t0": 6.3, "t1": 10.8, "ss": 0.3}, {"t0": 21.3, "t1": 24.3, "ss": 6.6}]}/*END*/;
+const NBG = PLAN.bounds[PLAN.bounds.length - 1];
+const B = k => BEAT0 + k * BEAT;
+window.DUR = NBG / FPS;
+const CUTS = PLAN.bounds.slice(1, -1).map(f => f / FPS);
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 4);
+const lerp = (a, b, k) => a + (b - a) * k;
+function rise(id, t, t0, t1, dy = 40, sc = 1, d = .4) {
+  const e = $(id), k = (t - t0) / d, ko = (t - t1) / .25;
+  if (k < 0 || ko > 1) { e.style.opacity = 0; return 0; }
+  e.style.opacity = cl(k * 2.2) * (1 - cl(ko));
+  e.style.transform = `translateY(${dy * (1 - eo(k))}px) scale(${lerp(sc, 1, eo(k)) * (1 + .04 * cl(ko))})`;
+  e.style.filter = `blur(${12 * (1 - eo(k)) + 8 * cl(ko)}px)`; return 1;
+}
+const BURST = ["01_r0_c5", "01_r1_c3", "02_r0_c1", "01_r1_c0", "03_r1_c0", "02_r2_c4", "01_r1_c4", "03_r2_c3", "04_r0_c3", "06_r0_c2", "06_r2_c4", "07_r2_c4", "08_r0_c2", "09_r1_c3", "10_r1_c2", "06_r2_c5"], POP = ["04_r0_c2", "05_r2_c3", "09_r2_c3", "05_r1_c4"], WALL = ["01_r2_c0", "01_r2_c2", "02_r0_c0", "05_r0_c0", "06_r1_c5", "07_r1_c1", "07_r2_c1", "08_r1_c5", "09_r0_c3", "09_r1_c0", "10_r0_c5", "04_r2_c1", "02_r0_c4", "03_r1_c1", "05_r0_c5", "06_r1_c3", "07_r0_c3", "08_r0_c5", "08_r2_c0", "09_r0_c2", "10_r2_c4", "03_r2_c2", "05_r1_c3", "02_r1_c1"];
+const PH = n => `assets/ph/${n}.jpg`;
+const CAPS = [[14, 22, "11 ans d'", 'ambiance.'], [22, 28, '11 ans de', 'nuits.'], [32, 40, "11 ans d'", 'artistes.']];
+WALL.forEach((n, i) => { const im = document.createElement('img'); im.src = PH(n); $('w' + (i % 3)).appendChild(im); });
+window.render = async function (t) {
+  const f = Math.min(NBG, Math.floor(t * FPS) + 1);
+  const src = `bgframes/f${String(f).padStart(4, '0')}.jpg`;
+  if ($('bg').getAttribute('src') !== src) $('bg').setAttribute('src', src);
+  let flash = 0, dim = 0, bars = 0;
+  CUTS.forEach(c => { const k = t - c; if (k >= 0 && k < .12) flash = Math.max(flash, .18 * (1 - k / .12)); });
+  const hit = (t0, v = .5, d = .25) => { const k = t - t0; if (k >= 0 && k < d) flash = Math.max(flash, v * (1 - k / d)); };
+  // intro (temps 0 à 4)
+  rise('i0', t, B(0) - .02, B(4) - .2, 20); hit(B(0), .35);
+  rise('i1', t, B(1) - .02, B(4) - .2, 0, 1.6, .3); hit(B(1), .7, .3);
+  rise('i2', t, B(2) - .02, B(4) - .2, 30); hit(B(2), .3);
+  rise('i3', t, B(3) - .02, B(4) - .2, 20);
+  if (t < B(4)) dim = Math.max(dim, .35);
+  // légendes « 11 ans de … »
+  let capOn = false;
+  CAPS.forEach(([b0, b1, a, w]) => { if (t >= B(b0) - .05 && t < B(b1) + .2) { capOn = true; $('m1').textContent = a; $('m0').textContent = w; rise('m1', t, B(b0) + .05, B(b1) - .15, 15); rise('m0', t, B(b0) + .1, B(b1) - .15, 30); } });
+  if (!capOn) { $('m0').style.opacity = 0; $('m1').style.opacity = 0; }
+  // rafale de photos sur les croches (temps 14 à 22)
+  if (t >= B(14) && t < B(22)) {
+    const k = Math.floor((t - B(14)) / (BEAT / 2)), n = BURST[Math.min(k, BURST.length - 1)], tk = B(14) + k * BEAT / 2;
+    if ($('bimg').getAttribute('src') !== PH(n)) { $('bimg').setAttribute('src', PH(n)); $('bbg').style.backgroundImage = `url(${PH(n)})`; }
+    $('burst').style.opacity = cl((t - B(14)) / .08) * cl((B(22) - t) / .08);
+    const e = (t - tk) / .2;
+    $('bimg').style.transform = `scale(${lerp(1.06, 1, eo(e)) + .02 * cl((t - tk) / .375)}) rotate(${(k % 2 ? 1 : -1) * 1.2 * (1 - eo(e))}deg)`;
+    hit(tk, k % 2 ? .12 : .28, .12);
+  } else $('burst').style.opacity = 0;
+  // mur de photos + artistes (temps 32 à 40)
+  if (t >= B(32) - .05 && t < B(40)) {
+    const u = t - B(32);
+    $('wall').style.opacity = cl((t - B(32) + .05) / .15) * cl((B(40) - t) / .1);
+    [0, 1, 2].forEach(c => { const dir = c === 1 ? 1 : -1; $('w' + c).style.transform = `translateY(${(dir > 0 ? -1900 : -300) + dir * 170 * u + (c === 2 ? -150 : 0)}px)`; });
+    const pk = Math.floor((t - B(33)) / (2 * BEAT)), pt = B(33) + pk * 2 * BEAT, pin = (t - pt) / .25;
+    if (pk >= 0 && pk < POP.length && t < pt + BEAT * 1.3) {
+      if ($('pop').getAttribute('src') !== PH(POP[pk])) $('pop').setAttribute('src', PH(POP[pk]));
+      $('pop').style.opacity = cl(pin * 2) * cl((pt + BEAT * 1.3 - t) / .15);
+      $('pop').style.transform = `scale(${lerp(1.15, 1, eo(pin))})`; $('wdim').style.opacity = .55 * cl(pin * 2) * cl((pt + BEAT * 1.3 - t) / .15); hit(pt, .35, .18);
+    } else { $('pop').style.opacity = 0; $('wdim').style.opacity = 0; }
+    hit(B(32), .4);
+  } else $('wall').style.opacity = 0;
+  // affiche (temps 24 à 28)
+  if (t >= B(40) - .05 && t < B(44)) { dim = Math.max(dim, .6 * cl((t - B(40) + .05) / .2)); }
+  rise('p0', t, B(40), B(44) - .15, 20); hit(B(40), .45);
+  rise('poster', t, B(40) + .04, B(44) - .15, 60, 1.08, .45);
+  rise('p1', t, B(41) - .02, B(44) - .15, 30);
+  rise('p2', t, B(41.5) - .02, B(44) - .15, 20);
+  // fin (temps 28 à 34)
+  if (t >= B(44)) dim = Math.max(dim, .45);
+  rise('o0', t, B(44), 99, 20); hit(B(44), .5);
+  rise('o1', t, B(45) - .02, 99, 0, 1.3, .35); hit(B(45), .4);
+  rise('o2', t, B(46) - .02, 99, 20);
+  rise('o3', t, B(48) - .02, 99, 15);
+  rise('o4', t, B(48.5) - .02, 99, 15);
+  bars = t >= B(44) ? 110 * eo((t - B(44)) / .5) : 0;
+  $('bt').style.height = $('bb').style.height = bars + 'px';
+  // passages story (interface MaCity, son d'origine)
+  let inStory = false;
+  PLAN.story.forEach(p => {
+    if (t >= p.t0 && t < p.t1) {
+      inStory = true; const k = (t - p.t0) / .3;
+      $('story').style.opacity = cl(k * 2) * cl((p.t1 - t) / .12);
+      $('story').style.transform = `scale(${lerp(1.04, 1, eo(k))})`;
+      $('sbar').firstElementChild.style.width = (100 * cl((p.ss + t - p.t0) / 13.8)) + '%';
+      hit(p.t0, .5, .25);
+    }
+  });
+  if (!inStory) $('story').style.opacity = 0;
+  $('dim').style.opacity = dim;
+  $('flash').style.opacity = flash;
+  $('bg').style.transform = `scale(${1 + .04 * cl(((t - B(0)) % (4 * BEAT)) / (4 * BEAT))})`;
+  $('cam').style.opacity = cl(t / .15) * cl((window.DUR - t) / .6);
+  await Promise.all([...document.images].filter(i => i.getAttribute('src')).map(i => i.decode().catch(() => {})));
+};
+</script>
+</body></html>

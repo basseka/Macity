@@ -1,0 +1,22 @@
+a1	Ta soirée, invisible pour tout le monde… sauf pour tes invités.
+a2	Voici comment créer un événement privé sur MaCity, étape par étape.
+b1	Un : appuie sur Publier, en bas de l'écran.
+b2	Choisis Event privé. C'est gratuit.
+c1	Deux : présente ta soirée.
+c2	Ajoute une affiche si tu veux, puis le titre, la date et l'heure.
+d1	Trois : le lieu, l'adresse, et les infos utiles.
+d2	Tout ça reste caché dans un coffre, jusqu'à ce qu'un invité l'ouvre.
+e1	Quatre : choisis ton code secret, à quatre chiffres.
+e2	Garde-le bien : il ne pourra plus être changé.
+f1	Cinq : les options.
+f2	Limite le nombre de places : une fois atteint, ta soirée affiche complet.
+f3	Et active la confirmation : chaque invité donne son nom, son âge et son téléphone. Toi seul vois ces infos.
+g1	Six : appuie sur Créer mon event. Ton coffre est prêt.
+g2	Partage-le par WhatsApp ou par message : l'affiche, le lien, et le code. Rien d'autre.
+h1	Sept : ton invité ouvre le lien dans MaCity, et tape le code…
+h2	Le coffre s'ouvre : l'adresse, l'heure, et l'itinéraire.
+h3	Il appuie sur Je viens, et le voilà sur la liste.
+i1	Huit : suis tout depuis Mes events privés.
+i2	Qui vient, qui a ouvert le coffre sans répondre, qui a confirmé.
+i3	Discute avec tes invités, et modifie ta soirée quand tu veux : le lien et le code restent valables.
+j1	MaCity : ta soirée, ton coffre, ta liste. Gratuit sur iPhone et Android.

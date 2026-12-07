@@ -1,0 +1,11 @@
+a1	Une sortie en famille, sans chercher pendant des heures ? Voici Trouver mon activité, sur MaCity.
+b1	Un : ouvre la rubrique Famille, et appuie sur Trouver mon activité, en bas de l'écran.
+c1	Deux : réponds à quatre questions.
+c2	L'âge des enfants.
+c3	Vos envies : se défouler, les animaux, un spectacle, un atelier.
+c4	Dedans, dehors, ou peu importe.
+c5	Et pour quand : aujourd'hui, ce week-end, ou cette semaine.
+d1	Trois : découvre tes idées.
+d2	Les events du moment, et des lieux à essayer près de chez toi, adaptés à l'âge des enfants.
+d3	Rien ne te tente ? Demande une autre proposition.
+g1	MaCity : ta prochaine sortie en famille, en quatre questions. Gratuit sur iPhone et Android.

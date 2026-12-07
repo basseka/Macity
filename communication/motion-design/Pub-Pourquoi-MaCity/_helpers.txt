@@ -1,0 +1,80 @@
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 4);
+const eio = x => { x = cl(x); return x < .5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const NF = { boite: 212, city: 120, club: 92, concert: 38, crowd: 60, danse: 181, fete: 211, feu: 180, foule: 212, noir: 152, show: 211, soiree: 36, terrasse: 211, vide: 181 };
+const fr = (n, k) => { const m = NF[n], p = 2 * m - 2; let i = ((k - 1) % p + p) % p; if (i >= m) i = p - i; return `clip/${n}/${String(i + 1).padStart(4, '0')}.jpg`; };
+const SP = .58;   // vitesse des animations (plus petit = plus vif)
+const R = (i, s = 1) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+// dévoilement ligne par ligne (masque) avec flou qui se resserre
+function rv(id, t, t0, d = .8, st = .09, outT = null) {
+  d *= SP; st *= SP;
+  const root = $(id); const spans = root.classList.contains('ln') ? [root.firstElementChild] : [...root.querySelectorAll(':scope > .ln > span')];
+  spans.forEach((s, i) => {
+    const k = eo((t - t0 - i * st) / d);
+    let o = cl((t - t0 - i * st) / (d * .5));
+    let y = (1 - k) * 105;
+    if (outT !== null && t > outT) { const ko = eio((t - outT - i * .03) / .32); y = -105 * ko; o *= 1 - ko; }
+    s.style.transform = `translateY(${y}%)`; s.style.opacity = o; s.style.filter = `blur(${(1 - k) * 10}px)`;
+  });
+}
+function fade(id, t, t0, d = .9, outT = null, dy = 40) {
+  d *= SP;
+  const e = $(id); const k = eo((t - t0) / d);
+  let o = cl((t - t0) / (d * .6));
+  if (outT !== null && t > outT) o *= 1 - eio((t - outT) / .32);
+  e.style.opacity = o; e.style.transform = `translateY(${(1 - k) * dy}px) scale(${lerp(.96, 1, k)})`; e.style.filter = `blur(${(1 - k) * 12}px)`;
+}
+function rule(id, t, t0, d = .9) { d *= SP; $(id).style.transform = `scaleX(${eio((t - t0) / d)})`; }
+function phone(id, t, t0, outT = null, ry0 = -18, d = 1.2) {
+  d *= SP;
+  const e = $(id), k = eo((t - t0) / d);
+  let o = cl((t - t0) / .5); if (outT !== null && t > outT) o *= 1 - eio((t - outT) / .45);
+  const drift = Math.sin((t - t0) * .8) * 2.5;
+  e.style.opacity = o;
+  e.style.transform = `perspective(2400px) translateY(${(1 - k) * 520}px) rotateY(${lerp(ry0, ry0 > 0 ? 5 : -5, k) + drift}deg) rotateX(${lerp(14, 4, k)}deg) scale(${lerp(.88, 1, k)})`;
+}
+function listItem(id, t, t0, outT) {
+  const e = $(id), k = eo((t - t0) / (.8 * SP)); let o = cl((t - t0) / (.4 * SP));
+  if (outT !== null && t > outT) o *= 1 - eio((t - outT) / .4);
+  e.style.opacity = o; const w = e.querySelector('.w'); w.style.transform = `translateX(${(1 - k) * 80}px)`; w.style.filter = `blur(${(1 - k) * 10}px)`;
+}
+let last = '';
+function bgSet(src, bright, tint, sat = .8) {
+  if (src !== last) { $('bg').src = src; last = src; }
+  $('bg').style.filter = `brightness(${bright}) contrast(1.18) saturate(${sat})`;
+  $('tint').style.background = tint;
+}
+const ready = () => Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = r; i.onerror = r; })));
+const typed = (id, txt, t, t0, d) => { const n = Math.round(txt.length * cl((t - t0) / d)); $(id).textContent = txt.slice(0, n); $(id).classList.toggle('on', t >= t0 - .1 && t < t0 + d + .3); };
+const G = $('grain').getContext('2d'); const GT = [];
+for (let n = 0; n < 6; n++) { const im = G.createImageData(360, 640); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } GT.push(im); }
+const bok = $('bok').getContext('2d'), fx = $('fx').getContext('2d');
+function bokeh(t, n = 26, a = .5, pull = null) {
+  for (let i = 0; i < n; i++) {
+    let x = R(i, 5) * 1180 - 50 + Math.sin(t * .3 + i) * 30, y = ((R(i, 6) * 2100 - t * (14 + R(i, 7) * 26)) % 2100 + 2100) % 2100 - 90;
+    if (pull !== null) { x = lerp(x, 540 + (R(i, 13) - .5) * 260, pull); y = lerp(y, 900 + (R(i, 14) - .5) * 600, pull); }
+    const r = 26 + R(i, 9) * 70, al = a * (.35 + .65 * (.5 + .5 * Math.sin(t * (.6 + R(i, 8)) + i)));
+    const g = bok.createRadialGradient(x, y, 0, x, y, r); const col = i % 3 ? '250,250,247' : '255,30,142';
+    g.addColorStop(0, `rgba(${col},${al * .5})`); g.addColorStop(.6, `rgba(${col},${al * .18})`); g.addColorStop(1, `rgba(${col},0)`);
+    bok.fillStyle = g; bok.beginPath(); bok.arc(x, y, r, 0, Math.PI * 2); bok.fill();
+  }
+}
+function dust(t, t0, n = 90) {
+  const k = t - t0; if (k < 0) return;
+  for (let i = 0; i < n; i++) {
+    const a = R(i, 1) * Math.PI * 2, v = 80 + R(i, 2) * 420, sp = 1 - Math.exp(-k * 1.4);
+    const x = 540 + Math.cos(a) * v * sp, y = 900 + Math.sin(a) * v * .8 * sp - k * 20;
+    fx.globalAlpha = cl(1 - k / 3.2) * (.4 + .6 * Math.abs(Math.sin(k * 3 + i)));
+    fx.fillStyle = i % 4 ? '#FAFAF7' : '#FF1E8E'; fx.beginPath(); fx.arc(x, y, 1.5 + R(i, 4) * 3, 0, Math.PI * 2); fx.fill();
+  }
+  fx.globalAlpha = 1;
+}
+const map = $('map'); const DOTS = [];
+for (let i = 0; i < 22; i++) { const p = document.createElement('div'); p.className = 'dot'; p.style.left = (60 + R(i, 21) * 780) + 'px'; p.style.top = (80 + R(i, 22) * 780) + 'px'; map.appendChild(p); DOTS.push(p); }
+const RINGS = []; for (let i = 0; i < 3; i++) { const r = document.createElement('div'); r.className = 'ring'; map.appendChild(r); RINGS.push(r); }
+const ME = document.createElement('div'); ME.className = 'me'; ME.style.left = '450px'; ME.style.top = '470px'; map.appendChild(ME);
+for (let i = 0; i < 9; i++) $('eq').appendChild(document.createElement('i'));
+const W = (k, i, def) => (M[k] && M[k][i] !== undefined) ? M[k][i] : def;
+

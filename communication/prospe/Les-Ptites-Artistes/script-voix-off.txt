@@ -1,0 +1,14 @@
+Voix off (edge-tts, voix Denise, +10 %)
+
+a1  Aujourd'hui, MaCity met en avant...
+a2  Les P'tites Artistes !
+b1  Des ateliers créatifs pour tous, à Toulouse.
+c1  Derrière ce projet, il y a Célia et Jeanne : deux diplômées en arts plastiques, passionnées de création et de transmission.
+d1  Leur idée : des ateliers dans un lieu chaleureux, Les Munitionnettes, à la Cartoucherie.
+e1  Peinture, dessin, déco de Noël, ateliers enfants : ici, on ose créer !
+f1  Aucun niveau requis, le matériel et une boisson sont fournis. Le mercredi soir en afterwork, et le dimanche matin pour les enfants.
+g1  En décembre : dessin du corps humain, cartes et décos de Noël.
+h1  Retrouve tous leurs ateliers sur MaCity, et réserve vite ta place !
+
+Modifier : régénérer voix/<id>.wav, mettre à jour voix/durs.tsv, puis python3 timeline.py && python3 audio.py,
+rendu : PW=<playwright-core> node render_node.js lpa.html frames 30, puis ffmpeg (voir l'historique de Pub-Ce-Soir/STORYBOARD.md).

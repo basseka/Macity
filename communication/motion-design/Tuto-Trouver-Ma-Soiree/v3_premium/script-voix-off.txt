@@ -1,0 +1,9 @@
+a1	Vingt heures. Rien de prévu ?
+a2	Stop ! Trois boutons, et ta soirée est trouvée.
+b1	Un : Ce soir. Tous les events de la soirée, direct.
+c1	Deux : la bulle, Quoi faire ce soir.
+c2	Trois questions, et hop : des idées sur mesure.
+d1	Et le trois… c'est le secret le mieux gardé de MaCity.
+d2	Dans Night : Trouver ma soirée.
+d3	Six questions, et les clubs faits pour toi.
+e1	MaCity, c'est gratuit. Ce soir, t'as plus d'excuse !

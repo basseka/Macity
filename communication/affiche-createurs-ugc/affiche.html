@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>MaCity recherche des créateurs UGC</title>
+<style>
+@font-face { font-family: Inter; src: url(assets/Inter-Medium.ttf); font-weight: 500; }
+@font-face { font-family: Inter; src: url(assets/Inter-SemiBold.ttf); font-weight: 600; }
+@font-face { font-family: Inter; src: url(assets/Inter-ExtraBold.ttf); font-weight: 800; }
+@font-face { font-family: Inter; src: url(assets/Inter-Black.ttf); font-weight: 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: var(--h); overflow: hidden; background: #0A0514; font-family: Inter, sans-serif; color: #fff; position: relative; }
+body.post { --h: 1350px; } body.story { --h: 1920px; }
+#ph { position: absolute; inset: 0; background: url(assets/photo.jpg) center 30% / cover; }
+#sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.75) 0%, rgba(10,5,20,.1) 24%, rgba(10,5,20,.15) 40%, rgba(10,5,20,.88) 62%, #0A0514 100%); }
+#top { position: absolute; left: 64px; right: 64px; top: 60px; display: flex; align-items: center; justify-content: space-between; }
+#top img { height: 70px; }
+.pill { font-weight: 800; font-size: 26px; letter-spacing: .18em; text-transform: uppercase; background: #FF1E8E; padding: 14px 24px 15px; border-radius: 999px; box-shadow: 0 10px 40px rgba(255,30,142,.5); }
+#rec { position: absolute; right: 64px; display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 24px; letter-spacing: .1em; background: rgba(0,0,0,.45); padding: 10px 18px; border-radius: 12px; backdrop-filter: blur(10px); }
+#rec i { width: 18px; height: 18px; border-radius: 50%; background: #FF2D55; box-shadow: 0 0 14px #FF2D55; }
+#main { position: absolute; left: 64px; right: 64px; }
+.hook { font-weight: 600; font-size: 40px; color: rgba(255,255,255,.85); }
+h1 { font-weight: 900; font-size: 104px; line-height: .98; letter-spacing: -3.5px; margin-top: 16px; }
+h1 em { font-style: normal; color: #FF1E8E; }
+.sub { font-weight: 600; font-size: 36px; line-height: 1.35; margin-top: 26px; color: rgba(255,255,255,.92); }
+.sub b { font-weight: 800; color: #fff; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 34px; }
+.chip { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 22px; background: rgba(255,255,255,.09); border: 1.5px solid rgba(255,255,255,.18); font-weight: 600; font-size: 27px; line-height: 1.2; }
+.chip span { font-size: 38px; font-family: 'Noto Color Emoji'; }
+.cta { display: flex; align-items: center; justify-content: space-between; margin-top: 34px; padding: 26px 34px; border-radius: 26px; background: #FF1E8E; box-shadow: 0 20px 60px rgba(255,30,142,.45); }
+.cta b { font-weight: 900; font-size: 40px; letter-spacing: -.5px; }
+.cta small { display: block; font-weight: 600; font-size: 26px; opacity: .92; margin-top: 4px; }
+.cta .ar { font-weight: 900; font-size: 56px; }
+.foot { margin-top: 22px; font-weight: 500; font-size: 24px; color: rgba(255,255,255,.6); text-align: center; }
+/* format post */
+.post #rec { top: 160px; } .post #main { bottom: 56px; }
+.post h1 { font-size: 92px; } .post .chips { margin-top: 26px; } .post .chip { padding: 16px 20px; font-size: 25px; } .post .cta { margin-top: 26px; padding: 22px 30px; }
+.post .ins { display: none; }
+.post #ph { background-position: center 4%; background-size: 100% auto; }
+.post #sh { background: linear-gradient(180deg, rgba(10,5,20,.7) 0%, rgba(10,5,20,.05) 18%, rgba(10,5,20,.35) 30%, rgba(10,5,20,.9) 42%, #0A0514 100%); }
+/* format story : 2 vignettes en plus */
+.story #rec { top: 170px; } .story #main { bottom: 120px; }
+.ins { position: absolute; width: 230px; height: 300px; border-radius: 22px; background-size: cover; background-position: center; border: 5px solid #fff; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+</style></head>
+<body class="FMT">
+<div id="ph"></div><div id="sh"></div>
+<div class="ins" style="left:780px;top:470px;transform:rotate(6deg);background-image:url(assets/nuit.jpg)"></div>
+<div class="ins" style="left:70px;top:560px;transform:rotate(-7deg);background-image:url(assets/lac.jpg)"></div>
+<div id="top"><img src="assets/logo.svg" alt="MaCity"><div class="pill">On recrute</div></div>
+<div id="rec"><i></i>REC</div>
+<div id="main">
+  <div class="hook">Tu filmes déjà toutes tes sorties ?</div>
+  <h1>Fais-en un<br><em>complément<br>de revenus.</em></h1>
+  <p class="sub"><b>MaCity recherche des créateurs UGC</b> pour filmer les meilleurs spots de ta ville.</p>
+  <div class="chips">
+    <div class="chip"><span>🍜</span>Restos, soirées, activités, events</div>
+    <div class="chip"><span>💸</span>Missions rémunérées</div>
+    <div class="chip"><span>⏱️</span>À ton rythme, en plus du job ou des études</div>
+    <div class="chip"><span>📱</span>Juste ton téléphone, pas besoin d'être influenceur</div>
+  </div>
+  <div class="cta"><div><b>Candidate en DM</b><small>@macity.app · contact@macity.app</small></div><div class="ar">→</div></div>
+</div>
+</body></html>

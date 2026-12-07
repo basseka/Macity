@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Bateaux Toulousains x MaCity</title>
+<style>
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Inter; src: url(assets/Inter-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Black.ttf); font-weight: 900; }
+  @font-face { font-family: Playfair; src: url(assets/Playfair-Italic.ttf); font-style: italic; }
+  @font-face { font-family: Playfair; src: url(assets/Playfair.ttf); }
+  :root { --rose: #FF1E8E; --rose2: #FF6FB5; --nuit: #1A0F2E; --navy: #10233F; --ink: #15121C; --cream: #F7F3EE; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0B0716; font-family: Inter, sans-serif; color: #fff; }
+  .scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+  .full { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; opacity: 0; }
+  .photo { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; }
+  .vig { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 90% 70% at 50% 45%, rgba(0,0,0,0) 45%, rgba(5,3,12,.75) 100%),
+                linear-gradient(180deg, rgba(5,3,12,.45) 0%, rgba(5,3,12,0) 22%, rgba(5,3,12,0) 52%, rgba(5,3,12,.88) 100%); }
+  .line { opacity: 0; }
+  .kick { font: 800 30px Inter; letter-spacing: .28em; text-transform: uppercase; color: var(--rose2); }
+  .pf { font-family: Playfair; font-style: italic; font-weight: 400; }
+  .rose { color: var(--rose); }
+  .grad { background: linear-gradient(90deg, #FF8CC6, var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* S1 : accroche */
+  .cap { position: absolute; left: 80px; right: 80px; top: 1080px; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+  .cap .pf { font-size: 132px; line-height: 1.02; }
+  .cap .sm { display: block; font: 800 40px Inter; letter-spacing: .02em; margin-top: 18px; }
+  .lab { position: absolute; left: 80px; top: 1180px; }
+  .lab b { display: block; font: 800 30px Inter; letter-spacing: .26em; text-transform: uppercase; color: var(--rose2); }
+  .lab span { display: block; margin-top: 14px; font: italic 400 108px/1.02 Playfair; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+  .bar { width: 120px; height: 6px; border-radius: 4px; background: var(--rose); margin-bottom: 26px; transform-origin: 0 50%; }
+  #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #fff 0%, #FFB3D6 40%, rgba(255,30,142,0) 75%); opacity: 0; mix-blend-mode: screen; }
+
+  /* titre */
+  #title { position: absolute; left: 70px; right: 70px; top: 380px; text-align: center; }
+  #title img { height: 380px; margin-bottom: -30px; }
+  #title .kick { margin-top: 26px; color: #fff; letter-spacing: .34em; font-size: 28px; }
+  #title h1 { margin-top: 40px; font: italic 400 168px/0.98 Playfair; }
+  #title .dates { display: inline-block; margin-top: 56px; padding: 20px 36px; border-radius: 999px; border: 2px solid rgba(255,255,255,.45); font: 800 34px Inter; letter-spacing: .04em; }
+  #title .where { margin-top: 34px; font: 500 36px Inter; color: rgba(255,255,255,.85); }
+
+  /* S2 : téléphone */
+  #s2bg, #s3bg, #s5bg { filter: blur(26px) brightness(.42) saturate(1.2); transform: scale(1.15); opacity: 1; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(150px); opacity: .5; }
+  #top { position: absolute; left: 70px; right: 70px; top: 120px; height: 460px; }
+  .swap { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
+  .swap .kick { margin-bottom: 18px; }
+  .swap h2 { font: italic 400 112px/1 Playfair; }
+  .swap p { margin-top: 22px; font: 500 38px/1.3 Inter; color: rgba(255,255,255,.86); }
+  #w1 img { height: 150px; margin-left: -12px; }
+  #w1 .pill { display: inline-block; margin-top: 30px; padding: 16px 30px; border-radius: 999px; background: var(--rose); font: 800 32px Inter; box-shadow: 0 18px 50px rgba(255,30,142,.45); }
+  #phone { position: absolute; left: 230px; top: 620px; width: 620px; height: 1250px; border-radius: 84px; background: #111; padding: 16px; box-shadow: 0 50px 140px rgba(0,0,0,.75), 0 0 0 3px #333 inset; }
+  #screen { width: 100%; height: 100%; border-radius: 68px; background: var(--cream); overflow: hidden; position: relative; color: var(--ink); font-family: Poppins; }
+  #hero { position: absolute; left: 0; top: 0; width: 588px; height: 400px; overflow: hidden; background: #333; }
+  #hero .base, #heroV { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #hero .base { background: url(assets/photos/famille_manege.jpg) center/cover; }
+  #heroWrap { position: absolute; inset: 0; }
+  #hero .g1 { position: absolute; left: 0; right: 0; top: 0; height: 180px; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0)); }
+  #hero .g2 { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 55%, rgba(10,6,20,.85) 100%); }
+  #hero .status { position: absolute; left: 44px; right: 44px; top: 22px; display: flex; justify-content: space-between; font: 700 21px Poppins; color: #fff; }
+  #hero .back { position: absolute; left: 27px; top: 74px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.96); display: grid; place-items: center; font: 700 30px/1 Poppins; color: var(--ink); }
+  #pill { position: absolute; right: 27px; top: 78px; display: flex; align-items: center; gap: 8px; padding: 9px 17px; border-radius: 999px; background: rgba(16,10,28,.8); border: 1.5px solid rgba(255,111,181,.7); font: 700 19px Poppins; color: #fff; opacity: 0; }
+  #pill b { color: var(--rose2); font-size: 21px; }
+  #ripple { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 5px solid #fff; right: 60px; top: 42px; opacity: 0; }
+  #hero .ht { position: absolute; left: 30px; right: 30px; bottom: 26px; color: #fff; }
+  #hero .ht b { display: block; font: 800 58px/1 Poppins; letter-spacing: -.02em; }
+  #hero .ht span { display: block; margin-top: 10px; font: 500 20px Poppins; color: rgba(255,255,255,.9); }
+  #below { position: absolute; left: 0; right: 0; top: 400px; bottom: 0; padding: 26px 0 0 27px; }
+  .chips { display: flex; gap: 12px; white-space: nowrap; }
+  .chips span { font: 600 18px Poppins; padding: 12px 20px; border-radius: 999px; background: #fff; border: 1.5px solid rgba(0,0,0,.08); color: #333; }
+  .chips span.on { background: linear-gradient(135deg, var(--rose), #FF2E6E); color: #fff; border-color: transparent; }
+  #below h5 { margin-top: 34px; font: 700 30px Poppins; }
+  .cards { display: flex; gap: 18px; margin-top: 18px; }
+  .cardk { width: 236px; flex: none; }
+  .cardk i { display: block; height: 220px; border-radius: 26px; background: linear-gradient(160deg, #E6DDE3, #D6CBD3); background-size: cover; background-position: center; }
+  .cardk u { display: block; height: 20px; width: 75%; margin-top: 16px; border-radius: 8px; background: #E0D6DC; text-decoration: none; }
+  .cardk s { display: block; height: 16px; width: 50%; margin-top: 10px; border-radius: 8px; background: #EAE2E7; }
+  #sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 930px; background: #fff; border-radius: 44px 44px 0 0; box-shadow: 0 -20px 60px rgba(0,0,0,.35); transform: translateY(105%); overflow: hidden; }
+  #sheet .ph { height: 320px; background: url(assets/photos/bateau_canal.jpg) center 55%/cover; position: relative; }
+  #sheet .ph::before { content: ''; position: absolute; left: 50%; top: 16px; width: 80px; height: 8px; margin-left: -40px; border-radius: 6px; background: rgba(255,255,255,.9); }
+  #sheet .bd { padding: 26px 32px; }
+  #sheet .tag { display: inline-block; font: 800 16px Poppins; letter-spacing: .1em; background: #FFE3F0; color: #C3006B; padding: 7px 14px; border-radius: 999px; }
+  #sheet h6 { margin-top: 12px; font: 800 46px/1.05 Poppins; }
+  #sheet .meta { margin-top: 8px; font: 600 21px Poppins; color: #6B6670; }
+  #sheet .thumbs { display: flex; gap: 12px; margin-top: 20px; }
+  #sheet .thumbs i { flex: 1; height: 112px; border-radius: 18px; background-size: cover; background-position: center; }
+  #sheet .rows { margin-top: 20px; display: grid; gap: 11px; }
+  #sheet .row { font: 600 20px Poppins; color: #222; }
+  #sheet .btns { display: flex; gap: 14px; margin-top: 24px; }
+  #sheet .btn { flex: 1; text-align: center; padding: 20px 0; border-radius: 999px; font: 800 24px Poppins; }
+  #sheet .btn.a { background: linear-gradient(135deg, var(--rose), #FF2E6E); color: #fff; box-shadow: 0 12px 30px rgba(255,30,142,.45); }
+  #sheet .btn.b { background: #F2EDF0; color: var(--ink); }
+  #sticker { position: absolute; right: 36px; top: 560px; padding: 20px 30px; border-radius: 30px; background: var(--rose); box-shadow: 0 24px 70px rgba(255,30,142,.55); text-align: center; opacity: 0; }
+  #sticker b { display: block; font: 900 44px/1 Inter; text-transform: uppercase; letter-spacing: .02em; }
+  #sticker span { display: block; margin-top: 8px; font: 700 24px Inter; }
+
+  /* S3 avantages */
+  #s3 .head { position: absolute; left: 70px; right: 70px; top: 250px; }
+  #s3 h2 { margin-top: 16px; font: italic 400 130px/1 Playfair; }
+  #chipsA { position: absolute; left: 60px; right: 60px; top: 640px; display: grid; gap: 34px; }
+  .chip { display: grid; grid-template-columns: 220px 1fr; gap: 34px; align-items: center; padding: 22px 36px 22px 22px; border-radius: 40px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); }
+  .chip i { width: 220px; height: 220px; border-radius: 28px; background-size: cover; background-position: center; }
+  .chip .n { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--rose); font: 900 30px Inter; margin-bottom: 14px; }
+  .chip b { display: block; font: 800 44px/1.12 Inter; }
+  .chip span { display: block; margin-top: 10px; font: 500 32px/1.32 Inter; color: rgba(255,255,255,.82); }
+
+  /* S4 offre */
+  #s4p::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,5,18,.72) 0%, rgba(8,5,18,.86) 50%, rgba(8,5,18,.97) 100%); }
+  #s4 .in { position: absolute; left: 70px; right: 70px; top: 330px; text-align: center; }
+  #s4 h2 { margin-top: 24px; font: italic 400 136px/1 Playfair; }
+  #days { display: flex; justify-content: center; gap: 18px; margin-top: 80px; }
+  #days span { padding: 22px 34px; border-radius: 24px; font: 800 34px Inter; background: rgba(255,255,255,.08); color: rgba(255,255,255,.5); }
+  #price { margin-top: 100px; font: 900 270px/1 Inter; letter-spacing: -.03em; }
+  #price small { font: 800 52px Inter; color: #fff; margin-left: 10px; letter-spacing: 0; }
+  #s4 .sub { margin-top: 40px; font: 600 42px Inter; color: rgba(255,255,255,.9); }
+
+  /* S5 fin */
+  #s5 .in { position: absolute; left: 70px; right: 70px; top: 380px; text-align: center; }
+  #duo { display: flex; align-items: center; justify-content: center; gap: 40px; }
+  #duo .bt { height: 290px; } #duo .x { font: italic 400 90px Playfair; color: rgba(255,255,255,.7); } #duo .mc { height: 110px; }
+  #s5 .k { margin-top: 110px; }
+  #s5 h2 { margin-top: 26px; font: italic 400 150px/1 Playfair; white-space: nowrap; }
+  #s5 .cta { display: inline-block; margin-top: 90px; padding: 34px 76px; border-radius: 999px; font: 800 54px Inter; background: linear-gradient(90deg, #FF5FAE, var(--rose)); box-shadow: 0 24px 80px rgba(255,30,142,.5); }
+  #s5 .sub { margin-top: 56px; font: 500 38px Inter; color: rgba(255,255,255,.85); }
+  #credits { position: absolute; left: 60px; right: 60px; bottom: 60px; text-align: center; font: 500 21px/1.4 Inter; color: rgba(255,255,255,.5); opacity: 0; }
+  #grain { position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay; }
+</style>
+</head>
+<body>
+
+<!-- S1 : accroche plein cadre -->
+<section class="scene" id="s1">
+  <img class="full" id="v_santa1" alt="">
+  <div class="photo" id="p_bateau" style="background-image:url(assets/photos/bateau_canal.jpg); background-position: 42% 50%"></div>
+  <div class="photo" id="p_canal" style="background-image:url(assets/photos/canal_platanes.jpg); background-position: 62% 50%"></div>
+  <img class="full" id="v_tree" alt="">
+  <img class="full" id="v_drink" alt="">
+  <img class="full" id="v_santa2" alt="">
+  <img class="full" id="v_bokeh" alt="" style="filter: brightness(.55) saturate(1.15)">
+  <div class="vig"></div>
+
+  <div class="cap" id="c1"><span class="pf line" id="c1a">Cette année,</span><span class="sm line" id="c1b">le Père Noël…</span></div>
+  <div class="cap" id="c2"><span class="sm line" id="c2a">a pris</span><span class="pf line" id="c2b" style="font-size:170px">le <span class="rose">bateau.</span></span></div>
+  <div class="lab line" id="l1"><div class="bar"></div><b>40 minutes</b><span>sur le canal<br>du Midi</span></div>
+  <div class="lab line" id="l2"><div class="bar"></div><b>À bord</b><span>Chants<br>de Noël</span></div>
+  <div class="lab line" id="l3"><div class="bar"></div><b>Compris dans le billet</b><span>Vin chaud</span></div>
+  <div class="lab line" id="l4"><div class="bar"></div><b>Photo souvenir</b><span>Le Père Noël<br>à bord</span></div>
+
+  <div id="title">
+    <img class="line" id="t0" src="assets/photos/logo_bt_noel.png" alt="Les Bateaux Toulousains">
+    <p class="kick line" id="t1">Les Bateaux Toulousains</p>
+    <h1 class="line" id="t2">Croisière<br>de <span class="grad">Noël</span></h1>
+    <div class="dates line" id="t3">28 nov. → 22 déc. 2026</div>
+    <p class="where line" id="t4">📍 Port Saint-Sauveur · Toulouse</p>
+    <p class="where line" id="t5" style="margin-top:20px;color:#FF8CC6;font-weight:800">Mercredi, samedi et dimanche</p>
+  </div>
+  <div id="flash"></div>
+</section>
+
+<!-- S2 : le téléphone -->
+<section class="scene" id="s2">
+  <img class="full" id="s2bg" alt="">
+  <div class="blob" id="b1" style="width:760px;height:760px;background:var(--rose)"></div>
+  <div class="blob" id="b2" style="width:700px;height:700px;background:#3A1E8C"></div>
+  <div id="top">
+    <div class="swap" id="w1"><img src="assets/macity-logo.svg" alt="MaCity"><p>L'appli gratuite pour sortir à Toulouse.</p><span class="pill">Une communauté de 5 000 personnes</span></div>
+    <div class="swap" id="w2"><p class="kick">Où vous serez</p><h2>Rubrique <span class="grad">Famille</span></h2><p>Là où les parents cherchent leur sortie de Noël.</p></div>
+    <div class="swap" id="w3"><p class="kick">En décembre</p><h2>Vue <span class="grad">en premier</span></h2><p>Votre croisière en tête de la rubrique.</p></div>
+    <div class="swap" id="w4"><p class="kick">En un geste</p><h2>Votre fiche <span class="grad">complète</span></h2><p>Départs, tarifs, lien de réservation.</p></div>
+  </div>
+  <div id="phone"><div id="screen">
+    <div id="hero">
+      <div class="base"></div>
+      <div id="heroWrap"><img id="heroV" alt=""></div>
+      <div class="g1"></div><div class="g2"></div>
+      <div class="status"><span>15:02</span><span>●●● 5G</span></div>
+      <div class="back">‹</div>
+      <div id="pill"><b>★</b>Croisière de Noël</div>
+      <div id="ripple"></div>
+      <div class="ht"><b>Famille.</b><span>Parcs, ateliers, spectacles : sortir avec les enfants.</span></div>
+    </div>
+    <div id="below">
+      <div class="chips"><span class="on">Noël</span><span>Divertissements</span><span>Jeux d'enfants</span></div>
+      <h5>À faire en famille</h5>
+      <div class="cards"><div class="cardk"><i id="card1"></i><u></u><s></s></div><div class="cardk"><i></i><u></u><s></s></div><div class="cardk"><i></i><u></u><s></s></div></div>
+    </div>
+    <div id="sheet">
+      <div class="ph"></div>
+      <div class="bd">
+        <span class="tag">★ À LA UNE</span>
+        <h6>Croisière de Noël</h6>
+        <p class="meta">Les Bateaux Toulousains · Port Saint-Sauveur</p>
+        <div class="thumbs"><i style="background-image:url(clip/santa2/0024.jpg); background-position: 50% 30%"></i><i style="background-image:url(clip/tree/0020.jpg)"></i><i style="background-image:url(assets/photos/canal_platanes.jpg)"></i></div>
+        <div class="rows">
+          <div class="row">🗓 Du 28/11 au 22/12 · mer., sam. et dim.</div>
+          <div class="row">🕒 Départs à 15h, 16h et 17h · 40 min</div>
+          <div class="row">🎅 Père Noël à bord · vin chaud compris</div>
+          <div class="row">🎟 Adulte 12 € · Enfant 10 € · Bébé gratuit</div>
+        </div>
+        <div class="btns"><div class="btn a">🎟 Réserver</div><div class="btn b">📍 Y aller</div></div>
+      </div>
+    </div>
+  </div></div>
+  <div id="sticker"><b>À la une</b><span>jusqu'au 22/12</span></div>
+</section>
+
+<!-- S3 : avantages -->
+<section class="scene" id="s3">
+  <img class="full" id="s3bg" alt="">
+  <div class="head"><p class="kick line" id="s3k">Ce que vous y gagnez</p><h2 class="line" id="s3t">Vos <span class="grad">avantages</span></h2></div>
+  <div id="chipsA">
+    <div class="chip line" id="k1"><i style="background-image:url(clip/santa1/0030.jpg); background-position: 50% 30%"></i><div><span class="n">1</span><b>À la une jusqu'au 22/12</b><span>En tête de la rubrique Famille.</span></div></div>
+    <div class="chip line" id="k2"><i style="background-image:url(assets/photos/port_hiver.jpg)"></i><div><span class="n">2</span><b>Chaque départ relayé</b><span>Dans l'agenda : mercredi, samedi et dimanche.</span></div></div>
+    <div class="chip line" id="k3"><i style="background-image:url(assets/photos/peniche_couleurs.jpg)"></i><div><span class="n">3</span><b>Et toute l'année</b><span>Promenades, formules repas, sorties de groupe.</span></div></div>
+  </div>
+</section>
+
+<!-- S4 : l'offre -->
+<section class="scene" id="s4">
+  <div class="photo" id="s4p" style="background-image:url(assets/photos/capitole_noel.jpg); opacity:1"></div>
+  <div class="in">
+    <p class="kick line" id="s4k">Votre formule Premium</p>
+    <h2 class="line" id="s4t">Votre croisière<br><span class="grad">à la une</span></h2>
+    <div id="days" class="line"><span>Mer.</span><span>Sam.</span><span>Dim.</span></div>
+    <div id="price" class="line"><span class="grad">179 €</span><small>HT / mois</small></div>
+    <p class="sub line" id="s4s">Sans engagement · Rubrique Famille</p>
+  </div>
+</section>
+
+<!-- S5 : fin -->
+<section class="scene" id="s5">
+  <img class="full" id="s5bg" alt="">
+  <div class="blob" id="b3" style="width:820px;height:820px;background:var(--rose)"></div>
+  <div class="in">
+    <div id="duo" class="line"><img class="bt" src="assets/photos/logo_bt_noel.png" alt=""><span class="x">×</span><img class="mc" src="assets/macity-logo.svg" alt="MaCity"></div>
+    <p class="kick k line" id="s5k">Il reste 3 semaines avant Noël</p>
+    <h2 class="line" id="s5t">On en <span class="grad">parle&nbsp;?</span></h2>
+    <div class="cta line" id="s5c">📲 macity.app</div>
+    <p class="sub line" id="s5s">Carlos Basseka, fondateur de MaCity</p>
+  </div>
+  <p id="credits">Images : Mixkit, Wikimedia Commons (M. Strīķis, Abdoucondorcet, Olybrius, MathieuMD, Don-vip, CC BY-SA)<br>Maquette non contractuelle</p>
+</section>
+
+<canvas id="grain" width="540" height="960"></canvas>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+// Repères de la voix off, injectés par timeline.py
+var V = /*CUES*/{"a1": 0.35, "a1_end": 2.383, "a2": 2.683, "a2_end": 7.616, "a3": 7.966, "a3_end": 11.761, "b1": 12.511, "b1_end": 17.972, "b2": 18.322, "b2_end": 23.786, "b3": 24.136, "b3_end": 27.572, "c0": 28.372, "c0_end": 29.181, "c1": 29.481, "c1_end": 33.014, "c2": 33.314, "c2_end": 36.711, "c3": 37.011, "c3_end": 41.689, "d1": 42.439, "d1_end": 46.617, "e1": 47.367, "e1_end": 49.807, "DUR": 52.81}/*END*/;
+const DUR = V.DUR;
+// Mots repérés dans les phrases (silencedetect)
+const W = { bateau: V.a1 + 1.62, canal: V.a2, chants: V.a2 + 2.07, vin: V.a2 + 3.14, pere: V.a2 + 3.97, nous: V.b2 + 2.9 };
+const S = { s1: [-1, V.b1 - .2], s2: [V.b1 - .3, V.c0 - .25], s3: [V.c0 - .35, V.d1 - .3], s4: [V.d1 - .4, V.e1 - .3], s5: [V.e1 - .4, DUR + 1] };
+const NB = { santa1: 65, tree: 39, drink: 33, santa2: 48, bokeh: 138, hero: 240, fire: 240 };
+
+// Plans de l'accroche : [élément, début, fin, clip (ou null = photo)]
+const T1 = V.a3 - .05;
+const SHOTS = [
+  ['v_santa1', 0, W.bateau - .05, 'santa1'],
+  ['p_bateau', W.bateau - .05, W.canal + .7, null],
+  ['p_canal', W.canal + .7, W.chants - .05, null],
+  ['v_tree', W.chants - .05, W.vin - .05, 'tree'],
+  ['v_drink', W.vin - .05, W.pere - .05, 'drink'],
+  ['v_santa2', W.pere - .05, T1, 'santa2'],
+  ['v_bokeh', T1, 99, 'bokeh'],
+];
+
+function sceneOp(t, [a, b]) { return clamp((t - a) / .35) * clamp((b - t) / .35); }
+function rise(id, t, d, dist = 80, out = 1e9) {
+  const p = E.back(clamp((t - d) / .6)); const el = $(id);
+  el.style.opacity = clamp((t - d) / .3) * clamp((out - t) / .2);
+  el.style.transform = `translateY(${(1 - p) * dist}px)`;
+}
+function frameSrc(dir, i, loop) {
+  const n = NB[dir]; let k = Math.floor(i);
+  k = loop ? (Math.floor(k / n) % 2 ? n - 1 - (k % n) : k % n) : Math.min(n - 1, Math.max(0, k));
+  return `clip/${dir}/${String(k + 1).padStart(4, '0')}.jpg`;
+}
+function setImg(img, src, waits) {
+  if (img.getAttribute('src') === src) return;
+  img.setAttribute('src', src); waits.push(img.decode().catch(() => {}));
+}
+
+// grain
+const g = $('grain').getContext('2d'); const gd = g.createImageData(540, 960);
+function grain(t) {
+  let s = Math.floor(t * 30) * 9301 + 49297;
+  for (let i = 0; i < gd.data.length; i += 4) { s = (s * 9301 + 49297) % 233280; const v = s / 233280 * 255; gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v; gd.data[i + 3] = 255; }
+  g.putImageData(gd, 0, 0);
+}
+
+window.render = function (t) {
+  const waits = [];
+  for (const k in S) $(k).style.opacity = sceneOp(t, S[k]);
+  grain(t);
+
+  // ── S1 : plans coupés sur les mots, poussée lente
+  if (t < S.s1[1] + .5) {
+    SHOTS.forEach(([id, a, b, clip]) => {
+      const el = $(id); const on = t >= a - .12 && t < b + .12;
+      el.style.opacity = on ? clamp((t - a + .12) / .12) : 0;
+      if (!on) return;
+      const p = clamp((t - a) / Math.max(.5, Math.min(6, b - a)));
+      el.style.transform = `scale(${1.04 + .1 * p})`;
+      if (clip) setImg(el, frameSrc(clip, (t - a) * 30, clip === 'bokeh'), waits);
+    });
+    // flash rose aux coupes clés
+    const fl = [W.bateau - .05, T1].map(x => Math.exp(-Math.pow((t - x) / .07, 2))).reduce((a, b) => Math.max(a, b), 0);
+    $('flash').style.opacity = (fl * .55).toFixed(3);
+    rise('c1a', t, .2, 60, W.bateau - .1); rise('c1b', t, V.a1 + .8, 40, W.bateau - .1);
+    rise('c2a', t, W.bateau - .05, 40, W.canal + .62); rise('c2b', t, W.bateau, 70, W.canal + .62);
+    const labs = [['l1', W.canal + .7, W.chants - .1], ['l2', W.chants - .05, W.vin - .1], ['l3', W.vin - .05, W.pere - .1], ['l4', W.pere - .05, T1 - .1]];
+    labs.forEach(([id, a, b]) => { rise(id, t, a + .05, 50, b); $(id).querySelector('.bar').style.transform = `scaleX(${E.out(clamp((t - a) / .4))})`; });
+    rise('t0', t, T1 + .1, 60); rise('t1', t, T1 + .35, 40); rise('t2', t, T1 + .55, 90);
+    rise('t3', t, T1 + 1.5, 50); rise('t4', t, T1 + 1.9, 40); rise('t5', t, T1 + 2.3, 40);
+  }
+
+  // ── S2 : téléphone
+  if (t > S.s2[0] - .1 && t < S.s2[1] + .5) {
+    setImg($('s2bg'), frameSrc('bokeh', (t - S.s2[0]) * 15, true), waits);
+    $('b1').style.transform = `translate(${-260 + 160 * Math.sin(t * .33)}px, ${1100 + 150 * Math.cos(t * .26)}px)`;
+    $('b2').style.transform = `translate(${560 + 140 * Math.cos(t * .29)}px, ${-120 + 160 * Math.sin(t * .21)}px)`;
+    const sw = [[V.b1 - .1, V.b2 - .1], [V.b2 - .1, W.nous - .1], [W.nous - .1, V.b3 - .1], [V.b3 - .1, 999]];
+    ['w1', 'w2', 'w3', 'w4'].forEach((id, i) => { const [x, y] = sw[i]; const k = E.out(clamp((t - x) / .45));
+      $(id).style.opacity = clamp((t - x) / .3) * clamp((y - t) / .25);
+      $(id).style.transform = `translateY(${(1 - k) * 60}px)`; });
+    const ph = E.back(clamp((t - V.b1 - 1.4) / .9));
+    $('phone').style.transform = `translateY(${(1 - ph) * 1000}px) rotate(${(1 - ph) * 5}deg)`;
+    // la croisière remplace la bannière Famille
+    const rv = E.io(clamp((t - W.nous + .1) / .7));
+    $('heroWrap').style.clipPath = `inset(0 ${(100 - rv * 100).toFixed(2)}% 0 0)`;
+    if (rv > 0) setImg($('heroV'), frameSrc('hero', (t - W.nous) * 30, true), waits);
+    $('card1').style.backgroundImage = rv > .5 ? 'url(assets/photos/bateau_canal.jpg)' : '';
+    const pl = E.back(clamp((t - W.nous - .5) / .5));
+    $('pill').style.opacity = clamp((t - W.nous - .5) / .2); $('pill').style.transform = `scale(${.5 + .5 * pl})`;
+    const st = E.back(clamp((t - W.nous - .9) / .6));
+    $('sticker').style.opacity = clamp((t - W.nous - .9) / .25) * (1 - clamp((t - V.b3 + .2) / .3));
+    $('sticker').style.transform = `rotate(${8 - 4 * st}deg) scale(${.4 + .6 * st})`;
+    const tp = clamp((t - V.b3 + .3) / .5);
+    $('ripple').style.opacity = tp > 0 && tp < 1 ? (1 - tp).toFixed(3) : 0; $('ripple').style.transform = `scale(${.3 + tp})`;
+    const sh = E.out(clamp((t - V.b3 - .1) / .7));
+    $('sheet').style.transform = `translateY(${(1 - sh) * 105}%)`;
+  }
+
+  // ── S3 : avantages
+  if (t > S.s3[0] - .1 && t < S.s3[1] + .5) {
+    setImg($('s3bg'), frameSrc('fire', (t - S.s3[0]) * 20, true), waits);
+    rise('s3k', t, S.s3[0] + .1); rise('s3t', t, V.c0 - .05, 100);
+    ['k1', 'k2', 'k3'].forEach((id, i) => rise(id, t, V['c' + (i + 1)] - .15, 90));
+  }
+
+  // ── S4 : offre
+  if (t > S.s4[0] - .1 && t < S.s4[1] + .5) {
+    const a4 = S.s4[0];
+    $('s4p').style.transform = `scale(${1.14 - .07 * clamp((t - a4) / 5)})`;
+    rise('s4k', t, a4 + .1); rise('s4t', t, V.d1 - .1, 110); rise('days', t, V.d1 + .3, 60);
+    [...$('days').children].forEach((m, i) => { const on = clamp((t - V.d1 - .6 - i * .18) / .15);
+      m.style.background = on > .5 ? 'linear-gradient(135deg,#FF6FB5,#FF1E8E)' : 'rgba(255,255,255,.08)';
+      m.style.color = on > .5 ? '#fff' : 'rgba(255,255,255,.5)'; m.style.transform = `scale(${1 + .12 * Math.sin(Math.PI * on)})`; });
+    rise('price', t, V.d1 + 1.1, 120); rise('s4s', t, V.d1 + 3.3);
+    $('price').style.transform += ` scale(${1 + .02 * Math.sin(Math.max(0, t - V.d1 - 1.7) * 4)})`;
+  }
+
+  // ── S5 : fin
+  if (t > S.s5[0] - .1) {
+    setImg($('s5bg'), frameSrc('bokeh', (t - S.s5[0]) * 15 + 40, true), waits);
+    $('b3').style.transform = `translate(${130 + 120 * Math.sin(t * .4)}px, ${1250 + 100 * Math.cos(t * .3)}px)`;
+    const a5 = S.s5[0];
+    rise('duo', t, a5 + .1, 100); rise('s5k', t, V.e1 - .05, 60); rise('s5t', t, V.e1 + 1.85, 110);
+    rise('s5c', t, V.e1 + 2.4, 90); rise('s5s', t, V.e1 + 2.8);
+    $('s5c').style.transform += ` scale(${1 + .03 * Math.sin(Math.max(0, t - V.e1 - 3) * 4)})`;
+    $('credits').style.opacity = clamp((t - V.e1 - 3) / .5);
+  }
+  return Promise.all(waits);
+};
+window.DUR = DUR;
+window.render(0);
+</script>
+</body>
+</html>

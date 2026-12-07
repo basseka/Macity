@@ -1,0 +1,12 @@
+Pub semaine Feel Good · L'Autre Lieu (Cartoucherie, Toulouse), 7 au 13 décembre 2026. Réalisée le 2026-12-05.
+Flyers fournis par L'Autre Lieu (flyers/flyer1.jpg, flyer2.jpg) : infos, tarifs, planning. Logo détouré depuis flyer1 (assets/autrelieu-logo-blanc.png).
+Rushes : Mixkit (licence libre), ids dans rushes/<id>.mp4 :
+- accroche : 39825 (feu piéton compte à rebours), 4401 (carrefour), 5601, 25592 (stress), 46530 (rue de Noël)
+- ralentir : 48919 (bougie), 42904 (respiration)
+- cours : 43736, 43721, 43733 (yoga), 48561, 45765 (pilates), 49576 (qi gong), 16117 (zumba, 720p), 43462 (barre), 52104 (ballon), 36541 (danse), 33058 (yin)
+- Zumba BOUM fluo : 50433, 50435, 50438 (verticaux), 49983, 33904, 867
+- soins : 52147, 14781, 36550, 9267
+- révélation : 4840, 46692
+Voix : edge-tts fr-FR-HenriNeural +4 % -6 Hz, traitement radio (voix/). Pas de musique.
+Pipeline : python3 gen_bg.py && bash bg_cmd.sh (fond) ; python3 audio.py ; PW=<playwright-core> node render_node.js feelgood.html frames 30 ; ffmpeg (voir pub-new-style/STORYBOARD.md).
+v2 (2026-12-05) : couleurs du flyer (sauge #A0C2B2, anthracite #222, crème #F5F3EE), bloc « feelgood / slow down » du flyer (assets/flyer-feelgood.jpg), logo noir (assets/autrelieu-logo-noir.png). v1 dans v1_validee/.

@@ -1,0 +1,10 @@
+Rushes (dossier clip/) : Mixkit, licence gratuite Mixkit (usage commercial et publicitaire, sans attribution, revente des vidéos seules interdite).
+Fichier : https://assets.mixkit.co/videos/<id>/<id>-<résolution>.mp4
+
+Nouveaux pour cette vidéo : 42038 (route de nuit), 40654 (gratte-ciel de nuit), 41161 (avenue de nuit), 42342 (vue aérienne de nuit),
+4269 (public de concert), 830 (DJ platines), 344 (couple en club), 4026 (DJ sur scène), 4344 (piste de danse),
+342 (cocktail rose), 22738 (toast champagne), 4293 (barmaid), 43962 (cocktail servi), 5133 (martini), 40477 (cocktail en main),
+303 (couple qui danse), 46893 (fête entre amis).
+Repris de la pub TBNF v3 (clip3/) : 49875, 49878 (métropole de nuit vue du ciel), 49079 (boule disco), 51540 (amis, champagne et cierges), 50433 (danseuse néons), 51550 (champagne).
+Téléchargés mais écartés (jour ou trop sombres) : 4490, 4061, 40479, 348, 332 (utilisé), 5132, 4043.
+Musique : deep house synthétisée (audio.py), libre de droits.

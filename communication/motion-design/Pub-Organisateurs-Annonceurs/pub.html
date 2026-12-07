@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>MaCity organisateurs et annonceurs</title>
+<style>
+@font-face { font-family: Inter; font-weight: 500; src: url(assets/Inter-Medium.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(assets/Inter-SemiBold.ttf); }
+@font-face { font-family: Inter; font-weight: 800; src: url(assets/Inter-ExtraBold.ttf); }
+@font-face { font-family: Inter; font-weight: 900; src: url(assets/Inter-Black.ttf); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(assets/Poppins-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(assets/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(assets/Poppins-SemiBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(assets/Poppins-Bold.ttf); }
+@font-face { font-family: Mono; font-weight: 500; src: url(assets/GeistMono-Medium.ttf); }
+@font-face { font-family: Mono; font-weight: 400; src: url(assets/GeistMono-Regular.ttf); }
+:root { --nuit: #1A0F2E; --nuit2: #0A0514; --rose: #FF1E8E; --mag: #E91E63; --creme: #FAFAF7; --vio: #7C4DFF; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit2); font-family: Poppins, sans-serif; color: var(--creme); }
+#cam { position: absolute; inset: 0; overflow: hidden; }
+#bg { position: absolute; inset: -40px; width: 1160px; height: 2000px; object-fit: cover; }
+#tint { position: absolute; inset: 0; }
+#leak { position: absolute; inset: 0; mix-blend-mode: screen; }
+#vign { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 70% at 50% 46%, transparent 30%, rgba(10,5,20,.92) 100%); }
+#bok, #fx { position: absolute; inset: 0; }
+#grain { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: .1; mix-blend-mode: overlay; }
+#dip { position: absolute; inset: 0; background: var(--nuit2); opacity: 0; }
+#sweep { position: absolute; left: 0; height: 2px; width: 1080px; background: linear-gradient(90deg, transparent, var(--rose) 30%, #fff 50%, var(--rose) 70%, transparent); box-shadow: 0 0 24px var(--rose); opacity: 0; }
+#bloom { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.9), rgba(255,30,142,.35) 35%, transparent 70%); opacity: 0; mix-blend-mode: screen; }
+.hud { position: absolute; font-family: Mono; font-weight: 500; font-size: 25px; letter-spacing: .34em; color: rgba(250,250,247,.62); text-transform: uppercase; }
+#hudL { left: 64px; top: 70px; } #hudR { right: 64px; top: 70px; text-align: right; }
+#prog { position: absolute; left: 64px; right: 64px; bottom: 70px; height: 2px; background: rgba(250,250,247,.14); }
+#prog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--rose); box-shadow: 0 0 12px var(--rose); }
+.sc { position: absolute; inset: 0; opacity: 0; }
+.blk { position: absolute; left: 90px; right: 90px; }
+.c { text-align: center; }
+.h { font-family: Inter; font-weight: 800; letter-spacing: -.04em; line-height: .98; }
+.lbl { font-family: Mono; font-weight: 500; font-size: 30px; letter-spacing: .34em; text-transform: uppercase; color: var(--rose); }
+.lbl.w { color: rgba(250,250,247,.7); }
+.p { font-family: Poppins; font-weight: 400; color: rgba(250,250,247,.82); }
+.rose { color: var(--rose); }
+.ln { display: block; overflow: hidden; padding: .06em 0 .14em; margin: -.06em 0 -.14em; }
+.ln > span { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
+.rule { height: 2px; background: var(--rose); box-shadow: 0 0 14px rgba(255,30,142,.8); transform: scaleX(0); }
+.c .rule { margin: 0 auto; }
+.fade { opacity: 0; will-change: transform, opacity, filter; }
+.list .it { display: flex; align-items: baseline; gap: 34px; padding: 26px 0 30px; border-top: 1px solid rgba(250,250,247,.22); opacity: 0; }
+.list .it:last-child { border-bottom: 1px solid rgba(250,250,247,.22); }
+.list .n { font-family: Mono; font-size: 26px; letter-spacing: .2em; color: var(--rose); width: 70px; }
+.list .w { font-family: Inter; font-weight: 800; font-size: 118px; letter-spacing: -.045em; line-height: 1; display: inline-block; }
+.phone { position: absolute; width: 560px; height: 1212px; border-radius: 78px; background: linear-gradient(145deg, #3a3346, #0c0a12 40%, #26202f); opacity: 0;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.16), 0 80px 140px rgba(0,0,0,.7), 0 0 120px rgba(255,30,142,.22); will-change: transform, opacity; }
+.phone .scrn { position: absolute; inset: 12px; border-radius: 66px; overflow: hidden; background: #000; }
+.phone .scrn > img.scr { position: absolute; left: 0; top: 0; width: 100%; }
+.phone .glare { position: absolute; inset: 12px; border-radius: 66px; background: linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.06)); pointer-events: none; }
+.notch { position: absolute; left: 50%; top: 26px; width: 150px; height: 42px; margin-left: -75px; background: #000; border-radius: 30px; z-index: 5; }
+.form { position: absolute; inset: 0; background: var(--creme); color: var(--nuit); padding: 92px 32px 0; }
+.form .k { font-family: Mono; font-size: 18px; letter-spacing: .3em; color: var(--rose); }
+.form h3 { font-family: Inter; font-weight: 800; font-size: 42px; letter-spacing: -.03em; margin: 8px 0 24px; }
+.form .ph { height: 250px; border-radius: 28px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+.form .ph .bt { position: absolute; left: 16px; bottom: 14px; background: rgba(10,5,20,.55); color: #fff; font-family: Mono; font-size: 17px; letter-spacing: .2em; padding: 8px 14px; border-radius: 12px; }
+.fld { margin-top: 20px; }
+.fld .lb { font-family: Mono; font-size: 16px; letter-spacing: .26em; text-transform: uppercase; color: #8b8199; margin-bottom: 8px; }
+.fld .in { height: 70px; border-radius: 18px; background: #fff; border: 1.5px solid #e4dfeb; font-family: Inter; font-weight: 600; font-size: 27px; padding: 18px 20px; white-space: nowrap; overflow: hidden; }
+.fld .in.on { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(255,30,142,.12); }
+.fld .in.on::after { content: ''; display: inline-block; width: 2px; height: 30px; background: var(--rose); vertical-align: middle; margin-left: 3px; }
+.btnp { position: absolute; left: 32px; right: 32px; bottom: 64px; height: 100px; border-radius: 50px; background: var(--mag); color: #fff; font-family: Inter; font-weight: 800; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+.ok { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #2a1747, var(--nuit2) 75%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+.ok svg { width: 230px; height: 230px; }
+.ok .w { font-family: Inter; font-weight: 800; font-size: 62px; letter-spacing: -.04em; margin-top: 34px; }
+.ok .s { font-family: Mono; font-size: 18px; letter-spacing: .3em; color: rgba(250,250,247,.65); margin-top: 14px; }
+.finger { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.6), rgba(255,255,255,.1) 70%); opacity: 0; z-index: 6; }
+.glass { background: rgba(250,250,247,.08); backdrop-filter: blur(26px) saturate(1.3); border: 1px solid rgba(250,250,247,.18); border-radius: 40px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.notif { position: absolute; left: 70px; width: 940px; padding: 30px 34px; display: flex; gap: 28px; align-items: center; opacity: 0; }
+.notif .ic { flex: none; width: 96px; height: 96px; border-radius: 26px; background: linear-gradient(145deg, var(--rose), #b0125f); display: flex; align-items: center; justify-content: center; }
+.notif .ic svg { width: 50px; height: 50px; }
+.notif .tt { font-family: Inter; font-weight: 800; font-size: 36px; letter-spacing: -.02em; }
+.notif .ds { font-family: Poppins; font-size: 28px; color: rgba(250,250,247,.72); margin-top: 2px; }
+.notif .wh { position: absolute; right: 34px; top: 28px; font-family: Mono; font-size: 20px; letter-spacing: .2em; color: rgba(250,250,247,.5); }
+#map { position: absolute; left: 90px; top: 560px; width: 900px; height: 940px; border-radius: 44px; overflow: hidden; background: #140b24; opacity: 0; border: 1px solid rgba(250,250,247,.2); box-shadow: 0 40px 100px rgba(0,0,0,.6); }
+#map svg { position: absolute; inset: 0; }
+.dot { position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: rgba(250,250,247,.55); box-shadow: 0 0 0 6px rgba(250,250,247,.08); }
+.me { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 10px rgba(255,30,142,.25), 0 0 50px var(--rose); }
+.ring { position: absolute; border: 2px solid var(--rose); border-radius: 50%; opacity: 0; }
+.tagm { position: absolute; padding: 18px 28px; white-space: nowrap; font-family: Inter; font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
+.tagm small { display: block; font-family: Mono; font-weight: 500; font-size: 17px; letter-spacing: .3em; color: var(--rose); margin-bottom: 4px; }
+.adv { position: absolute; left: 0; top: 0; width: 100%; height: 430px; overflow: hidden; opacity: 0; }
+.adv img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.9) contrast(1.05); }
+.adv::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.1), rgba(10,5,20,.65)); }
+.adv .tag { position: absolute; left: 26px; top: 84px; z-index: 2; font-family: Mono; font-size: 17px; letter-spacing: .3em; color: #fff; background: rgba(255,30,142,.9); padding: 8px 14px; border-radius: 10px; }
+.adv .big { position: absolute; left: 28px; bottom: 30px; z-index: 2; font-family: Inter; font-weight: 800; font-size: 54px; letter-spacing: -.04em; color: #fff; line-height: 1; }
+.band { position: absolute; left: 24px; right: 24px; top: 860px; height: 116px; border-radius: 24px; background: linear-gradient(100deg, #2a1747, var(--nuit) 50%, #3a1240); border: 1.5px solid var(--rose); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; opacity: 0; box-shadow: 0 0 30px rgba(255,30,142,.35); }
+.band b { font-family: Inter; font-weight: 800; font-size: 32px; letter-spacing: -.02em; }
+.band span { font-family: Mono; font-size: 15px; letter-spacing: .26em; color: var(--rose); }
+.radio { display: inline-flex; align-items: center; gap: 34px; padding: 34px 48px 36px 40px; }
+.radio svg { width: 92px; height: 92px; }
+.radio .k { text-align: left; }
+.radio .k .l1 { font-family: Mono; font-size: 22px; letter-spacing: .32em; color: var(--rose); }
+.radio .k .l2 { font-family: Inter; font-weight: 800; font-size: 74px; letter-spacing: -.04em; line-height: 1.05; }
+.eq { display: flex; align-items: center; gap: 7px; height: 90px; }
+.eq i { width: 6px; border-radius: 3px; background: var(--creme); opacity: .85; }
+.pill { display: inline-flex; align-items: center; gap: 20px; background: var(--mag); color: #fff; font-family: Inter; font-weight: 800; font-size: 50px; letter-spacing: -.02em; padding: 30px 64px 34px; border-radius: 80px; box-shadow: 0 20px 60px rgba(233,30,99,.45); }
+.pill.o { background: rgba(250,250,247,.06); border: 1.5px solid rgba(250,250,247,.55); box-shadow: none; }
+.pill svg { width: 46px; height: 46px; }
+.badges img { height: 104px; margin: 0 12px; vertical-align: middle; }
+#shine { position: absolute; top: -40px; bottom: -40px; width: 180px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-20deg); mix-blend-mode: overlay; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V12m0-.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.8-2.4L4.3 16a1.6 1.6 0 0 1 2.5-2L8 15.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="3" fill="none" stroke="#FF1E8E" stroke-width="1.5"/><circle cx="15.5" cy="14.5" r="3" fill="none" stroke="#FF1E8E" stroke-width="1.5"/><path d="M6.5 12.5h4M6.5 16.5h4M7 8l10-5" stroke="#FF1E8E" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div id="cam">
+  <img id="bg" src="clip/foule/0001.jpg" alt="">
+  <div id="tint"></div><div id="leak"></div><div id="vign"></div>
+  <canvas id="bok" width="1080" height="1920"></canvas>
+
+  <!-- S0 accroche -->
+  <div class="sc" id="s0">
+    <div class="blk c" style="top:430px"><div class="lbl ln" id="o0"><span>Ce soir · Toulouse</span></div></div>
+    <div class="blk c" style="top:520px"><div class="h ln" id="o1" style="font-size:330px;letter-spacing:-.06em"><span id="o1n">5 000</span></div></div>
+    <div class="blk c" style="top:880px"><div class="h ln" id="o2" style="font-size:128px"><span>Toulousains</span></div></div>
+    <div class="blk c" style="top:1040px"><div class="rule" id="o2r" style="width:220px"></div></div>
+    <div class="blk c" style="top:1090px"><div class="p ln" id="o3" style="font-size:52px"><span>cherchent où sortir.</span></div></div>
+    <div class="blk c" style="top:640px"><div class="lbl ln" id="o4l"><span>0 vue</span></div></div>
+    <div class="blk c" style="top:720px"><div class="h" id="o4" style="font-size:122px"><span class="ln"><span>Et ton</span></span><span class="ln"><span>événement…</span></span></div></div>
+    <div class="blk c" style="top:1020px"><div class="p ln" id="o5" style="font-size:58px"><span class="rose" style="font-weight:500">personne ne le voit.</span></div></div>
+  </div>
+
+  <!-- S1 mystère -->
+  <div class="sc" id="s1">
+    <div class="blk c" style="top:150px"><div class="p ln" id="q0" style="font-size:56px"><span>Pourtant,</span></div></div>
+    <div class="phone" id="ph1" style="left:260px;top:300px"><div class="scrn"><img class="scr" src="assets/ecran-1.png" style="filter:blur(26px) brightness(.5) saturate(.6)" alt="">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Inter;font-weight:800;font-size:300px;color:var(--rose);text-shadow:0 0 80px rgba(255,30,142,.8)">?</div></div><div class="notch"></div><div class="glare"></div></div>
+    <div class="blk c" style="top:1580px"><div class="h" id="q1" style="font-size:88px"><span class="ln"><span>ils sont tous</span></span><span class="ln"><span class="rose">au même endroit.</span></span></div></div>
+  </div>
+
+  <!-- S2 publier -->
+  <div class="sc" id="s2">
+    <div class="blk" style="top:300px"><div class="lbl ln" id="p0"><span>01 · Publier</span></div></div>
+    <div class="blk" style="top:370px"><div class="p ln" id="p0b" style="font-size:52px"><span>Tu organises</span></div></div>
+    <div class="blk list" style="top:520px">
+      <div class="it" id="p1"><span class="n">01</span><span class="w">Une soirée.</span></div>
+      <div class="it" id="p2"><span class="n">02</span><span class="w">Un concert.</span></div>
+      <div class="it" id="p3"><span class="n">03</span><span class="w">Une expo.</span></div>
+    </div>
+    <div class="blk c" style="top:150px"><div class="h" id="p4" style="font-size:92px"><span class="ln"><span>Publie-la</span></span><span class="ln"><span>en <span class="rose">deux minutes.</span></span></span></div></div>
+    <div class="phone" id="ph2" style="left:260px;top:420px"><div class="scrn">
+      <div class="form">
+        <div class="k">NOUVEL ÉVÉNEMENT</div>
+        <h3>Publier un événement</h3>
+        <div class="ph" style="background-image:url(clip/fete/0040.jpg)"><span class="bt">▶ TEASER</span></div>
+        <div class="fld"><div class="lb">Titre</div><div class="in" id="f1"></div></div>
+        <div class="fld"><div class="lb">Date</div><div class="in" id="f2"></div></div>
+        <div class="fld"><div class="lb">Lieu</div><div class="in" id="f3"></div></div>
+        <div class="btnp" id="fbt">Publier</div>
+      </div>
+      <div class="ok" id="fok"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,30,142,.25)" stroke-width="3"/><circle id="okc" cx="50" cy="50" r="46" fill="none" stroke="#FF1E8E" stroke-width="3" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 50 50)" stroke-linecap="round"/><path id="okp" d="M31 51l13 13 26-27" fill="none" stroke="#FAFAF7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/></svg>
+        <div class="w">Publié.</div><div class="s">VISIBLE PAR TOUTE LA VILLE</div></div>
+      <div class="finger" id="fg"></div></div><div class="notch"></div><div class="glare"></div></div>
+    <div class="blk c" style="top:1700px"><div class="lbl ln" id="p5" style="font-size:34px"><span>· Gratuit ·</span></div></div>
+  </div>
+
+  <!-- S3 rappels -->
+  <div class="sc" id="s3">
+    <div class="blk" style="top:220px"><div class="lbl ln" id="r0l"><span>02 · Remplir</span></div></div>
+    <div class="blk" style="top:290px"><div class="h" id="r0" style="font-size:96px"><span class="ln"><span>Un rappel</span></span><span class="ln"><span>avant le <span class="rose">jour J.</span></span></span></div></div>
+    <div class="notif glass" id="n1" style="top:640px"><div class="ic"><svg><use href="#i-bell"/></svg></div><div><div class="tt">Soirée Afro Vibes</div><div class="ds">C'est dans deux jours.</div></div><div class="wh">J-2</div></div>
+    <div class="notif glass" id="n2" style="top:860px"><div class="ic"><svg><use href="#i-cal"/></svg></div><div><div class="tt">C'est demain</div><div class="ds">Samedi · 23h · Toulouse</div></div><div class="wh">J-1</div></div>
+    <div class="notif glass" id="n3" style="top:1080px"><div class="ic"><svg><use href="#i-clock"/></svg></div><div><div class="tt">Dans une heure</div><div class="ds">Ton itinéraire est prêt.</div></div><div class="wh">H-1</div></div>
+    <div class="blk c" style="top:700px"><div class="lbl ln" id="r1"><span>Résultat</span></div></div>
+    <div class="blk c" style="top:790px"><div class="h" id="r2" style="font-size:150px"><span class="ln"><span>Plus de monde</span></span><span class="ln"><span class="rose">à l'entrée.</span></span></div></div>
+  </div>
+
+  <!-- S4 établissement -->
+  <div class="sc" id="s4">
+    <div class="blk" style="top:300px"><div class="lbl ln" id="e0"><span>03 · Briller</span></div></div>
+    <div class="blk" style="top:370px"><div class="p ln" id="e0b" style="font-size:52px"><span>Tu as</span></div></div>
+    <div class="blk list" style="top:520px">
+      <div class="it" id="e1"><span class="n">01</span><span class="w">Un bar.</span></div>
+      <div class="it" id="e2"><span class="n">02</span><span class="w">Un resto.</span></div>
+      <div class="it" id="e3"><span class="n">03</span><span class="w">Un club.</span></div>
+    </div>
+    <div class="blk c" style="top:150px"><div class="h" id="e4" style="font-size:86px"><span class="ln"><span>Mets ton établissement</span></span><span class="ln"><span class="rose">en avant.</span></span></div></div>
+    <div class="phone" id="ph4" style="left:260px;top:430px"><div class="scrn"><img class="scr" src="assets/ecran-1.png" alt="">
+      <div id="hl" style="position:absolute;left:10px;right:10px;top:290px;height:560px;border:3px solid var(--rose);border-radius:34px;box-shadow:0 0 50px rgba(255,30,142,.6);opacity:0"></div></div><div class="notch"></div><div class="glare"></div></div>
+    <div class="tagm glass" id="e5" style="left:610px;top:1240px;opacity:0"><small>EN TÊTE DU FIL</small>À la une</div>
+    <div id="map">
+      <svg viewBox="0 0 900 940"><g stroke="rgba(250,250,247,.09)" stroke-width="16" fill="none" stroke-linecap="round">
+        <path d="M-20 190 L920 300"/><path d="M-20 600 L920 500"/><path d="M180 -20 L300 960"/><path d="M640 -20 L560 960"/><path d="M-20 830 Q450 730 920 870"/></g>
+        <path d="M-20 410 Q300 370 450 460 T920 420" stroke="rgba(124,77,255,.28)" stroke-width="54" fill="none"/>
+        <g stroke="rgba(250,250,247,.05)" stroke-width="6" fill="none"><path d="M60 -20 L120 960"/><path d="M820 -20 L780 960"/><path d="M-20 90 L920 140"/><path d="M-20 740 L920 680"/><path d="M400 -20 L430 960"/></g></svg>
+    </div>
+    <div class="tagm glass" id="e6" style="left:330px;top:1130px;opacity:0"><small>SUR LA CARTE</small>Ton établissement</div>
+  </div>
+
+  <!-- S5 annonceur -->
+  <div class="sc" id="s5">
+    <div class="blk c" style="top:120px"><div class="lbl ln" id="b0l"><span>04 · Annoncer</span></div></div>
+    <div class="blk c" style="top:190px"><div class="p ln" id="b0" style="font-size:52px"><span>Tu es une marque ?</span></div></div>
+    <div class="blk c" style="top:270px"><div class="h ln" id="b1" style="font-size:104px"><span>Deviens <span class="rose">annonceur.</span></span></div></div>
+    <div class="phone" id="ph5" style="left:260px;top:470px"><div class="scrn"><img class="scr" src="assets/ecran-2.png" alt="">
+      <div class="adv" id="adv"><img id="advi" src="clip/terrasse/0001.jpg" alt=""><div class="tag">SPOT VIDÉO</div><div class="big">Ta marque,<br>ici.</div></div>
+      <div class="band" id="band"><b>Ta bannière</b><span>SPONSORISÉ</span></div></div><div class="notch"></div><div class="glare"></div></div>
+    <div class="blk c" style="top:1730px"><div class="h ln" id="b2" style="font-size:72px"><span>Devant <span class="rose">toute la ville.</span></span></div></div>
+  </div>
+
+  <!-- S6 preuve + énigme -->
+  <div class="sc" id="s6">
+    <div class="blk c" style="top:330px"><div class="lbl ln" id="k0"><span>Téléchargements</span></div></div>
+    <div class="blk c" style="top:400px"><div class="h ln" id="k1" style="font-size:300px;letter-spacing:-.06em"><span id="k1n">5 000</span></div></div>
+    <div class="blk c" style="top:735px"><div class="rule" id="k1r" style="width:220px"></div></div>
+    <div class="blk c" style="top:780px"><div class="p ln" id="k2" style="font-size:56px"><span>à Toulouse.</span></div></div>
+    <div class="blk c fade" id="k3" style="top:1040px"><div class="radio glass"><svg><use href="#i-radio"/></svg><div class="k"><div class="l1">DIFFUSÉ SUR</div><div class="l2">Toulouse FM</div></div><div class="eq" id="eq"></div></div></div>
+    <div class="blk c" style="top:640px"><div class="p ln" id="k4" style="font-size:70px"><span>Alors…</span></div></div>
+    <div class="blk c" style="top:770px"><div class="h" id="k5" style="font-size:118px"><span class="ln"><span>tu as deviné</span></span><span class="ln"><span class="rose">où ils sont ?</span></span></div></div>
+  </div>
+
+  <!-- S7 révélation -->
+  <div class="sc" id="s7">
+    <div class="blk c" style="top:640px"><div class="p ln" id="v0" style="font-size:66px"><span>Ils sont tous sur</span></div></div>
+    <div class="blk c fade" id="v1" style="top:780px;overflow:hidden;padding:20px 0"><img src="assets/macity-logo-couleur-fond-sombre.svg" style="width:860px;filter:drop-shadow(0 0 50px rgba(255,30,142,.45))" alt=""><div id="shine"></div></div>
+    <div class="blk c" style="top:1110px"><div class="rule" id="v2r" style="width:300px"></div></div>
+    <div class="blk c" style="top:1160px"><div class="lbl w ln" id="v2"><span>Toute ta ville, dans une seule appli</span></div></div>
+  </div>
+
+  <!-- S8 fin -->
+  <div class="sc" id="s8">
+    <div class="blk c fade" id="h0" style="top:240px"><img src="assets/macity-logo-couleur-fond-sombre.svg" style="width:600px" alt=""></div>
+    <div class="blk c fade" id="h1" style="top:560px"><div class="pill"><svg><use href="#i-cal"/></svg>Publie ton événement</div></div>
+    <div class="blk c" style="top:770px"><div class="lbl w ln" id="h2"><span>ou</span></div></div>
+    <div class="blk c fade" id="h3" style="top:850px"><div class="pill o"><svg><use href="#i-hand"/></svg>Deviens partenaire</div></div>
+    <div class="blk c" style="top:1120px"><div class="lbl ln" id="h4"><span>Espace pro dans l'appli · macity.app</span></div></div>
+    <div class="blk c" style="top:1330px"><div class="h ln" id="h5" style="font-size:62px"><span>Gratuit sur iPhone et Android.</span></div></div>
+    <div class="blk c fade badges" id="h6" style="top:1470px"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+  </div>
+
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="hudL" class="hud">Toulouse</div>
+  <div id="hudR" class="hud"></div>
+  <div id="prog"><i id="progi"></i></div>
+  <div id="bloom"></div>
+  <div id="dip"></div>
+  <div id="sweep"></div>
+  <canvas id="grain" width="360" height="640"></canvas>
+</div>
+<script>
+const C = /*CUES*/{"a1": 0.1, "a1_end": 4.436, "c1": 4.736, "c1_end": 6.438, "d1": 6.788, "d1_end": 11.516, "e1": 11.816, "e1_end": 15.716, "f1": 16.016, "f1_end": 21.249, "b1": 21.799, "b1_end": 26.489, "g1": 26.839, "g1_end": 32.476, "g2": 32.926, "g2_end": 34.12, "h1": 34.52, "h1_end": 39.006, "DUR": 41.11}/*END*/;
+const M = /*MOTS*/{"a1": [0.0, 0.816, 2.658, 3.598], "c1": [0.0, 0.619], "d1": [0.0, 1.247, 2.08, 2.772, 4.135], "e1": [0.0, 2.168, 3.026], "f1": [0.0, 0.937, 1.648, 2.33, 3.945, 4.603], "b1": [0.0, 1.096, 2.239, 3.858], "g1": [0.0, 2.177, 4.004, 4.625], "g2": [0.0], "h1": [0.0, 1.068, 2.258, 3.046]}/*ENDM*/;
+window.DUR = C.DUR;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 4);
+const eio = x => { x = cl(x); return x < .5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const NF = { boite: 212, city: 120, club: 92, concert: 38, crowd: 60, danse: 181, fete: 211, feu: 180, foule: 212, noir: 152, show: 211, soiree: 36, terrasse: 211, vide: 181 };
+const fr = (n, k) => { const m = NF[n], p = 2 * m - 2; let i = ((k - 1) % p + p) % p; if (i >= m) i = p - i; return `clip/${n}/${String(i + 1).padStart(4, '0')}.jpg`; };
+const SP = .7;   // vitesse des animations (plus petit = plus vif)
+const R = (i, s = 1) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+// dévoilement ligne par ligne (masque) avec flou qui se resserre
+function rv(id, t, t0, d = .8, st = .09, outT = null) {
+  d *= SP; st *= SP;
+  const root = $(id); const spans = root.classList.contains('ln') ? [root.firstElementChild] : [...root.querySelectorAll(':scope > .ln > span')];
+  spans.forEach((s, i) => {
+    const k = eo((t - t0 - i * st) / d);
+    let o = cl((t - t0 - i * st) / (d * .5));
+    let y = (1 - k) * 105;
+    if (outT !== null && t > outT) { const ko = eio((t - outT - i * .03) / .32); y = -105 * ko; o *= 1 - ko; }
+    s.style.transform = `translateY(${y}%)`; s.style.opacity = o; s.style.filter = `blur(${(1 - k) * 10}px)`;
+  });
+}
+function fade(id, t, t0, d = .9, outT = null, dy = 40) {
+  d *= SP;
+  const e = $(id); const k = eo((t - t0) / d);
+  let o = cl((t - t0) / (d * .6));
+  if (outT !== null && t > outT) o *= 1 - eio((t - outT) / .32);
+  e.style.opacity = o; e.style.transform = `translateY(${(1 - k) * dy}px) scale(${lerp(.96, 1, k)})`; e.style.filter = `blur(${(1 - k) * 12}px)`;
+}
+function rule(id, t, t0, d = .9) { d *= SP; $(id).style.transform = `scaleX(${eio((t - t0) / d)})`; }
+function phone(id, t, t0, outT = null, ry0 = -18, d = 1.2) {
+  d *= SP;
+  const e = $(id), k = eo((t - t0) / d);
+  let o = cl((t - t0) / .5); if (outT !== null && t > outT) o *= 1 - eio((t - outT) / .45);
+  const drift = Math.sin((t - t0) * .8) * 2.5;
+  e.style.opacity = o;
+  e.style.transform = `perspective(2400px) translateY(${(1 - k) * 520}px) rotateY(${lerp(ry0, ry0 > 0 ? 5 : -5, k) + drift}deg) rotateX(${lerp(14, 4, k)}deg) scale(${lerp(.88, 1, k)})`;
+}
+function listItem(id, t, t0, outT) {
+  const e = $(id), k = eo((t - t0) / (.8 * SP)); let o = cl((t - t0) / (.4 * SP));
+  if (outT !== null && t > outT) o *= 1 - eio((t - outT) / .4);
+  e.style.opacity = o; const w = e.querySelector('.w'); w.style.transform = `translateX(${(1 - k) * 80}px)`; w.style.filter = `blur(${(1 - k) * 10}px)`;
+}
+let last = '';
+function bgSet(src, bright, tint, sat = .8) {
+  if (src !== last) { $('bg').src = src; last = src; }
+  $('bg').style.filter = `brightness(${bright}) contrast(1.18) saturate(${sat})`;
+  $('tint').style.background = tint;
+}
+const ready = () => Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = r; i.onerror = r; })));
+const typed = (id, txt, t, t0, d) => { const n = Math.round(txt.length * cl((t - t0) / d)); $(id).textContent = txt.slice(0, n); $(id).classList.toggle('on', t >= t0 - .1 && t < t0 + d + .3); };
+const G = $('grain').getContext('2d'); const GT = [];
+for (let n = 0; n < 6; n++) { const im = G.createImageData(360, 640); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } GT.push(im); }
+const bok = $('bok').getContext('2d'), fx = $('fx').getContext('2d');
+function bokeh(t, n = 26, a = .5, pull = null) {
+  for (let i = 0; i < n; i++) {
+    let x = R(i, 5) * 1180 - 50 + Math.sin(t * .3 + i) * 30, y = ((R(i, 6) * 2100 - t * (14 + R(i, 7) * 26)) % 2100 + 2100) % 2100 - 90;
+    if (pull !== null) { x = lerp(x, 540 + (R(i, 13) - .5) * 260, pull); y = lerp(y, 900 + (R(i, 14) - .5) * 600, pull); }
+    const r = 26 + R(i, 9) * 70, al = a * (.35 + .65 * (.5 + .5 * Math.sin(t * (.6 + R(i, 8)) + i)));
+    const g = bok.createRadialGradient(x, y, 0, x, y, r); const col = i % 3 ? '250,250,247' : '255,30,142';
+    g.addColorStop(0, `rgba(${col},${al * .5})`); g.addColorStop(.6, `rgba(${col},${al * .18})`); g.addColorStop(1, `rgba(${col},0)`);
+    bok.fillStyle = g; bok.beginPath(); bok.arc(x, y, r, 0, Math.PI * 2); bok.fill();
+  }
+}
+function dust(t, t0, n = 90) {
+  const k = t - t0; if (k < 0) return;
+  for (let i = 0; i < n; i++) {
+    const a = R(i, 1) * Math.PI * 2, v = 80 + R(i, 2) * 420, sp = 1 - Math.exp(-k * 1.4);
+    const x = 540 + Math.cos(a) * v * sp, y = 900 + Math.sin(a) * v * .8 * sp - k * 20;
+    fx.globalAlpha = cl(1 - k / 3.2) * (.4 + .6 * Math.abs(Math.sin(k * 3 + i)));
+    fx.fillStyle = i % 4 ? '#FAFAF7' : '#FF1E8E'; fx.beginPath(); fx.arc(x, y, 1.5 + R(i, 4) * 3, 0, Math.PI * 2); fx.fill();
+  }
+  fx.globalAlpha = 1;
+}
+const map = $('map'); const DOTS = [];
+for (let i = 0; i < 22; i++) { const p = document.createElement('div'); p.className = 'dot'; p.style.left = (60 + R(i, 21) * 780) + 'px'; p.style.top = (80 + R(i, 22) * 780) + 'px'; map.appendChild(p); DOTS.push(p); }
+const RINGS = []; for (let i = 0; i < 3; i++) { const r = document.createElement('div'); r.className = 'ring'; map.appendChild(r); RINGS.push(r); }
+const ME = document.createElement('div'); ME.className = 'me'; ME.style.left = '450px'; ME.style.top = '470px'; map.appendChild(ME);
+for (let i = 0; i < 9; i++) $('eq').appendChild(document.createElement('i'));
+const W = (k, i, def) => (M[k] && M[k][i] !== undefined) ? M[k][i] : def;
+
+window.render = async function (t) {
+  const a = C.a1, c = C.c1, d = C.d1, e = C.e1, f = C.f1, b = C.b1, g1 = C.g1, g2 = C.g2, h = C.h1;
+  const SC = [0, c - .25, d - .3, e - .3, f - .3, b - .3, g1 - .3, g2 - .2, h - .3];
+  let s = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i]) s = i;
+  for (let i = 0; i < 9; i++) $('s' + i).style.opacity = i === s ? 1 : 0;
+  const play = (n, t0, rate = .5) => fr(n, Math.floor((t - t0) * 30 * rate * 1.3) + 1);
+  const NUIT = 'linear-gradient(180deg, rgba(10,5,20,.65), rgba(26,15,46,.35) 40%, rgba(10,5,20,.85))';
+  const ROSE = 'linear-gradient(180deg, rgba(10,5,20,.55), rgba(26,15,46,.2) 45%, rgba(90,10,60,.55) 85%, rgba(10,5,20,.9))';
+  bok.clearRect(0, 0, 1080, 1920); fx.clearRect(0, 0, 1080, 1920);
+  const EMPTY = a + W('a1', 2, 3) - .1;
+  if (s === 0) {
+    if (t < EMPTY) bgSet(play('foule', -.5, .45), .55, ROSE, .85);
+    else bgSet(play('vide', EMPTY, .3), lerp(.5, .36, cl((t - EMPTY) / 2)), 'linear-gradient(180deg, rgba(10,5,20,.45), rgba(10,5,20,.85))', 0);
+  } else if (s === 1) bgSet(play('noir', SC[1], .3), .3, NUIT, .4);
+  else if (s === 2) {
+    const P = d + W('d1', 3, 3.1) - .25;
+    if (t < P) { const cuts = [[0, 'fete'], [W('d1', 1, 1.3), 'show'], [W('d1', 2, 2.2), 'danse']]; let j = 0; cuts.forEach((x, i) => { if (t >= d + x[0] - .1) j = i; }); bgSet(play(cuts[j][1], d + cuts[j][0] - .6, .45), .42, ROSE); }
+    else bgSet(play('show', P, .3), .22, NUIT, .6);
+  } else if (s === 3) {
+    const O = e + W('e1', 1, 2.46) - .3;
+    if (t < O) bgSet(play('city', SC[3], .35), .3, NUIT, .6);
+    else bgSet(play('boite', O, .5), .5, ROSE, .9);
+  } else if (s === 4) {
+    const P = f + W('f1', 3, 2.64) - .25;
+    if (t < P) { const cuts = [[0, 'soiree'], [W('f1', 1, 1), 'terrasse'], [W('f1', 2, 1.8), 'club']]; let j = 0; cuts.forEach((x, i) => { if (t >= f + x[0] - .1) j = i; }); bgSet(play(cuts[j][1], f + cuts[j][0] - .6, .45), .45, ROSE); }
+    else bgSet(play('club', P, .3), .22, NUIT, .6);
+  } else if (s === 5) bgSet(play('feu', SC[5], .35), .25, NUIT, .6);
+  else if (s === 6) {
+    if (t < g1 + W('g1', 2, 4.5) - .3) bgSet(play('crowd', SC[6], .35), .32, ROSE, .7);
+    else bgSet(play('noir', g1 + 4, .2), .14, 'rgba(10,5,20,.7)', .3);
+  } else if (s === 7) bgSet(play('foule', SC[7], .4), .4, ROSE, .9);
+  else bgSet(play('boite', SC[8], .3), .22, 'linear-gradient(180deg, rgba(10,5,20,.8), rgba(26,15,46,.5) 50%, rgba(90,10,60,.45) 80%, rgba(10,5,20,.92))', .7);
+  const ks = t - SC[s];
+  $('bg').style.transform = `scale(${1.04 + .035 * ks / 6}) translate(${Math.sin(t * .2) * 8}px, ${Math.cos(t * .17) * 8}px)`;
+  $('leak').style.background = `radial-gradient(circle at ${50 + 30 * Math.sin(t * .23)}% ${20 + 12 * Math.cos(t * .19)}%, rgba(255,30,142,.22), transparent 45%), radial-gradient(circle at ${50 - 30 * Math.sin(t * .17)}% ${85 + 8 * Math.sin(t * .3)}%, rgba(124,77,255,.18), transparent 50%)`;
+  const Q = g1 + W('g1', 2, 4.5) - .3;
+  const quiet = (s === 0 && t >= EMPTY) || (s === 6 && t > Q);
+  bokeh(t, quiet ? 8 : 24, quiet ? .25 : .55, s === 1 ? eio((t - c) / 1.6) : null);
+
+  if (s === 0) {
+    const m0 = a + W('a1', 1, .9);
+    rv('o0', t, -.3, .7, 0, EMPTY - .35);
+    rv('o1', t, -.25, .8, 0, EMPTY - .3);
+    $('o1n').textContent = Math.round(5000 * eio((t + .1) / (m0 + .9))).toLocaleString('fr-FR').replace(/\s/g, ' ');
+    rv('o2', t, m0 + .1, .8, 0, EMPTY - .3);
+    rule('o2r', t, m0 + .4); if (t > EMPTY - .3) $('o2r').style.transform = `scaleX(${1 - eio((t - EMPTY + .3) / .4)})`;
+    rv('o3', t, m0 + .5, .8, 0, EMPTY - .3);
+    const m2 = a + W('a1', 2, 3), m3 = a + W('a1', 3, 4);
+    rv('o4l', t, m2 - .1, .7); rv('o4', t, m2, .9, .12); rv('o5', t, m3 - .05, .9);
+  }
+  if (s === 1) {
+    rv('q0', t, c - .15, .8);
+    phone('ph1', t, c - .1, null, -22, 1.6);
+    rv('q1', t, c + W('c1', 1, .68) - .1, .9, .12);
+  }
+  if (s === 2) {
+    const P = d + W('d1', 3, 3.1) - .25;
+    rv('p0', t, d - .25, .7, 0, P); rv('p0b', t, d - .15, .7, 0, P);
+    listItem('p1', t, d, P); listItem('p2', t, d + W('d1', 1, 1.37), P + .05); listItem('p3', t, d + W('d1', 2, 2.28), P + .1);
+    rv('p4', t, P + .25, .9, .12);
+    phone('ph2', t, P + .2, null, -16, 1.2);
+    typed('f1', 'Soirée Afro Vibes', t, P + .5, .35);
+    typed('f2', 'Samedi 6 décembre · 23h', t, P + .9, .3);
+    typed('f3', 'Toulouse', t, P + 1.25, .2);
+    const tap = P + 1.55, fg = $('fg');
+    fg.style.opacity = t < tap - .4 ? 0 : t < tap + .3 ? cl((t - tap + .4) / .15) : cl(1 - (t - tap - .3) / .2);
+    fg.style.left = lerp(380, 210, eo((t - tap + .4) / .4)) + 'px'; fg.style.top = lerp(1240, 1010, eo((t - tap + .4) / .4)) + 'px';
+    fg.style.transform = `scale(${t > tap && t < tap + .15 ? .82 : 1})`;
+    $('fbt').style.transform = `scale(${t > tap && t < tap + .18 ? .96 : 1})`;
+    $('fok').style.opacity = cl((t - tap - .12) / .3);
+    $('okc').style.strokeDashoffset = 289 * (1 - eio((t - tap - .2) / .7));
+    $('okp').style.strokeDashoffset = 60 * (1 - eo((t - tap - .6) / .4));
+    rv('p5', t, d + W('d1', 4, 4.68) - .05, .8);
+  }
+  if (s === 3) {
+    const O = e + W('e1', 1, 2.46) - .3;
+    rv('r0l', t, e - .25, .7, 0, O); rv('r0', t, e - .15, .9, .12, O);
+    [['n1', .15], ['n2', .6], ['n3', 1.05]].forEach(([id, o]) => fade(id, t, e + o, .9, O + .05, 70));
+    rv('r1', t, O + .25, .7);
+    rv('r2', t, e + W('e1', 2, 3.43) - .1, 1, .14);
+  }
+  if (s === 4) {
+    const P = f + W('f1', 3, 2.64) - .25, MAP = f + W('f1', 5, 5.16) - .15, UNE = f + W('f1', 4, 4.44);
+    rv('e0', t, f - .25, .7, 0, P); rv('e0b', t, f - .15, .7, 0, P);
+    listItem('e1', t, f, P); listItem('e2', t, f + W('f1', 1, 1.03), P + .05); listItem('e3', t, f + W('f1', 2, 1.81), P + .1);
+    rv('e4', t, P + .25, .9, .12);
+    phone('ph4', t, P + .2, MAP - .2, 16, 1.2);
+    $('hl').style.opacity = cl((t - UNE + .1) / .4) * (.8 + .2 * Math.sin(t * 5));
+    fade('e5', t, UNE - .05, .8, MAP - .2, 30);
+    const km = eo((t - MAP) / .7); map.style.opacity = cl((t - MAP) / .35); map.style.transform = `perspective(2400px) rotateX(${lerp(30, 8, km)}deg) scale(${lerp(.9, 1, km)})`;
+    DOTS.forEach((p, i) => { const kp = (t - MAP - .12 - i * .018) / .3; p.style.opacity = cl(kp); p.style.transform = `scale(${eo(kp)})`; });
+    const kme = (t - MAP - .3) / .45; ME.style.opacity = cl(kme * 2); ME.style.transform = `scale(${eo(kme)})`;
+    RINGS.forEach((r, i) => { const kr = (((t - MAP - .6 + i * .6) % 1.8) + 1.8) % 1.8 / 1.8; r.style.opacity = t > MAP + .6 ? (1 - kr) * .8 : 0; const sz = 50 + 460 * kr; r.style.width = r.style.height = sz + 'px'; r.style.left = (450 - sz / 2) + 'px'; r.style.top = (470 - sz / 2) + 'px'; });
+    fade('e6', t, MAP + .4, .8, null, 30);
+  }
+  if (s === 5) {
+    const w1 = W('b1', 1, 1.2), w2 = W('b1', 2, 2.49), w3 = W('b1', 3, 4.27);
+    rv('b0l', t, b - .25, .7); rv('b0', t, b - .15, .8); rv('b1', t, b + w1 - .1, .9);
+    phone('ph5', t, b + w1 + .15, null, 16, 1.2);
+    const ka = eo((t - b - w2 + .05) / .55); $('adv').style.opacity = cl((t - b - w2 + .05) / .4); $('adv').style.clipPath = `inset(0 0 ${(1 - ka) * 100}% 0)`;
+    const src = play('terrasse', b + w2, .5); if ($('advi').getAttribute('src') !== src) $('advi').src = src;
+    const kb = eo((t - b - w2 - .5) / .5); $('band').style.opacity = cl((t - b - w2 - .5) / .3); $('band').style.transform = `translateY(${(1 - kb) * 40}px)`;
+    rv('b2', t, b + w3 - .1, .9);
+  }
+  if (s === 6) {
+    rv('k0', t, g1 - .25, .7, 0, Q - .3);
+    rv('k1', t, g1 - .15, .8, 0, Q - .3);
+    $('k1n').textContent = Math.round(5000 * eio((t - g1 + .05) / 1.1)).toLocaleString('fr-FR').replace(/\s/g, ' ');
+    rule('k1r', t, g1 + .4); if (t > Q - .3) $('k1r').style.transform = `scaleX(${1 - eio((t - Q + .3) / .4)})`;
+    rv('k2', t, g1 + .7, .8, 0, Q - .3);
+    fade('k3', t, g1 + W('g1', 1, 2.45) - .1, .9, Q - .3, 40);
+    [...$('eq').children].forEach((w, i) => { w.style.height = (18 + 64 * Math.abs(Math.sin(t * 5.5 + i * .9) * Math.cos(t * 2.3 + i * .4))) + 'px'; });
+    rv('k4', t, Q + .25, .9);
+    rv('k5', t, g1 + W('g1', 3, 5.19) - .1, 1, .14);
+  }
+  const L = g2 + .62;
+  if (s === 7) {
+    rv('v0', t, g2 - .15, .8);
+    const v1 = $('v1'), kl = eo((t - L) / 1.0);
+    v1.style.opacity = cl((t - L) / .4); v1.style.transform = `scale(${lerp(1.12, 1, kl)})`; v1.style.filter = `blur(${(1 - kl) * 18}px)`;
+    $('shine').style.left = lerp(-300, 1200, eio((t - L - .35) / 1.0)) + 'px';
+    rule('v2r', t, L + .6, 1); rv('v2', t, L + .8, .9);
+    dust(t, L, 110);
+  }
+  if (s === 8) {
+    fade('h0', t, h - .3, 1, null, 20);
+    fade('h1', t, h - .05, .9, null, 40);
+    rv('h2', t, h + W('h1', 1, 1.17) - .3, .6);
+    fade('h3', t, h + W('h1', 1, 1.17) - .1, .9, null, 40);
+    rv('h4', t, h + W('h1', 2, 2.55) - .1, .8);
+    rv('h5', t, h + W('h1', 3, 3.41) - .1, .9);
+    fade('h6', t, h + W('h1', 3, 3.41) + .4, .9, null, 40);
+  }
+
+  const CH = { 2: '01 / 04', 3: '02 / 04', 4: '03 / 04', 5: '04 / 04' };
+  $('hudR').textContent = CH[s] || '';
+  const hudO = s === 7 ? 0 : 1; $('hudL').style.opacity = hudO; $('hudR').style.opacity = hudO; $('prog').style.opacity = hudO;
+  $('progi').style.width = (100 * t / window.DUR) + '%';
+  let dip = 0, sw = -1;
+  for (let i = 1; i < SC.length; i++) { const k = (t - SC[i] + .2) / .4; if (k >= 0 && k <= 1) { dip = Math.max(dip, Math.sin(Math.PI * k) * .9); sw = k; } }
+  { const k = (t - EMPTY + .2) / .4; if (k >= 0 && k <= 1) dip = Math.max(dip, Math.sin(Math.PI * k) * .95); }
+  $('dip').style.opacity = dip;
+  $('sweep').style.opacity = sw >= 0 ? Math.sin(Math.PI * sw) : 0; $('sweep').style.top = (sw >= 0 ? lerp(300, 1620, sw) : -10) + 'px';
+  const bl = t - L; $('bloom').style.opacity = bl > 0 && bl < 1.2 ? .55 * Math.exp(-bl * 3) : 0;
+  $('cam').style.opacity = cl((window.DUR - t) / .8);
+  G.putImageData(GT[Math.floor(t * 30) % 6], 0, 0);
+  await ready();
+};
+</script>
+</body></html>

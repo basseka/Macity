@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>MaCity x Grand-mère perd la tête</title>
+<style>
+@font-face { font-family: Hand; src: url(assets/PatrickHand-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(assets/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(assets/Poppins-Bold.ttf); }
+@font-face { font-family: Poppins; font-weight: 800; src: url(assets/Poppins-ExtraBold.ttf); }
+:root { --night: #0e1a2e; --pink: #F6A9C6; --mint: #9FE6C8; --cream: #FFF4E2; --sun: #FFD76E; --blue: #5FB4E8; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: var(--night); font-family: Poppins, sans-serif; color: var(--cream); }
+#stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #1d3354 0%, var(--night) 70%); }
+.ph { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+.ph img { position: absolute; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,26,46,.55) 0%, rgba(14,26,46,0) 30%, rgba(14,26,46,0) 55%, rgba(14,26,46,.85) 100%); }
+.sc { position: absolute; inset: 0; opacity: 0; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; will-change: transform, opacity; }
+.hand { font-family: Hand, cursive; line-height: 1.05; }
+.sh { text-shadow: 0 4px 24px rgba(0,0,0,.65), 0 2px 4px rgba(0,0,0,.6); }
+.tag { display: inline-block; background: var(--cream); color: var(--night); font-weight: 800; padding: 12px 34px 14px; border-radius: 60px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.chip { position: absolute; background: var(--cream); color: var(--night); font-family: Hand; font-size: 78px; padding: 8px 40px 14px; border-radius: 70px; box-shadow: 0 12px 30px rgba(0,0,0,.4); white-space: nowrap; }
+.pola { position: absolute; background: #fff; padding: 18px 18px 70px; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+.pola img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.info { display: inline-block; width: 300px; margin: 0 12px; background: var(--cream); color: var(--night); border-radius: 40px; padding: 34px 10px 30px; box-shadow: 0 14px 36px rgba(0,0,0,.4); vertical-align: top; }
+.info .i { font-size: 80px; line-height: 1; }
+.info .v { font-family: Hand; font-size: 62px; white-space: nowrap; line-height: 1; margin-top: 14px; }
+.info .l { font-weight: 700; font-size: 28px; opacity: .75; margin-top: 6px; }
+.balloon { position: absolute; border-radius: 50% 50% 48% 48%; will-change: transform; }
+.balloon::before { content: ''; position: absolute; left: 22%; top: 16%; width: 26%; height: 20%; border-radius: 50%; background: rgba(255,255,255,.55); transform: rotate(-30deg); }
+.balloon::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 260px; background: rgba(255,255,255,.45); }
+.pill { display: inline-block; background: var(--pink); color: var(--night); font-weight: 800; font-size: 48px; padding: 18px 48px 22px; border-radius: 70px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+.badges img { height: 120px; margin: 0 14px; vertical-align: middle; }
+#veil { position: absolute; inset: 0; background: var(--night); opacity: 0; }
+</style></head><body>
+<div id="stage">
+  <div class="ph" id="P0"><img src="assets/img/Grand_mere_HD.jpg" style="object-fit:contain;object-position:50% 20%;background:#0b1830" alt=""></div>
+  <div class="ph" id="P3"><img src="assets/img/Cie-et-moi-w-3.jpg" style="object-position:62% 50%" alt=""></div>
+  <div class="ph" id="P2"><img src="assets/img/Cie-et-moi-w-2.jpg" style="object-position:58% 50%" alt=""></div>
+  <div class="ph" id="P1"><img src="assets/img/Cie-et-moi-w-1.jpg" style="object-position:50% 50%" alt=""></div>
+  <div id="balloons"></div>
+
+  <!-- S1 -->
+  <div class="sc" id="s1">
+    <div class="a hand sh" id="h1" style="top:420px;font-size:120px">Aujourd'hui,</div>
+    <div class="a" id="h2" style="top:600px"><img src="assets/macity-logo.svg" style="width:600px" alt=""></div>
+    <div class="a hand sh" id="h3" style="top:790px;font-size:96px">met en avant</div>
+    <div class="a hand sh" id="h4" style="top:930px;font-size:96px;color:var(--pink)">un joli spectacle</div>
+    <div class="a" id="h5" style="top:1110px"><span class="tag" style="font-size:44px">👨‍👩‍👧 pour toute la famille</span></div>
+    <div class="a" id="h6" style="top:1690px"><span class="tag" style="font-size:40px;background:var(--pink)">🎭 Théâtre visuel · Compagnie Et Moi</span></div>
+  </div>
+  <!-- S2 -->
+  <div class="sc" id="s2">
+    <div class="a hand sh" id="b1" style="top:1180px;font-size:110px">Théâtre<br>du Visiteur</div>
+    <div class="a" id="b2" style="top:1440px"><span class="tag" style="font-size:42px">📍 Plaisance-du-Touch</span></div>
+    <div class="a" id="b0" style="top:1580px"><span class="tag" style="font-size:42px;background:var(--pink)">📅 Dimanche 29 novembre</span></div>
+  </div>
+  <!-- S3 -->
+  <div class="sc" id="s3">
+    <div class="a hand sh" id="c1" style="top:1260px;font-size:92px;padding:0 70px">Une petite fille observe,<br><span style="color:var(--pink)">avec tendresse,</span><br>sa grand-mère qui change un peu…</div>
+  </div>
+  <!-- S4 -->
+  <div class="sc" id="s4">
+    <div class="chip" id="k1" style="left:90px;top:1180px;transform-origin:left">🧸 des jouets</div>
+    <div class="chip" id="k2" style="left:430px;top:1330px">🎈 des ballons</div>
+    <div class="chip" id="k3" style="left:150px;top:1480px">🧥 des vêtements vintage</div>
+    <div class="a hand sh" id="k4" style="top:1660px;font-size:80px">…et le décor prend vie !</div>
+  </div>
+  <!-- S5 -->
+  <div class="sc" id="s5">
+    <div class="pola" id="q1" style="left:70px;top:230px;width:560px;height:460px"><img src="assets/img/Cie-et-moi-w-1.jpg" alt=""></div>
+    <div class="pola" id="q2" style="left:450px;top:560px;width:560px;height:460px"><img src="assets/img/Cie-et-moi-w-2.jpg" alt=""></div>
+    <div class="pola" id="q3" style="left:110px;top:900px;width:560px;height:460px"><img src="assets/img/Cie-et-moi-w-3.jpg" alt=""></div>
+    <div class="a hand sh" id="w0" style="top:1460px;font-size:78px">Un sujet fort, raconté avec</div>
+    <div class="a hand sh" style="top:1570px;font-size:96px"><span id="w1" style="display:inline-block;color:var(--sun)">malice,</span>&nbsp; <span id="w2" style="display:inline-block;color:var(--mint)">humour,</span>&nbsp; <span id="w3" style="display:inline-block;color:var(--pink)">amour ❤️</span></div>
+  </div>
+  <!-- S6 -->
+  <div class="sc" id="s6">
+    <div class="a hand sh" id="f0" style="top:430px;font-size:110px">Infos pratiques</div>
+    <div class="a" id="f1" style="top:700px">
+      <div class="info" id="i1"><div class="i">📅</div><div class="v">dim. 29</div><div class="l">novembre</div></div><div class="info" id="i2"><div class="i">🕚</div><div class="v">11h · 16h</div><div class="l">2 représentations</div></div><div class="info" id="i3"><div class="i">🧒</div><div class="v">dès 6 ans</div><div class="l">45 min</div></div>
+    </div>
+    <div class="a" id="f2" style="top:1180px;font-weight:700;font-size:38px;opacity:.9">Théâtre du Visiteur · Plaisance-du-Touch</div>
+  </div>
+  <!-- S7 -->
+  <div class="sc" id="s7">
+    <div class="a hand sh" id="e1" style="top:230px;font-size:150px;line-height:.95">Grand-mère<br>perd la tête</div>
+    <div class="a" id="e2" style="top:580px;font-weight:700;font-size:32px;letter-spacing:1px;line-height:1.4;opacity:.9">DIM. 29 NOV. · 11H &amp; 16H<br>THÉÂTRE DU VISITEUR · PLAISANCE-DU-TOUCH</div>
+    <div class="a hand sh" id="e3" style="top:760px;font-size:96px">Retrouve ce spectacle sur</div>
+    <div class="a" id="e4" style="top:900px"><img src="assets/macity-logo.svg" style="width:640px" alt=""></div>
+    <div class="a" id="e5" style="top:1160px"><span class="pill">🎟️ Réserve ta place !</span></div>
+    <div class="a badges" id="e6" style="top:1560px"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+    <div class="a" id="e7" style="top:1820px;font-size:24px;opacity:.6">Photos : Valentine Chapuis</div>
+  </div>
+  <div id="veil"></div>
+</div>
+<script>
+const C = /*CUES*/{"a1": 0.5, "a1_end": 5.474, "b1": 5.874, "b1_end": 10.133, "c1": 10.533, "c1_end": 14.483, "d1": 14.883, "d1_end": 19.532, "e1": 19.932, "e1_end": 23.854, "f1": 24.254, "f1_end": 28.264, "h1": 28.714, "h1_end": 31.895, "DUR": 34.29}/*END*/;
+window.DUR = C.DUR;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const back = x => { x = cl(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rise(id, t, t0, d = .6, dy = 60, extra = '') {
+  const e = $(id), k = eo((t - t0) / d);
+  e.style.opacity = t < t0 ? 0 : cl((t - t0) / (d * .6));
+  e.style.transform = `${extra} translateY(${dy * (1 - k)}px)`;
+}
+function pop(id, t, t0, d = .55, extra = '') {
+  const e = $(id), k = (t - t0) / d;
+  e.style.opacity = k < 0 ? 0 : cl(k * 2.5);
+  e.style.transform = `${extra} scale(${k < 0 ? .5 : lerp(.5, 1, back(k))})`;
+}
+// ballons qui flottent
+const BL = [];
+const cols = ['#F6A9C6', '#9FE6C8', '#FFD76E', '#5FB4E8', '#F6A9C6', '#C9B6F2', '#9FE6C8'];
+for (let i = 0; i < 9; i++) {
+  const b = document.createElement('div'); b.className = 'balloon';
+  const s = 70 + (i * 37) % 70;
+  b.style.width = s + 'px'; b.style.height = s * 1.18 + 'px';
+  b.style.background = `radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), ${cols[i % cols.length]} 45%, ${cols[i % cols.length]}cc)`;
+  b.style.opacity = .75;
+  $('balloons').appendChild(b);
+  BL.push({ el: b, x: (i * 131 + 60) % 1000, sp: 55 + (i * 23) % 50, ph: i * 1.7, off: (i * 397) % 2400 });
+}
+window.render = async function (t) {
+  const a = C.a1, b = C.b1, c = C.c1, d = C.d1, e = C.e1, f = C.f1, h = C.h1;
+  const SC = [0, b - .3, c - .3, d - .3, e - .3, f - .3, h - .3];
+  let s = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i]) s = i;
+  for (let i = 0; i < 7; i++) {
+    const k = cl((t - SC[i]) / .5), ko = i < 6 ? cl((t - SC[i + 1]) / .4) : 0;
+    $('s' + (i + 1)).style.opacity = i <= s ? k * (1 - ko) : 0;
+  }
+  // photos en fondu enchaîné avec lent travelling (Ken Burns)
+  const PH = [['P0', a + 3.8, SC[1] + .1], ['P3', SC[1], SC[2] + .1], ['P2', SC[2], SC[3] + .1], ['P1', SC[3], SC[4] + .1]];
+  PH.forEach(([id, t0, t1], i) => {
+    const op = cl((t - t0) / .6) * (1 - cl((t - t1) / .5));
+    $(id).style.opacity = op;
+    const k = cl((t - t0) / (t1 - t0 + .5));
+    $(id).querySelector('img').style.transform = `scale(${lerp(1.04, 1.16, k)}) translate(${[0, -30, 25, -20][i] * k}px, ${[-25, 0, 0, 10][i] * k}px)`;
+  });
+  // S1 : fond de scène nu, ballons, puis l'affiche sur le titre
+  rise('h1', t, a - .1);
+  pop('h2', t, a + .75);
+  rise('h3', t, a + 1.25);
+  rise('h4', t, a + 1.75);
+  pop('h5', t, a + 2.4);
+  // sur le titre : les textes s'effacent, l'affiche apparaît
+  const out1 = cl((t - (a + 3.6)) / .35);
+  ['h1', 'h2', 'h3', 'h4', 'h5'].forEach(id => { $(id).style.opacity = parseFloat($(id).style.opacity) * (1 - out1); });
+  pop('h6', t, a + 4.4);
+  // S2
+  rise('b1', t, b - .05);
+  pop('b2', t, b + 1.55);
+  pop('b0', t, b + 2.8);
+  // S3
+  rise('c1', t, c + .1, .8, 50);
+  // S4
+  pop('k1', t, d - .05, .5, 'rotate(-4deg)');
+  pop('k2', t, d + .8, .5, 'rotate(3deg)');
+  pop('k3', t, d + 1.55, .5, 'rotate(-2deg)');
+  rise('k4', t, d + 3.0);
+  // S5 : polaroïds
+  [['q1', -7, -900], ['q2', 6, 900], ['q3', -4, -900]].forEach(([id, r, dx], i) => {
+    const t0 = SC[4] + .1 + i * .25, k = eo((t - t0) / .6);
+    $(id).style.opacity = t < t0 ? 0 : 1;
+    $(id).style.transform = `translateX(${dx * (1 - k)}px) rotate(${r * k + (1 - k) * r * 3}deg)`;
+  });
+  rise('w0', t, e - .05);
+  pop('w1', t, e + 1.3); pop('w2', t, e + 2.5); pop('w3', t, e + 3.1);
+  // S6
+  rise('f0', t, f - .2);
+  $('f1').style.opacity = t > f - .2 ? 1 : 0;
+  pop('i1', t, f - .05); pop('i2', t, f + 1.35); pop('i3', t, f + 3.45);
+  rise('f2', t, f + 3.7);
+  // S7
+  rise('e1', t, h - .2, .8);
+  rise('e2', t, h + .3);
+  rise('e3', t, h + .5);
+  pop('e4', t, h + 1.1);
+  pop('e5', t, h + 2.05);
+  if (t > h + 2.6) $('e5').style.transform = `scale(${1 + .035 * Math.sin((t - h) * 5)})`;
+  rise('e6', t, h + 2.5, .5, 120);
+  rise('e7', t, h + 2.8);
+  // ballons : montent doucement, se balancent
+  const balOp = s === 0 || s >= 5 ? 1 : .55;
+  BL.forEach(B => {
+    const y = 2100 - ((t * B.sp + B.off) % 2500);
+    const x = B.x + 30 * Math.sin(t * .9 + B.ph);
+    B.el.style.transform = `translate(${x}px, ${y}px) rotate(${6 * Math.sin(t * 1.1 + B.ph)}deg)`;
+    B.el.style.opacity = .75 * balOp;
+  });
+  $('veil').style.opacity = 1 - cl(t / .5) + cl((t - (C.DUR - .5)) / .5);
+  const imgs = [...document.images].filter(i => !i.complete);
+  await Promise.all(imgs.map(i => new Promise(r => { i.onload = r; i.onerror = r; })));
+};
+</script>
+</body></html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Top 3 sorties enfants</title>
+<style>
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Anton; src: url(assets/Anton-Regular.ttf); }
+  :root { --rose: #FF1E8E; --corail: #FF2E38; --jaune: #FFD93D; --nuit: #0A0514; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit); font-family: Poppins, sans-serif; color: #fff; }
+  #world { position: absolute; inset: 0; overflow: hidden; }
+
+  /* Vidéo / photo plein écran */
+  #shot { position: absolute; inset: -40px; overflow: hidden; }
+  #shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.55) 0%, rgba(10,5,20,0) 16%, rgba(10,5,20,0) 50%, rgba(10,5,20,.85) 72%, rgba(10,5,20,.96) 100%); }
+  #tint { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: .35; }
+
+  /* Hook */
+  #hook { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  #hook .crown { font-size: 190px; line-height: 1; }
+  #hook .h { font: 400 210px/0.92 Anton; text-transform: uppercase; text-shadow: 0 14px 50px rgba(0,0,0,.6); }
+  #hook .y { color: var(--jaune); }
+  #hook .p { background: linear-gradient(90deg, var(--rose), var(--corail)); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 158px; line-height: 1.12; padding-top: 14px; }
+  #hook .s { margin-top: 40px; font: 800 46px Poppins; letter-spacing: .12em; text-transform: uppercase; padding: 14px 34px; border-radius: 999px; background: rgba(0,0,0,.45); border: 3px solid rgba(255,255,255,.35); }
+
+  /* Numéro géant */
+  #big { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #big b { font: 400 1050px/1 Anton; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 14px #fff; }
+  #bigfill { position: absolute; inset: 0; }
+
+  /* Bloc parc */
+  #rank { position: absolute; left: 60px; top: 110px; display: flex; align-items: center; gap: 22px; }
+  #rank .n { width: 150px; height: 150px; border-radius: 40px; display: flex; align-items: center; justify-content: center; font: 400 120px Anton; color: var(--nuit); box-shadow: 0 16px 50px rgba(0,0,0,.5); }
+  #rank img { height: 150px; max-width: 520px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.6)); background: rgba(255,255,255,.92); border-radius: 30px; padding: 14px 24px; }
+  #info { position: absolute; left: 60px; right: 60px; bottom: 150px; }
+  #pname { font: 400 150px/0.92 Anton; text-transform: uppercase; text-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  #ploc { margin-top: 22px; font: 700 40px Poppins; color: var(--jaune); }
+  #chips { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  #chips span { padding: 14px 30px; border-radius: 22px; font: 800 42px Poppins; color: var(--nuit); box-shadow: 0 12px 36px rgba(0,0,0,.4); }
+
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  #flashc { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; }
+  .stripe { position: absolute; left: -200px; right: -200px; height: 230px; transform: rotate(-12deg); opacity: 0; }
+
+  /* Fin */
+  #end { position: absolute; inset: 0; text-align: center; opacity: 0; background: radial-gradient(ellipse 120% 70% at 50% 110%, #3b0f4d 0%, #140a24 50%, #0A0514 85%); }
+  #end h2 { position: absolute; left: 60px; right: 60px; top: 300px; font: 400 170px/0.95 Anton; text-transform: uppercase; }
+  #end h2 .y { color: var(--jaune); }
+  #tiles { position: absolute; left: 60px; right: 60px; top: 720px; display: flex; gap: 30px; justify-content: center; }
+  .tile { width: 300px; height: 470px; border-radius: 40px; overflow: hidden; position: relative; box-shadow: 0 30px 70px rgba(0,0,0,.6); border: 5px solid #fff; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile b { position: absolute; left: 18px; top: 14px; font: 400 110px/1 Anton; text-shadow: 0 6px 20px rgba(0,0,0,.7); }
+  #end p { position: absolute; left: 60px; right: 60px; top: 1260px; font: 600 46px/1.4 Poppins; color: rgba(255,255,255,.92); }
+  #end .cta { position: absolute; left: 50%; top: 1420px; transform: translateX(-50%); white-space: nowrap; padding: 34px 66px; border-radius: 999px; font: 800 48px Poppins;
+    background: linear-gradient(90deg, var(--rose), var(--corail)); box-shadow: 0 20px 70px rgba(255,30,142,.55); }
+  #end img.logo { position: absolute; left: 50%; top: 150px; height: 90px; transform: translateX(-50%); }
+  #stores { position: absolute; left: 0; right: 0; top: 1610px; display: flex; justify-content: center; align-items: center; gap: 34px; }
+  #stores img { height: 112px; display: block; }
+  #end .tags { position: absolute; left: 0; right: 0; top: 1780px; font: 700 38px Poppins; color: rgba(255,255,255,.85); }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="shot"><img id="vid" src="clip/w_bras/0001.jpg" alt=""></div>
+  <div id="tint"></div>
+  <div id="shade"></div>
+  <div class="stripe" id="st1"></div><div class="stripe" id="st2"></div>
+  <div id="bigfill"></div>
+  <div id="big"><b id="bign">1</b></div>
+
+  <div id="hook">
+    <div class="crown" id="hk0">👑</div>
+    <div class="h" id="hk1">3 sorties</div>
+    <div class="h y" id="hk2">enfants</div>
+    <div class="h p" id="hk3">indétrônables</div>
+    <div class="s" id="hk4">📍 Autour de Toulouse</div>
+  </div>
+
+  <div id="rank"><div class="n" id="rn">1</div><img id="rl" src="assets/photos/logo_waly.png" alt=""></div>
+  <div id="info">
+    <div id="pname">Walygator</div>
+    <div id="ploc">📍</div>
+    <div id="chips"></div>
+  </div>
+</div>
+<div id="flashc"></div>
+<div id="flash"></div>
+
+<div id="end">
+  <img class="logo" src="assets/logo.svg" alt="MaCity">
+  <h2>Lequel<br>tu <span class="y">choisis</span>&nbsp;?</h2>
+  <div id="tiles"></div>
+  <p>Toutes les sorties en famille<br>autour de Toulouse, dans l'app.</p>
+  <div class="cta">📲 Télécharge MaCity</div>
+  <div id="stores"><img src="assets/badge-app-store-fr.svg" alt="App Store"><img src="assets/badge-google-play-fr.png" alt="Google Play"></div>
+  <div class="tags">💬 Dis-le en commentaire · 💾 Enregistre</div>
+</div>
+
+<script>
+const PARKS = [
+  { name: 'Walygator', sub: 'Sud-Ouest', loc: "📍 Roquefort (47) · à 1 h de Toulouse", logo: 'logo_waly.png', col: '#FF1E8E', col2: '#FFD93D',
+    chips: ['🎢 Grand huit à looping', '💦 Rivières et bouées', '🦎 Câlin avec Waly'],
+    shots: ['w_bras', 'w_loop', 'w_fille', 'w_mascotte', 'w_splash'] },
+  { name: "Cité de l'espace", loc: '📍 Toulouse', logo: 'logo_ce.svg', logoBg: '#1E1B4B', col: '#FF1E8E', col2: '#FFD93D',
+    chips: ['🚀 Ariane 5 grandeur nature', '🛰️ La station Mir', '👨‍🚀 Dans la peau d\'un astronaute'],
+    shots: ['c_ariane', 'img:ce_p013.jpg', 'c_terre', 'img:ce_p019.jpg', 'img:ce_p049.jpg'] },
+  { name: 'AnimaParc', loc: '📍 Le Burgaud (31) · à 35 min de Toulouse', logo: 'logo_anima.png', col: '#FF1E8E', col2: '#FFD93D',
+    chips: ['🎢 Manèges à sensations', '🌊 Bûches qui éclaboussent', '🎉 Le parc fête ses 20 ans'],
+    shots: ['a_entree', 'a_buche', 'a_tour', 'a_bras', 'a_rire'] },
+];
+const HOOK = 3, BLOCK = 8, NUM = .9, SHOT = 1.5;
+const TEND = HOOK + BLOCK * PARKS.length;   // 27
+const DUR = TEND + 4.5;                     // 31.5
+const HOOK_SHOTS = ['w_bras', 'a_tour', 'c_ariane', 'a_buche', 'w_fille', 'a_bras'];
+const $ = id => document.getElementById(id);
+const E = {
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  outExpo: x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  back: x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const noise = (t, s) => Math.sin(t * 91.7 + s) * .6 + Math.sin(t * 53.3 + s * 2.1) * .4;
+
+$('tiles').innerHTML = PARKS.map((p, i) => `<div class="tile" id="tl${i}" style="border-color:${p.col}"><img src="clip/${p.shots[0]}/0024.jpg"><b>${i + 1}</b></div>`).join('');
+
+function setShot(name, k) {
+  const img = $('vid');
+  const src = name.startsWith('img:') ? `assets/photos/${name.slice(4)}` : `clip/${name}/${String(Math.max(1, Math.min(48, k))).padStart(4, '0')}.jpg`;
+  if (img.getAttribute('src') === src) return Promise.resolve();
+  img.setAttribute('src', src); return img.decode().catch(() => {});
+}
+// Secousse : forte au moment de l'impact, s'amortit en .35 s
+function shake(t, hits, amp = 34) {
+  let x = 0, y = 0, r = 0;
+  for (const h of hits) {
+    const d = t - h; if (d < 0 || d > .4) continue;
+    const a = amp * Math.exp(-d * 11);
+    x += noise(t, 1) * a; y += noise(t, 7) * a; r += noise(t, 3) * a * .04;
+  }
+  return `translate(${x}px, ${y}px) rotate(${r}deg)`;
+}
+function slam(id, t, d, from = 2.4) {
+  const el = $(id), p = clamp((t - d) / .22);
+  el.style.opacity = p > 0 ? 1 : 0;
+  el.style.transform = `scale(${from - (from - 1) * E.out(p)})`;
+}
+
+window.render = function (t) {
+  const waits = [];
+  const hits = [];
+  let flash = 0, flashCol = 0;
+
+  // ── Hook ─────────────────────────────────────────────
+  const inHook = t < HOOK;
+  $('hook').style.opacity = inHook ? 1 : 0;
+  if (inHook) {
+    const i = Math.min(HOOK_SHOTS.length - 1, Math.floor(t / .5));
+    waits.push(setShot(HOOK_SHOTS[i], Math.floor((t % .5) * 30) + 12));
+    $('shot').style.filter = `brightness(.45) saturate(1.3) blur(${2 + 4 * (1 - (t % .5) / .5)}px)`;
+    $('shot').style.transform = `scale(${1.25 - .15 * ((t % .5) / .5)})`;
+    [['hk0', .1], ['hk1', .45], ['hk2', .95], ['hk3', 1.45], ['hk4', 2.0]].forEach(([id, d], j) => {
+      slam(id, t, d, j === 0 ? 3 : 2.6); if (j > 0 && j < 4) hits.push(d + .2);
+    });
+    $('hk0').style.transform += ` rotate(${-8 + 16 * Math.sin(t * 6)}deg)`;
+    for (let k = 0; k < 6; k++) { const d = t - k * .5; if (d >= 0 && d < .12) flashCol = Math.max(flashCol, .5 * (1 - d / .12)); }
+    $('rank').style.opacity = 0; $('info').style.opacity = 0; $('big').style.opacity = 0; $('bigfill').style.opacity = 0;
+    $('shade').style.opacity = .4; $('tint').style.opacity = 0;
+  }
+
+  // ── Parcs ────────────────────────────────────────────
+  const pi = Math.floor((t - HOOK) / BLOCK);
+  if (!inHook && pi < PARKS.length) {
+    const P = PARKS[pi], u = t - HOOK - BLOCK * pi;
+    // Numéro géant
+    const numOn = u < NUM;
+    $('bigfill').style.opacity = numOn ? 1 : 0;
+    $('bigfill').style.background = `radial-gradient(circle at 50% 40%, #FF4FA8, ${P.col} 45%, #FF2E38 85%)`;
+    $('big').style.opacity = numOn ? 1 : 0;
+    $('bign').textContent = pi + 1;
+    $('bign').style.transform = `scale(${2.2 - 1.2 * E.out(clamp(u / .25))}) rotate(${-10 + 10 * E.out(clamp(u / .25))}deg)`;
+    $('bign').style.webkitTextStroke = `14px #fff`;
+    $('bign').style.color = u > .25 ? 'var(--nuit)' : 'transparent';
+    if (u < .05) hits.push(t);
+    hits.push(HOOK + BLOCK * pi + .22);
+    // Bandes diagonales qui balaient le numéro
+    [['st1', 0, P.col2], ['st2', .08, '#fff']].forEach(([id, dl, c], j) => {
+      const q = clamp((u - .45 - dl) / .4);
+      $(id).style.background = c; $(id).style.opacity = q > 0 && q < 1 ? .9 : 0;
+      $(id).style.top = (j ? 1100 : 600) + 'px';
+      $(id).style.transform = `rotate(-12deg) translateX(${(q * 2 - 1) * 1600}px)`;
+    });
+
+    // Plans
+    const su = u - NUM, si = Math.max(0, Math.min(P.shots.length - 1, Math.floor(su / SHOT)));
+    const sl = su - si * SHOT;
+    const name = P.shots[si];
+    waits.push(setShot(name, Math.floor(Math.max(0, sl) * 30) + 1));
+    const punch = 1.22 - .22 * E.outExpo(clamp(sl / .3));
+    const drift = name.startsWith('img:') ? .1 * clamp(sl / SHOT) : .05 * clamp(sl / SHOT);
+    const dir = si % 2 ? 1 : -1;
+    $('shot').style.transform = `scale(${punch + drift}) translateX(${dir * 30 * clamp(sl / SHOT)}px)`;
+    $('shot').style.filter = `blur(${Math.max(0, 10 * (1 - sl / .12))}px) saturate(1.25) contrast(1.06)`;
+    $('shade').style.opacity = 1; $('tint').style.opacity = .3; $('tint').style.background = P.col;
+    if (!numOn && sl < .1 && su >= 0) flash = Math.max(flash, .55 * (1 - sl / .1));
+    if (su >= 0 && si > 0) hits.push(HOOK + BLOCK * pi + NUM + si * SHOT);
+
+    // Habillage
+    $('rank').style.opacity = numOn ? 0 : 1;
+    $('rn').textContent = pi + 1; $('rn').style.background = P.col2;
+    if ($('rl').getAttribute('src') !== 'assets/photos/' + P.logo) { $('rl').setAttribute('src', 'assets/photos/' + P.logo); waits.push($('rl').decode().catch(() => {})); }
+    const rp = E.back(clamp((u - NUM - .05) / .4));
+    $('rl').style.background = P.logoBg || 'rgba(255,255,255,.92)';
+    $('rank').style.transform = `translateX(${(1 - rp) * -700}px)`;
+    $('info').style.opacity = numOn ? 0 : 1;
+    $('pname').textContent = P.name;
+    $('ploc').textContent = P.loc;
+    const np = clamp((u - NUM - .1) / .25);
+    $('pname').style.transform = `scale(${1.8 - .8 * E.out(np)})`; $('pname').style.transformOrigin = '0 100%';
+    $('pname').style.opacity = np > 0 ? 1 : 0;
+    if (Math.abs(u - NUM - .35) < 1 / 60) hits.push(t);
+    const lp = E.out(clamp((u - NUM - .4) / .4));
+    $('ploc').style.opacity = lp; $('ploc').style.transform = `translateY(${(1 - lp) * 40}px)`;
+    if ($('chips').dataset.p !== String(pi)) {
+      $('chips').dataset.p = pi;
+      $('chips').innerHTML = P.chips.map((c, j) => `<span id="ch${j}" style="background:${j % 2 ? '#fff' : P.col2}">${c}</span>`).join('');
+    }
+    P.chips.forEach((_, j) => {
+      const d = NUM + 1.1 + j * 1.3, q = clamp((u - d) / .3);
+      const el = $('ch' + j);
+      el.style.opacity = q > 0 ? 1 : 0;
+      el.style.transform = `translateX(${(1 - E.back(q)) * -900}px) rotate(${(1 - q) * -6}deg)`;
+    });
+    hits.push(...P.chips.map((_, j) => HOOK + BLOCK * pi + NUM + 1.1 + j * 1.3 + .2).filter(h => t - h < .4 && t > h));
+    // sortie du bloc : zoom + flash
+    const outp = clamp((u - (BLOCK - .15)) / .15);
+    if (outp > 0) flash = Math.max(flash, .8 * outp);
+  }
+
+  // ── Fin ──────────────────────────────────────────────
+  const ep = clamp((t - TEND) / .2);
+  $('end').style.opacity = ep;
+  if (t >= TEND) {
+    const e = t - TEND;
+    if (e < .15) flash = Math.max(flash, .8 * (1 - e / .15));
+
+    PARKS.forEach((_, i) => {
+      const d = TEND + .5 + i * .3, q = clamp((t - d) / .45);
+      $('tl' + i).style.opacity = q > 0 ? 1 : 0;
+      $('tl' + i).style.transform = `translateY(${(1 - E.back(q)) * 500}px) rotate(${(i - 1) * 5 * E.out(q) + Math.sin((t - d) * 4 + i) * 2 * q}deg)`;
+      if (Math.abs(t - d - .2) < 1 / 60) hits.push(t);
+    });
+    const sp = E.back(clamp((e - 1.3) / .5));
+    $('stores').style.opacity = clamp((e - 1.3) / .3); $('stores').style.transform = `translateY(${(1 - sp) * 90}px)`;
+    const cp = 1 + .05 * Math.sin(e * 7) * clamp((e - 1.6) / .3);
+    document.querySelector('#end .cta').style.transform = `translateX(-50%) scale(${cp})`;
+  }
+
+  $('world').style.transform = shake(t, hits);
+  $('end').style.transform = t >= TEND ? shake(t, hits, 20) : '';
+  $('flash').style.opacity = flash;
+  $('flashc').style.opacity = flashCol; $('flashc').style.background = 'linear-gradient(180deg,#FF1E8E,#FF2E38)';
+  return Promise.all(waits);
+};
+window.DUR = DUR;
+window.render(0);
+</script>
+</body>
+</html>

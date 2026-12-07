@@ -1,0 +1,40 @@
+Objet : Lancement de campagnes d'installation pour l'app MaCity à Toulouse
+
+Bonjour,
+
+Je suis Carlos Basseka, fondateur de MaCity, une application gratuite (iPhone et Android) qui réunit au même endroit tout ce qui se passe dans une ville : soirées, concerts, spectacles, sorties en famille, restaurants, bons plans. Toulouse est notre ville principale, avec le plus de contenu et une communauté déjà active.
+
+Je cherche une agence pour m'aider à lancer et piloter des campagnes publicitaires dont l'objectif est simple : obtenir le plus de téléchargements possible à Toulouse, au meilleur coût par installation.
+
+Ce que j'ai déjà :
+- l'app en ligne sur l'App Store et le Google Play ;
+- des vidéos pub verticales prêtes à diffuser (format Reels et Stories, avec et sans voix off), et la capacité d'en produire de nouvelles rapidement ;
+- une première expérience sur Meta : une campagne de trafic vers le site et une campagne d'installations, lancées par moi-même avec des résultats limités. Je n'ai pas encore de suivi fiable des installations (pas de pixel ni d'outil de mesure d'attribution en place).
+
+Ce que j'attends de vous :
+- une stratégie adaptée à une app locale : choix des canaux (Meta, TikTok, Google App Campaigns, Snapchat…), ciblage géographique sur Toulouse et sa métropole, cibles (18-35 ans, familles) ;
+- la mise en place du suivi des installations (SDK Meta et TikTok, Firebase, éventuellement un outil d'attribution) pour mesurer le vrai coût par installation ;
+- le lancement, le pilotage et l'optimisation des campagnes, avec des tests de créations (accroches, formats, vidéos) ;
+- un reporting clair : installations, coût par installation, et si possible les inscriptions dans l'app ;
+- vos recommandations sur les créations à produire.
+
+Budget publicitaire envisagé : [à compléter] € par mois, sur une première période de [à compléter] mois, hors honoraires.
+Démarrage souhaité : [à compléter].
+
+Pourriez-vous m'indiquer :
+- votre expérience sur les campagnes d'installation d'applications, idéalement locales ;
+- votre mode de rémunération (forfait, pourcentage du budget, à la performance) ;
+- le coût par installation que vous jugez réaliste sur Toulouse pour ce type d'app ;
+- vos disponibilités pour un premier échange de 30 minutes.
+
+Je peux vous envoyer les vidéos et un accès à l'app pour que vous puissiez vous faire une idée avant notre échange.
+
+Merci d'avance pour votre retour.
+
+Bien cordialement,
+
+Carlos Basseka
+Fondateur de MaCity
+[téléphone]
+[email]
+macity.app

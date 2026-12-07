@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Pourquoi MaCity</title>
+{{CSS}}
+<style>
+.tiles { display: grid; grid-template-columns: repeat(5, 150px); gap: 26px; justify-content: center; }
+.tile { width: 150px; height: 150px; border-radius: 38px; background: rgba(250,250,247,.08); border: 1px solid rgba(250,250,247,.18); display: flex; align-items: center; justify-content: center; font-family: Inter; font-weight: 800; font-size: 60px; color: rgba(250,250,247,.35); opacity: 0; }
+.live { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 8px rgba(255,30,142,.25), 0 0 40px var(--rose); opacity: 0; }
+.evt { position: absolute; left: 140px; width: 800px; padding: 26px; opacity: 0; }
+.evt .im { height: 420px; border-radius: 28px; background-size: cover; background-position: center; }
+.evt .k { font-family: Mono; font-size: 20px; letter-spacing: .3em; color: var(--rose); margin-top: 24px; }
+.evt .t { font-family: Inter; font-weight: 800; font-size: 60px; letter-spacing: -.04em; margin-top: 6px; }
+.evt .d { font-family: Poppins; font-size: 30px; color: rgba(250,250,247,.72); }
+.evt .bt { margin-top: 24px; height: 96px; border-radius: 48px; border: 1.5px solid rgba(250,250,247,.55); display: flex; align-items: center; justify-content: center; gap: 16px; font-family: Inter; font-weight: 800; font-size: 34px; }
+.evt .bt svg { width: 40px; height: 40px; }
+.offer { position: absolute; left: 90px; width: 900px; padding: 34px 40px; display: flex; align-items: center; gap: 36px; opacity: 0; }
+.offer .big { white-space: nowrap; font-family: Inter; font-weight: 800; font-size: 84px; letter-spacing: -.05em; color: var(--rose); width: 250px; text-align: center; flex: none; line-height: 1; }
+.offer .tt { font-family: Inter; font-weight: 800; font-size: 46px; letter-spacing: -.03em; }
+.offer .ds { font-family: Poppins; font-size: 28px; color: rgba(250,250,247,.7); }
+.search { position: absolute; left: 110px; width: 860px; height: 116px; border-radius: 58px; display: flex; align-items: center; gap: 24px; padding: 0 40px; font-family: Inter; font-weight: 600; font-size: 44px; opacity: 0; }
+.search svg { width: 44px; height: 44px; flex: none; }
+#sq.on::after { content: ''; display: inline-block; width: 3px; height: 46px; background: var(--rose); vertical-align: middle; margin-left: 4px; }
+.res { position: absolute; left: 110px; width: 860px; padding: 30px 34px; display: flex; align-items: center; gap: 30px; opacity: 0; }
+.res img { width: 150px; height: 150px; border-radius: 36px; }
+.res .tt { font-family: Inter; font-weight: 800; font-size: 54px; letter-spacing: -.04em; }
+.res .ds { font-family: Mono; font-size: 20px; letter-spacing: .26em; color: rgba(250,250,247,.6); margin-top: 4px; }
+.res .get { margin-left: auto; background: var(--mag); color: #fff; font-family: Inter; font-weight: 800; font-size: 36px; padding: 18px 40px 20px; border-radius: 40px; }
+</style></head><body>
+{{DEFS}}
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="#FAFAF7" stroke-width="2"/><path d="M20 20l-4-4" stroke="#FAFAF7" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div id="cam">
+  <img id="bg" src="clip/foule/0001.jpg" alt="">
+  <div id="tint"></div><div id="leak"></div><div id="vign"></div>
+  <canvas id="bok" width="1080" height="1920"></canvas>
+
+  <!-- S0 accroche -->
+  <div class="sc" id="s0">
+    <div class="blk c" style="top:560px"><div class="lbl ln" id="o0"><span>Ce soir · Toulouse</span></div></div>
+    <div class="blk c" style="top:650px"><div class="h" id="o1" style="font-size:150px"><span class="ln"><span>Tu fais</span></span><span class="ln"><span class="rose">quoi ?</span></span></div></div>
+    <div class="blk c" style="top:300px"><div class="h ln" id="o2" style="font-size:110px"><span>Encore 1 heure</span></div></div>
+    <div class="blk c" style="top:430px"><div class="p ln" id="o3" style="font-size:56px"><span>à chercher…</span></div></div>
+    <div class="blk" style="top:640px"><div class="tiles" id="tiles"></div></div>
+    <div class="blk c" style="top:1080px"><div class="h ln" id="o5" style="font-size:96px"><span>sur <span class="rose">10 applis.</span></span></div></div>
+  </div>
+
+  <!-- S1 mystère -->
+  <div class="sc" id="s1">
+    <div class="phone" id="ph1" style="left:260px;top:250px"><div class="scrn"><img class="scr" src="assets/ecran-1.png" style="filter:blur(26px) brightness(.5) saturate(.6)" alt="">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Inter;font-weight:800;font-size:300px;color:var(--rose);text-shadow:0 0 80px rgba(255,30,142,.8)">?</div></div><div class="notch"></div><div class="glare"></div></div>
+    <div class="blk c" style="top:1540px"><div class="h" id="q1" style="font-size:88px"><span class="ln"><span>Et si tout était</span></span><span class="ln"><span class="rose">au même endroit ?</span></span></div></div>
+  </div>
+
+  <!-- S2 trouver -->
+  <div class="sc" id="s2">
+    <div class="blk" style="top:300px"><div class="lbl ln" id="p0"><span>01 · Trouver</span></div></div>
+    <div class="blk list" style="top:400px">
+      <div class="it" id="p1"><span class="n">01</span><span class="w">Les soirées.</span></div>
+      <div class="it" id="p2"><span class="n">02</span><span class="w">Les concerts.</span></div>
+      <div class="it" id="p3"><span class="n">03</span><span class="w">Les restos.</span></div>
+      <div class="it" id="p4"><span class="n">04</span><span class="w">En famille.</span></div>
+    </div>
+    <div class="blk c" style="top:150px"><div class="h" id="p5" style="font-size:86px"><span class="ln"><span>Tout ce qui se passe</span></span><span class="ln"><span class="rose">autour de toi.</span></span></div></div>
+    <div class="phone" id="ph2" style="left:260px;top:430px"><div class="scrn"><img class="scr" id="rub" src="assets/ecran-6.png" alt=""></div><div class="notch"></div><div class="glare"></div></div>
+  </div>
+
+  <!-- S3 explorer -->
+  <div class="sc" id="s3">
+    <div class="blk" style="top:220px"><div class="lbl ln" id="m0"><span>02 · Explorer</span></div></div>
+    <div class="blk" style="top:290px"><div class="h" id="m1" style="font-size:96px"><span class="ln"><span>En direct,</span></span><span class="ln"><span class="rose">là où ça bouge.</span></span></div></div>
+    <div id="map">
+      <svg viewBox="0 0 900 940"><g stroke="rgba(250,250,247,.09)" stroke-width="16" fill="none" stroke-linecap="round">
+        <path d="M-20 190 L920 300"/><path d="M-20 600 L920 500"/><path d="M180 -20 L300 960"/><path d="M640 -20 L560 960"/><path d="M-20 830 Q450 730 920 870"/></g>
+        <path d="M-20 410 Q300 370 450 460 T920 420" stroke="rgba(124,77,255,.28)" stroke-width="54" fill="none"/>
+        <g stroke="rgba(250,250,247,.05)" stroke-width="6" fill="none"><path d="M60 -20 L120 960"/><path d="M820 -20 L780 960"/><path d="M-20 90 L920 140"/><path d="M-20 740 L920 680"/><path d="M400 -20 L430 960"/></g></svg>
+    </div>
+    <div class="tagm glass" id="m2" style="left:150px;top:1380px;opacity:0"><small>EN DIRECT</small>Ça bouge ici</div>
+    <div class="tagm glass" id="m3" style="left:520px;top:1560px;opacity:0"><small>SUR LA CARTE</small>De ta ville</div>
+  </div>
+
+  <!-- S4 rappel -->
+  <div class="sc" id="s4">
+    <div class="blk" style="top:150px"><div class="lbl ln" id="r0"><span>03 · Ne rien rater</span></div></div>
+    <div class="blk" style="top:220px"><div class="p ln" id="r1" style="font-size:56px"><span>Un événement te plaît ?</span></div></div>
+    <div class="evt glass" id="ev" style="top:360px"><div class="im" style="background-image:url(clip/show/0060.jpg)"></div><div class="k">SAMEDI · 23H</div><div class="t">Soirée Afro Vibes</div><div class="d">Toulouse</div>
+      <div class="bt" id="evb"><svg><use href="#i-bell"/></svg><span id="evbt">Me rappeler</span></div></div>
+    <div class="notif glass" id="nt" style="top:1420px"><div class="ic"><svg><use href="#i-bell"/></svg></div><div><div class="tt">C'est ce soir</div><div class="ds">Soirée Afro Vibes · 23h</div></div><div class="wh">H-2</div></div>
+    <div class="blk c" style="top:1650px"><div class="h ln" id="r2" style="font-size:72px"><span>Tu ne rates <span class="rose">plus rien.</span></span></div></div>
+  </div>
+
+  <!-- S5 offres -->
+  <div class="sc" id="s5">
+    <div class="blk" style="top:220px"><div class="lbl ln" id="b0"><span>04 · Profiter</span></div></div>
+    <div class="blk" style="top:290px"><div class="h" id="b1" style="font-size:96px"><span class="ln"><span>Offres et</span></span><span class="ln"><span class="rose">bons plans.</span></span></div></div>
+    <div class="offer glass" id="of1" style="top:640px"><div class="big">−10 %</div><div><div class="tt">Chez nos partenaires</div><div class="ds">Loisirs, restos, soirées</div></div></div>
+    <div class="offer glass" id="of2" style="top:900px"><div class="big">Jeux</div><div><div class="tt">Places à gagner</div><div class="ds">Concerts, parcs, événements</div></div></div>
+    <div class="offer glass" id="of3" style="top:1160px"><div class="big">★</div><div><div class="tt">Bons plans du soir</div><div class="ds">Sélectionnés autour de toi</div></div></div>
+  </div>
+
+  <!-- S6 preuve + énigme -->
+  <div class="sc" id="s6">
+    <div class="blk c" style="top:420px"><div class="lbl ln" id="k0"><span>Déjà adoptée par</span></div></div>
+    <div class="blk c" style="top:490px"><div class="h ln" id="k1" style="font-size:300px;letter-spacing:-.06em"><span id="k1n">5 000</span></div></div>
+    <div class="blk c" style="top:825px"><div class="rule" id="k1r" style="width:220px"></div></div>
+    <div class="blk c" style="top:870px"><div class="p ln" id="k2" style="font-size:56px"><span>Toulousains.</span></div></div>
+    <div class="blk c" style="top:640px"><div class="p ln" id="k4" style="font-size:70px"><span>Alors…</span></div></div>
+    <div class="blk c" style="top:770px"><div class="h" id="k5" style="font-size:118px"><span class="ln"><span>tu as deviné</span></span><span class="ln"><span class="rose">laquelle ?</span></span></div></div>
+  </div>
+
+  <!-- S7 révélation -->
+  <div class="sc" id="s7">
+    <div class="blk c" style="top:640px"><div class="p ln" id="v0" style="font-size:66px"><span>C'est</span></div></div>
+    <div class="blk c fade" id="v1" style="top:780px;overflow:hidden;padding:20px 0"><img src="assets/macity-logo-couleur-fond-sombre.svg" style="width:860px;filter:drop-shadow(0 0 50px rgba(255,30,142,.45))" alt=""><div id="shine"></div></div>
+    <div class="blk c" style="top:1110px"><div class="rule" id="v2r" style="width:300px"></div></div>
+    <div class="blk c" style="top:1160px"><div class="lbl w ln" id="v2"><span>Toute ta ville, dans une seule appli</span></div></div>
+  </div>
+
+  <!-- S8 où la trouver -->
+  <div class="sc" id="s8">
+    <div class="blk c fade" id="h0" style="top:200px"><img src="assets/macity-logo-couleur-fond-sombre.svg" style="width:560px" alt=""></div>
+    <div class="blk c" style="top:470px"><div class="lbl ln" id="h1"><span>Gratuite · iPhone et Android</span></div></div>
+    <div class="blk c fade badges" id="h2" style="top:560px"><img src="assets/badge-app-store-fr.svg" style="height:130px" alt=""><img src="assets/badge-google-play-fr.png" style="height:130px" alt=""></div>
+    <div class="search glass" id="sb" style="top:860px"><svg><use href="#i-search"/></svg><span id="sq"></span></div>
+    <div class="res glass" id="rs" style="top:1030px"><img src="assets/macity-icone-app.svg" alt=""><div><div class="tt">MaCity</div><div class="ds">SORTIR · TOULOUSE</div></div><div class="get" id="get">Obtenir</div></div>
+    <div class="blk c" style="top:1340px"><div class="h ln" id="h3" style="font-size:80px"><span>Tape <span class="rose">« MaCity »</span></span></div></div>
+    <div class="blk c" style="top:1450px"><div class="p ln" id="h4" style="font-size:52px"><span>et télécharge-la.</span></div></div>
+  </div>
+
+  <div id="eq" style="display:none"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="hudL" class="hud">Toulouse</div>
+  <div id="hudR" class="hud"></div>
+  <div id="prog"><i id="progi"></i></div>
+  <div id="bloom"></div>
+  <div id="dip"></div>
+  <div id="sweep"></div>
+  <canvas id="grain" width="360" height="640"></canvas>
+</div>
+<script>
+const C = /*CUES*/{}/*END*/;
+const M = /*MOTS*/{}/*ENDM*/;
+window.DUR = C.DUR;
+{{HELPERS}}
+// tuiles d'applis (accroche), lieux en direct (carte)
+for (let i = 0; i < 10; i++) { const d = document.createElement('div'); d.className = 'tile'; d.textContent = '?'; $('tiles').appendChild(d); }
+const TILES = [...$('tiles').children];
+const LIVE = []; for (let i = 0; i < 6; i++) { const l = document.createElement('div'); l.className = 'live'; l.style.left = (120 + R(i, 31) * 660) + 'px'; l.style.top = (120 + R(i, 32) * 700) + 'px'; map.appendChild(l); LIVE.push(l); }
+const RUB = ['assets/ecran-6.png', 'assets/ecran-2.png', 'assets/ecran-3.png', 'assets/ecran-4.png', 'assets/ecran-1.png'];
+
+window.render = async function (t) {
+  const a = C.a1, c = C.c1, d = C.d1, e = C.e1, f = C.f1, b = C.b1, g1 = C.g1, g2 = C.g2, h = C.h1;
+  const SC = [0, c - .25, d - .3, e - .3, f - .3, b - .3, g1 - .3, g2 - .2, h - .3];
+  let s = 0; for (let i = 0; i < SC.length; i++) if (t >= SC[i]) s = i;
+  for (let i = 0; i < 9; i++) $('s' + i).style.opacity = i === s ? 1 : 0;
+  const play = (n, t0, rate = .5) => fr(n, Math.floor((t - t0) * 30 * rate * 1.3) + 1);
+  const NUIT = 'linear-gradient(180deg, rgba(10,5,20,.65), rgba(26,15,46,.35) 40%, rgba(10,5,20,.85))';
+  const ROSE = 'linear-gradient(180deg, rgba(10,5,20,.55), rgba(26,15,46,.2) 45%, rgba(90,10,60,.55) 85%, rgba(10,5,20,.9))';
+  bok.clearRect(0, 0, 1080, 1920); fx.clearRect(0, 0, 1080, 1920);
+  const LOST = a + W('a1', 2, 1.6) - .1;          // « Encore une heure à chercher » : l'ambiance retombe
+  if (s === 0) {
+    if (t < LOST) bgSet(play('foule', -.5, .45), .55, ROSE, .85);
+    else bgSet(play('noir', LOST, .3), .3, 'linear-gradient(180deg, rgba(10,5,20,.5), rgba(10,5,20,.85))', .2);
+  } else if (s === 1) bgSet(play('noir', SC[1], .3), .3, NUIT, .4);
+  else if (s === 2) {
+    const P = d + W('d1', 4, 3.6) - .25;
+    if (t < P) { const cuts = [[0, 'fete'], [W('d1', 1, .75), 'show'], [W('d1', 2, 1.6), 'terrasse'], [W('d1', 3, 2.4), 'danse']]; let j = 0; cuts.forEach((x, i) => { if (t >= d + x[0] - .1) j = i; }); bgSet(play(cuts[j][1], d + cuts[j][0] - .6, .45), .42, ROSE); }
+    else bgSet(play('city', P, .3), .25, NUIT, .6);
+  } else if (s === 3) bgSet(play('city', SC[3], .35), .28, NUIT, .6);
+  else if (s === 4) bgSet(play('boite', SC[4], .35), .25, NUIT, .6);
+  else if (s === 5) bgSet(play('terrasse', SC[5], .35), .3, ROSE, .7);
+  else if (s === 6) {
+    if (t < g1 + W('g1', 1, 2.2) - .3) bgSet(play('crowd', SC[6], .35), .32, ROSE, .7);
+    else bgSet(play('noir', g1 + 2, .2), .14, 'rgba(10,5,20,.7)', .3);
+  } else if (s === 7) bgSet(play('foule', SC[7], .4), .4, ROSE, .9);
+  else bgSet(play('boite', SC[8], .3), .22, 'linear-gradient(180deg, rgba(10,5,20,.8), rgba(26,15,46,.5) 50%, rgba(90,10,60,.45) 80%, rgba(10,5,20,.92))', .7);
+  const ks = t - SC[s];
+  $('bg').style.transform = `scale(${1.04 + .035 * ks / 6}) translate(${Math.sin(t * .2) * 8}px, ${Math.cos(t * .17) * 8}px)`;
+  $('leak').style.background = `radial-gradient(circle at ${50 + 30 * Math.sin(t * .23)}% ${20 + 12 * Math.cos(t * .19)}%, rgba(255,30,142,.22), transparent 45%), radial-gradient(circle at ${50 - 30 * Math.sin(t * .17)}% ${85 + 8 * Math.sin(t * .3)}%, rgba(124,77,255,.18), transparent 50%)`;
+  const Q = g1 + W('g1', 1, 2.2) - .3;
+  const quiet = (s === 0 && t >= LOST) || (s === 6 && t > Q);
+  bokeh(t, quiet ? 8 : 24, quiet ? .25 : .55, s === 1 ? eio((t - c) / 1.2) : null);
+
+  if (s === 0) {
+    rv('o0', t, -.3, .7, 0, LOST - .35);
+    rv('o1', t, -.15, .8, .12, LOST - .3);
+    rv('o2', t, LOST + .05, .8); rv('o3', t, LOST + .3, .8);
+    const T0 = a + W('a1', 3, 2.8) - .25;
+    TILES.forEach((x, i) => { const k = (t - LOST - .35 - i * .09) / .35; x.style.opacity = cl(k) * (.55 + .45 * Math.abs(Math.sin(t * 6 + i))); x.style.transform = `scale(${lerp(.6, 1, eo(k))})`; });
+    rv('o5', t, T0, .8);
+  }
+  if (s === 1) {
+    phone('ph1', t, c - .15, null, -22, 1.4);
+    rv('q1', t, c + .05, .9, .14);
+  }
+  if (s === 2) {
+    const P = d + W('d1', 4, 3.6) - .25;
+    rv('p0', t, d - .25, .7, 0, P);
+    listItem('p1', t, d, P); listItem('p2', t, d + W('d1', 1, .75), P + .04); listItem('p3', t, d + W('d1', 2, 1.6), P + .08); listItem('p4', t, d + W('d1', 3, 2.4), P + .12);
+    rv('p5', t, P + .2, .9, .12);
+    phone('ph2', t, P + .15, null, -16, 1.1);
+    const ri = Math.min(RUB.length - 1, Math.max(0, Math.floor((t - P - .5) / .4)));
+    const src = RUB[ri]; if ($('rub').getAttribute('src') !== src) $('rub').src = src;
+  }
+  if (s === 3) {
+    rv('m0', t, e - .25, .7); rv('m1', t, e - .15, .9, .12);
+    const km = eo((t - e + .1) / .7); map.style.opacity = cl((t - e + .1) / .35); map.style.transform = `perspective(2400px) rotateX(${lerp(30, 8, km)}deg) scale(${lerp(.9, 1, km)})`;
+    DOTS.forEach((p, i) => { const kp = (t - e - i * .018) / .3; p.style.opacity = cl(kp); p.style.transform = `scale(${eo(kp)})`; });
+    LIVE.forEach((l, i) => { const kl = (t - e - .3 - i * .12) / .35; l.style.opacity = cl(kl * 2); l.style.transform = `scale(${eo(kl) * (1 + .18 * Math.sin(t * 6 + i))})`; });
+    ME.style.opacity = 0;
+    RINGS.forEach((r, i) => { const L0 = LIVE[i * 2]; const cx = parseFloat(L0.style.left), cy = parseFloat(L0.style.top); const kr = (((t - e - .5 + i * .5) % 1.5) + 1.5) % 1.5 / 1.5; r.style.opacity = t > e + .5 ? (1 - kr) * .8 : 0; const sz = 40 + 320 * kr; r.style.width = r.style.height = sz + 'px'; r.style.left = (cx - sz / 2) + 'px'; r.style.top = (cy - sz / 2) + 'px'; });
+    fade('m2', t, e + .6, .8, null, 30);
+    fade('m3', t, e + W('e1', 1, 1.58) - .05, .8, null, 30);
+  }
+  if (s === 4) {
+    rv('r0', t, f - .25, .7); rv('r1', t, f - .15, .8);
+    fade('ev', t, f - .05, .9, null, 60);
+    const tap = f + W('f1', 1, 1.1) - .1, on = t > tap;
+    $('evb').style.background = on ? 'var(--rose)' : 'transparent'; $('evb').style.borderColor = on ? 'var(--rose)' : 'rgba(250,250,247,.55)';
+    $('evb').style.transform = `scale(${t > tap && t < tap + .15 ? .95 : 1})`;
+    $('evbt').textContent = on ? 'Rappel activé' : 'Me rappeler';
+    fade('nt', t, tap + .45, .8, null, -80);
+    rv('r2', t, f + W('f1', 2, 1.86) - .05, .9);
+  }
+  if (s === 5) {
+    rv('b0', t, b - .25, .7); rv('b1', t, b - .15, .9, .12);
+    [['of1', .5], ['of2', .9], ['of3', 1.3]].forEach(([id, o]) => fade(id, t, b + W('b1', 1, .75) + o - .5, .8, null, 60));
+  }
+  if (s === 6) {
+    rv('k0', t, g1 - .25, .7, 0, Q - .3);
+    rv('k1', t, g1 - .15, .8, 0, Q - .3);
+    $('k1n').textContent = Math.round(5000 * eio((t - g1 + .05) / 1.0)).toLocaleString('fr-FR').replace(/\s/g, ' ');
+    rule('k1r', t, g1 + .4); if (t > Q - .3) $('k1r').style.transform = `scaleX(${1 - eio((t - Q + .3) / .4)})`;
+    rv('k2', t, g1 + .6, .8, 0, Q - .3);
+    rv('k4', t, Q + .25, .9);
+    rv('k5', t, g1 + W('g1', 2, 2.85) - .1, 1, .14);
+  }
+  const L = g2 + .35;
+  if (s === 7) {
+    rv('v0', t, g2 - .15, .7);
+    const v1 = $('v1'), kl = eo((t - L) / 1.0);
+    v1.style.opacity = cl((t - L) / .4); v1.style.transform = `scale(${lerp(1.12, 1, kl)})`; v1.style.filter = `blur(${(1 - kl) * 18}px)`;
+    $('shine').style.left = lerp(-300, 1200, eio((t - L - .35) / 1.0)) + 'px';
+    rule('v2r', t, L + .5, 1); rv('v2', t, L + .6, .9);
+    dust(t, L, 110);
+  }
+  if (s === 8) {
+    fade('h0', t, h - .3, 1, null, 20);
+    rv('h1', t, h - .1, .8);
+    fade('h2', t, h + .25, .9, null, 40);
+    const ts = h + W('h1', 1, 1.9) - .35;
+    fade('sb', t, ts, .7, null, 30);
+    typed('sq', 'MaCity', t, ts + .25, .45);
+    fade('rs', t, ts + .85, .8, null, 30);
+    const tap = h + W('h1', 2, 2.86) + .25;
+    $('get').style.transform = `scale(${t > tap && t < tap + .15 ? .92 : 1})`;
+    if (t > tap) { $('get').textContent = t < tap + .9 ? '···' : 'Ouvrir'; }
+    rv('h3', t, ts + .1, .8); rv('h4', t, h + W('h1', 2, 2.86) - .1, .8);
+  }
+
+  const CH = { 2: '01 / 04', 3: '02 / 04', 4: '03 / 04', 5: '04 / 04' };
+  $('hudR').textContent = CH[s] || '';
+  const hudO = s === 7 ? 0 : 1; $('hudL').style.opacity = hudO; $('hudR').style.opacity = hudO; $('prog').style.opacity = hudO;
+  $('progi').style.width = (100 * t / window.DUR) + '%';
+  let dip = 0, sw = -1;
+  for (let i = 1; i < SC.length; i++) { const k = (t - SC[i] + .2) / .4; if (k >= 0 && k <= 1) { dip = Math.max(dip, Math.sin(Math.PI * k) * .9); sw = k; } }
+  { const k = (t - LOST + .2) / .4; if (k >= 0 && k <= 1) dip = Math.max(dip, Math.sin(Math.PI * k) * .95); }
+  $('dip').style.opacity = dip;
+  $('sweep').style.opacity = sw >= 0 ? Math.sin(Math.PI * sw) : 0; $('sweep').style.top = (sw >= 0 ? lerp(300, 1620, sw) : -10) + 'px';
+  const bl = t - L; $('bloom').style.opacity = bl > 0 && bl < 1.2 ? .55 * Math.exp(-bl * 3) : 0;
+  $('cam').style.opacity = cl((window.DUR - t) / .8);
+  G.putImageData(GT[Math.floor(t * 30) % 6], 0, 0);
+  await ready();
+};
+</script>
+</body></html>

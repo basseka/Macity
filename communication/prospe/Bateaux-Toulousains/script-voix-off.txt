@@ -1,0 +1,12 @@
+a1	Cette année, le Père Noël a pris le bateau.
+a2	Quarante minutes sur le canal du Midi. Des chants de Noël, un vin chaud, et le Père Noël à bord.
+a3	La croisière de Noël des Bateaux Toulousains mérite d'être vue par toutes les familles de Toulouse.
+b1	Ma City, c'est l'appli gratuite qui aide les Toulousains à trouver quoi faire, avec une communauté de cinq mille personnes.
+b2	En décembre, les parents y cherchent leur sortie de Noël. Avec nous, c'est votre croisière qu'ils voient en premier.
+b3	Vos départs, vos tarifs, et un lien direct vers votre réservation.
+c0	Ce que vous y gagnez.
+c1	Un : votre croisière à la une de la rubrique Famille, jusqu'au vingt-deux décembre.
+c2	Deux : chaque départ relayé dans l'agenda, le mercredi et le week-end.
+c3	Trois : après les fêtes, vos promenades, vos formules repas et vos sorties de groupe, toute l'année.
+d1	Votre croisière à la une, pour cent soixante-dix-neuf euros hors taxes par mois, sans engagement.
+e1	Il reste trois semaines avant Noël. On en parle ?

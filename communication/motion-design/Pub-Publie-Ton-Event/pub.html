@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Publie ton event · MaCity</title>
+<style>
+@font-face { font-family: Mont; src: url(assets/Montserrat.ttf); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: #0A0514; font-family: Mont, sans-serif; color: #fff; }
+.full { position: absolute; inset: 0; }
+#cam { position: absolute; inset: 0; overflow: hidden; }
+#bg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 45%; }
+#tint { background: #1A0F2E; opacity: 0; }
+#shade { background: linear-gradient(180deg, rgba(10,5,20,.6) 0%, rgba(10,5,20,0) 28%, rgba(10,5,20,0) 50%, rgba(10,5,20,.8) 100%); }
+#vig { background: radial-gradient(ellipse at 50% 48%, transparent 50%, rgba(0,0,0,.65) 100%); }
+#grain { opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+#flash { background: #fff; opacity: 0; }
+.a { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; will-change: transform, opacity; text-shadow: 0 6px 40px rgba(0,0,0,.6); }
+.sc { font-weight: 700; letter-spacing: 12px; text-transform: uppercase; font-size: 34px; }
+.big { font-weight: 900; letter-spacing: -4px; line-height: .9; }
+.lt { font-weight: 300; }
+.rose { color: #FF1E8E; }
+/* étiquettes catégories / publics */
+.lab { position: absolute; left: 70px; bottom: 330px; opacity: 0; }
+.lab .k { font-weight: 700; font-size: 30px; letter-spacing: 10px; text-transform: uppercase; color: #FF1E8E; }
+.lab .n { font-weight: 900; font-size: 132px; letter-spacing: -4px; line-height: 1; margin-top: 8px; text-shadow: 0 6px 40px rgba(0,0,0,.65); white-space: nowrap; }
+#labF .n { font-size: 112px; letter-spacing: -3px; }
+.lab .bar { height: 10px; background: #FF1E8E; margin-top: 18px; border-radius: 6px; }
+/* affiche collée puis arrachée */
+#poster { position: absolute; left: 230px; top: 560px; width: 620px; height: 860px; opacity: 0; }
+.half { position: absolute; left: 0; top: 0; width: 620px; height: 860px; background: linear-gradient(160deg, #FF1E8E 0%, #7B2D8E 55%, #1A0F2E 100%); box-shadow: 0 30px 80px rgba(0,0,0,.55); overflow: hidden; }
+.half .in { position: absolute; inset: 0; padding: 60px 54px; }
+.half .d { font-weight: 700; font-size: 30px; letter-spacing: 8px; text-transform: uppercase; }
+.half .t { font-weight: 900; font-size: 128px; line-height: .86; letter-spacing: -4px; margin-top: 40px; text-transform: uppercase; }
+.half .h { font-weight: 600; font-size: 40px; position: absolute; left: 54px; bottom: 70px; }
+.half .wet { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.25)); mix-blend-mode: overlay; }
+#hl { clip-path: polygon(0 0, 52% 0, 47% 9%, 55% 18%, 44% 30%, 53% 41%, 46% 52%, 56% 63%, 45% 74%, 52% 86%, 48% 100%, 0 100%); }
+#hr { clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 52% 86%, 45% 74%, 56% 63%, 46% 52%, 53% 41%, 44% 30%, 55% 18%, 47% 9%); }
+#tape1, #tape2 { position: absolute; width: 150px; height: 46px; background: rgba(245,240,225,.75); }
+/* story qui s'efface */
+#story { position: absolute; left: 250px; top: 470px; width: 580px; height: 1030px; border-radius: 36px; overflow: hidden; opacity: 0; box-shadow: 0 30px 90px rgba(0,0,0,.6); }
+#story .img { position: absolute; inset: 0; background: url(assets/ev-photo.jpg) center/cover; }
+#story .grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45), transparent 25%, transparent 60%, rgba(0,0,0,.7)); }
+#story .bars { position: absolute; left: 22px; right: 22px; top: 22px; height: 7px; background: rgba(255,255,255,.35); border-radius: 4px; overflow: hidden; }
+#story .bars i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; }
+#story .who { position: absolute; left: 26px; top: 50px; display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 26px; }
+#story .who b { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #FF1E8E, #7B2D8E); border: 3px solid #fff; }
+#story .who span { font-weight: 500; opacity: .75; }
+#story .cap { position: absolute; left: 30px; bottom: 50px; right: 30px; font-weight: 900; font-size: 60px; line-height: 1; text-transform: uppercase; }
+#timer { position: absolute; left: 0; width: 1080px; top: 1540px; text-align: center; opacity: 0; font-weight: 800; font-size: 76px; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+#timer small { display: block; font-weight: 600; font-size: 28px; letter-spacing: 8px; text-transform: uppercase; opacity: .8; margin-top: 4px; }
+/* recherches */
+#search { position: absolute; left: 110px; top: 840px; width: 860px; height: 130px; border-radius: 70px; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35); backdrop-filter: blur(18px); display: flex; align-items: center; padding: 0 46px; gap: 26px; font-weight: 600; font-size: 50px; opacity: 0; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+#search svg { flex: none; }
+#q::after { content: ''; display: inline-block; width: 4px; height: 52px; background: #FF1E8E; margin-left: 6px; vertical-align: -8px; }
+.bub { position: absolute; padding: 18px 30px; border-radius: 40px; background: rgba(26,15,46,.72); border: 2px solid rgba(255,30,142,.6); font-weight: 600; font-size: 34px; white-space: nowrap; opacity: 0; backdrop-filter: blur(10px); }
+/* téléphone */
+#phone { position: absolute; left: 240px; top: 380px; width: 600px; height: 1230px; border-radius: 80px; padding: 18px; background: linear-gradient(145deg, #e9e9ee, #8d8d96 40%, #d8d8de 60%, #77777f); box-shadow: 0 50px 120px rgba(0,0,0,.7), 0 0 0 2px rgba(255,255,255,.15) inset; opacity: 0; }
+#scr { position: relative; width: 100%; height: 100%; border-radius: 64px; overflow: hidden; background: #0F0820; }
+#notch { position: absolute; left: 50%; top: 18px; width: 170px; height: 44px; margin-left: -85px; border-radius: 30px; background: #000; z-index: 9; }
+.view { position: absolute; inset: 0; padding: 100px 36px 40px; opacity: 0; }
+.vt { font-weight: 800; font-size: 40px; }
+.vs { font-weight: 500; font-size: 24px; color: rgba(255,255,255,.55); margin-top: 6px; }
+.fld { margin-top: 22px; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.1); border-radius: 22px; padding: 18px 22px; }
+.fld .l { font-weight: 600; font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.fld .v { font-weight: 700; font-size: 30px; margin-top: 6px; min-height: 38px; white-space: nowrap; overflow: hidden; }
+.fld.on { border-color: #FF1E8E; }
+#ph { height: 300px; margin-top: 26px; border-radius: 26px; border: 3px dashed rgba(255,255,255,.25); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; color: rgba(255,255,255,.5); }
+#ph .img { position: absolute; inset: 0; background: url(assets/ev-photo.jpg) center 30%/cover; opacity: 0; }
+#btn { margin-top: 30px; height: 100px; border-radius: 50px; background: linear-gradient(90deg, #FF1E8E, #E91E63); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 36px; box-shadow: 0 14px 40px rgba(255,30,142,.45); }
+#ok { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(15,8,32,.92); opacity: 0; }
+#ok .c { width: 190px; height: 190px; border-radius: 50%; background: #FF1E8E; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 80px rgba(255,30,142,.7); }
+#ok .tx { font-weight: 900; font-size: 64px; margin-top: 40px; }
+#ok .sb { font-weight: 500; font-size: 28px; opacity: .7; margin-top: 8px; }
+#chrono { position: absolute; left: 0; width: 1080px; top: 230px; text-align: center; opacity: 0; }
+#chrono span { display: inline-block; background: #fff; color: #1A0F2E; font-weight: 800; font-size: 40px; padding: 14px 34px; border-radius: 50px; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+/* carte */
+#map { padding: 0; background: #140B26; }
+#map svg { position: absolute; inset: 0; }
+#pin { position: absolute; left: 270px; top: 500px; width: 0; height: 0; }
+#pin .p { position: absolute; left: -48px; top: -120px; width: 96px; height: 120px; }
+#pin .r { position: absolute; left: -60px; top: -30px; width: 120px; height: 60px; border-radius: 50%; border: 4px solid #FF1E8E; }
+#pinlab { position: absolute; left: 50%; top: 600px; transform: translateX(-50%); background: #fff; color: #1A0F2E; border-radius: 20px; padding: 16px 24px; font-weight: 800; font-size: 26px; white-space: nowrap; box-shadow: 0 14px 40px rgba(0,0,0,.4); opacity: 0; }
+#pinlab small { display: block; font-weight: 600; font-size: 20px; color: #7B2D8E; }
+.mtag { position: absolute; left: 36px; top: 96px; background: rgba(26,15,46,.85); border-radius: 30px; padding: 12px 22px; font-weight: 700; font-size: 24px; }
+/* Ce soir */
+.card { margin-top: 24px; border-radius: 28px; overflow: hidden; background: rgba(255,255,255,.07); }
+.card .im { height: 240px; background-size: cover; background-position: center 30%; position: relative; }
+.card .bd { padding: 18px 22px 22px; }
+.card .ti { font-weight: 800; font-size: 32px; }
+.card .me { font-weight: 500; font-size: 22px; color: rgba(255,255,255,.6); margin-top: 6px; }
+.card .tag { position: absolute; left: 16px; top: 16px; background: #FF1E8E; border-radius: 20px; padding: 8px 16px; font-weight: 800; font-size: 20px; }
+.mini { display: flex; gap: 18px; margin-top: 20px; }
+.mini div { flex: 1; height: 150px; border-radius: 22px; background-size: cover; background-position: center; opacity: .55; }
+#notif { position: absolute; left: 18px; right: 18px; top: 74px; border-radius: 30px; background: rgba(245,245,250,.96); color: #1A0F2E; padding: 20px 24px; display: flex; gap: 18px; align-items: center; box-shadow: 0 20px 50px rgba(0,0,0,.5); opacity: 0; z-index: 8; }
+#notif .ic { flex: none; width: 66px; height: 66px; border-radius: 18px; background: linear-gradient(135deg, #FF1E8E, #7B2D8E); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+#notif .t1 { font-weight: 800; font-size: 25px; }
+#notif .t2 { font-weight: 500; font-size: 23px; color: #444; margin-top: 3px; }
+/* gratuit */
+#pro { position: absolute; left: 0; width: 1080px; top: 520px; text-align: center; opacity: 0; }
+#pro span { display: inline-block; border: 3px solid #fff; border-radius: 60px; padding: 14px 40px; font-weight: 800; font-size: 44px; letter-spacing: 6px; text-transform: uppercase; background: rgba(10,5,20,.35); backdrop-filter: blur(8px); }
+.panel { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); }
+#nightp { background: radial-gradient(ellipse at 50% 42%, rgba(42,18,72,.9) 0%, rgba(26,15,46,.94) 45%, rgba(10,5,20,.98) 100%); }
+img.lg { position: absolute; opacity: 0; }
+#cta { position: absolute; left: 0; width: 1080px; top: 1150px; text-align: center; opacity: 0; }
+#cta span { display: inline-flex; align-items: center; gap: 22px; background: linear-gradient(90deg, #FF1E8E, #E91E63); font-weight: 800; font-size: 54px; padding: 30px 60px; border-radius: 80px; box-shadow: 0 20px 70px rgba(255,30,142,.55); }
+.badges { position: absolute; left: 0; width: 1080px; top: 1600px; display: flex; justify-content: center; gap: 30px; opacity: 0; }
+.badges img { height: 96px; }
+#shine { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%); mix-blend-mode: overlay; }
+</style></head><body>
+<div id="cam">
+  <img id="bg" alt="">
+  <div class="full" id="tint"></div>
+  <div class="full" id="shade"></div>
+  <div class="full" id="vig"></div>
+</div>
+
+<!-- A · accroche -->
+<div class="a big" id="a1" style="top:760px;font-size:150px">Ta soirée<br><span class="lt" style="font-size:120px;letter-spacing:-2px">est prête.</span></div>
+<div class="a lt" id="a2" style="top:700px;font-size:84px">Mais qui est</div>
+<div class="a big rose" id="a3" style="top:800px;font-size:150px">au courant ?</div>
+
+<!-- B · affiche puis story -->
+<div class="a big" id="b0" style="top:250px;font-size:92px;letter-spacing:-3px">Les affiches<br><span class="lt">s'arrachent.</span></div>
+<div id="poster">
+  <div class="half" id="hl"><div class="in"><div class="d">Samedi · 23h</div><div class="t">Neon<br>Night</div><div class="h">Entrée libre</div></div><div class="wet"></div></div>
+  <div class="half" id="hr"><div class="in"><div class="d">Samedi · 23h</div><div class="t">Neon<br>Night</div><div class="h">Entrée libre</div></div><div class="wet"></div></div>
+  <div id="tape1" style="left:-40px;top:-14px;transform:rotate(-24deg)"></div>
+  <div id="tape2" style="left:510px;top:-14px;transform:rotate(22deg)"></div>
+</div>
+<div class="a big" id="b1" style="top:220px;font-size:92px;letter-spacing:-3px">Les stories<br><span class="lt">disparaissent.</span></div>
+<div id="story"><div class="img"></div><div class="grad"></div><div class="bars"><i id="sbar"></i></div>
+  <div class="who"><b></b>Concert ce soir <span id="sago">· 23 h</span></div><div class="cap">Ce soir<br>21h</div></div>
+<div id="timer"><span id="tval">23:59:59</span><small>avant de disparaître</small></div>
+
+<!-- C · recherches -->
+<div class="a big" id="c0" style="top:300px;font-size:84px;letter-spacing:-3px"><span class="lt">Pendant ce temps,</span><br>des milliers<br>cherchent…</div>
+<div id="search"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><span id="q"></span></div>
+<div class="bub" style="left:90px;top:1060px">concert ce soir ?</div>
+<div class="bub" style="left:560px;top:1150px">sortir samedi</div>
+<div class="bub" style="left:140px;top:1260px">expo ce week-end</div>
+<div class="bub" style="left:600px;top:1010px">où sortir ?</div>
+<div class="bub" style="left:420px;top:1370px">atelier enfants</div>
+<div class="bub" style="left:70px;top:1470px">match ce soir</div>
+<div class="bub" style="left:640px;top:1560px">soirée près de moi</div>
+<div class="bub" style="left:220px;top:690px">brocante dimanche</div>
+<div class="bub" style="left:620px;top:600px">quoi faire ?</div>
+
+<!-- D · catégories -->
+<div class="lab" id="labD"><div class="k">Publie ton</div><div class="n" id="labDn"></div><div class="bar" id="labDb"></div></div>
+<div id="chrono"><span>⏱ 1 minute chrono</span></div>
+
+<!-- téléphone : formulaire, carte, Ce soir, rappel -->
+<div id="phone"><div id="scr"><div id="notch"></div>
+  <div class="view" id="vForm">
+    <div class="vt">Publier un event</div><div class="vs">Concert, soirée, expo, atelier…</div>
+    <div id="ph">+ photo ou vidéo<div class="img" id="phimg"></div></div>
+    <div class="fld" id="f1"><div class="l">Titre</div><div class="v" id="f1v"></div></div>
+    <div class="fld" id="f2"><div class="l">Date et heure</div><div class="v" id="f2v"></div></div>
+    <div class="fld" id="f3"><div class="l">Adresse</div><div class="v" id="f3v"></div></div>
+    <div id="btn">Publier</div>
+    <div id="ok"><div class="c"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path id="chk" d="M5 12.5l4.5 4.5L19 7.5" stroke-dasharray="24" stroke-dashoffset="24"/></svg></div><div class="tx">Publié !</div><div class="sb">Visible par toute la ville</div></div>
+  </div>
+  <div class="view" id="map">
+    <svg width="564" height="1194" viewBox="0 0 564 1194">
+      <g stroke="#2E1F4D" stroke-width="14" fill="none" stroke-linecap="round">
+        <path d="M-20 300 L600 360"/><path d="M-20 640 L600 560"/><path d="M-20 900 L600 980"/><path d="M120 -20 L180 1220"/><path d="M400 -20 L330 1220"/>
+      </g>
+      <g stroke="#24173F" stroke-width="6" fill="none"><path d="M-20 150 L600 200"/><path d="M-20 470 L600 470"/><path d="M-20 780 L600 760"/><path d="M-20 1080 L600 1110"/><path d="M40 -20 L60 1220"/><path d="M260 -20 L250 1220"/><path d="M500 -20 L520 1220"/></g>
+      <path d="M-20 1000 C150 940 300 1060 600 940" stroke="#1E3A5F" stroke-width="40" fill="none"/>
+      <g fill="#7B2D8E" opacity=".7"><circle cx="90" cy="380" r="9"/><circle cx="460" cy="250" r="9"/><circle cx="420" cy="800" r="9"/><circle cx="130" cy="860" r="9"/><circle cx="480" cy="620" r="9"/></g>
+    </svg>
+    <div class="mtag">📍 Autour de toi</div>
+    <div id="pin"><div class="r" id="pr"></div><svg class="p" viewBox="0 0 24 30"><path d="M12 29C12 29 2 17.5 2 11a10 10 0 0 1 20 0c0 6.5-10 18-10 18z" fill="#FF1E8E" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="11" r="4" fill="#fff"/></svg></div>
+    <div id="pinlab">Concert · Les Nuits Roses<small>Ce soir · 21h</small></div>
+  </div>
+  <div class="view" id="vSoir">
+    <div class="vt">Ce soir</div><div class="vs">Près de toi · samedi</div>
+    <div class="card" id="cs1"><div class="im" style="background-image:url(assets/ev-photo.jpg)"><div class="tag">21h</div></div><div class="bd"><div class="ti">Concert · Les Nuits Roses</div><div class="me">Concert · à 1,2 km · Entrée libre</div></div></div>
+    <div class="mini"><div style="background-image:url(assets/m1.jpg)"></div><div style="background-image:url(assets/m2.jpg)"></div></div>
+  </div>
+  <div id="notif"><div class="ic">⏰</div><div><div class="t1">Rappel · ce soir 21h</div><div class="t2">Les Nuits Roses commence dans 1 h</div></div></div>
+</div></div>
+<div class="a sc" id="e0" style="top:250px;font-size:36px">Sur la carte</div>
+<div class="a sc" id="e1" style="top:250px;font-size:36px">Dans « Ce soir »</div>
+<div class="a sc" id="e2" style="top:250px;font-size:36px">Rappel automatique</div>
+
+<!-- F · publics -->
+<div class="lab" id="labF"><div class="k">Tu es</div><div class="n" id="labFn"></div><div class="bar" id="labFb"></div></div>
+<div id="pro"><span>Compte pro</span></div>
+<div class="a big" id="h1" style="top:700px;font-size:196px;letter-spacing:-7px">GRATUIT</div>
+<div class="a big rose" id="h2" style="top:935px;font-size:118px;letter-spacing:-3px">&amp; illimité</div>
+
+<!-- G · fin -->
+<div class="a big" id="g0" style="top:760px;font-size:140px">Ton public<br><span class="lt" style="font-size:110px;letter-spacing:-2px">est déjà là.</span></div>
+<div class="panel" id="nightp"></div>
+<div class="a lt" id="g1" style="top:640px;font-size:80px">sur</div>
+<img class="lg" id="g2" src="assets/macity-logo.svg" style="left:215px;top:770px;width:650px" alt="">
+<div id="cta"><span>Publie ton event <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div class="a" id="g4" style="top:1350px;font-size:34px;font-weight:600;line-height:1.5;color:rgba(255,255,255,.85)">Bouton <b class="rose">Publier</b>, en bas de l'appli<br><span style="font-size:28px;font-weight:500;color:rgba(255,255,255,.6)">Compte pro gratuit · particuliers dès 1,99 €</span></div>
+<div class="badges" id="g5"><img src="assets/badge-app-store-fr.svg" alt=""><img src="assets/badge-google-play-fr.png" alt=""></div>
+<div id="shine"></div>
+
+<div id="overlay">
+  <div class="full" id="grain"></div>
+  <div class="full" id="flash"></div>
+</div>
+<script src="plan.js"></script>
+<script>
+const V = { DUR: 30 };
+window.DUR = V.DUR;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => cl((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eback = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function io(t, a, b, din = .3, dout = .25) { const i = eo(prog(t, a, din)), o = 1 - prog(t, b - dout, dout); return { o: Math.min(i, o), i }; }
+function show(id, t, a, b, f, din, dout) { const e = $(id), r = io(t, a, b, din, dout); e.style.opacity = r.o; e.style.transform = f ? f(r.i, t) : ''; return r; }
+const typed = (s, t, a, cps) => s.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const PLAN = window.PLAN;
+function cutAt(t) { const c = PLAN.cuts; for (let i = 0; i < c.length; i++) if (t < c[i].t1) return [i, c[i]]; return [c.length - 1, c[c.length - 1]]; }
+function loadImg(src) { return new Promise(r => { const im = $('bg'); im.onload = r; im.onerror = r; im.src = src; }); }
+const bubs = [...document.querySelectorAll('.bub')];
+
+window.render = async function (t) {
+  const f = Math.min(Math.round(t * 30) + 1, Math.round(PLAN.dur * 30));
+  await loadImg('bgframes/f' + String(f).padStart(4, '0') + '.jpg');
+  const [ci, c] = cutAt(t), p = (t - c.t0) / (c.t1 - c.t0), sinceCut = t - c.t0;
+  const nerv = 'ADF'.includes(c.seq), punch = nerv ? .07 * (1 - eo(cl(sinceCut / .18))) : 0;
+  let sc = 1.02 + .07 * p + punch, rot = 0, blur = 0, bright = 1, sat = 1.08;
+  if (c.seq === 'A') { rot = (ci % 2 ? 1 : -1) * .6 * (1 - eo(cl(sinceCut / .2))); }
+  if (c.seq === 'A' && t > 1.5) { sat = .55; bright = .8; }              // la salle vide : on désature
+  if (c.seq === 'B') { sat = .7; bright = .75; }
+  if (c.seq === 'C') { bright = .7; }
+  if (c.seq === 'P' || c.seq === 'E') { blur = 14; bright = .55; sc = 1.1 + .03 * p; }
+  if (c.seq === 'H') { sat = 1.25; bright = .8; }
+  if (c.seq === 'G') { sat = 1.2; }
+  if (c.seq === 'Z') { blur = 10; bright = .9; sat = 1.3; }
+  const sh = (c.seq === 'A' && t < 1.5) ? Math.sin(t * 90) * 5 * (1 - eo(cl(sinceCut / .15))) : 0;
+  $('bg').style.transform = `translate(${sh}px,${-sh * .6}px) scale(${sc}) rotate(${rot}deg)`;
+  $('bg').style.filter = `saturate(${sat}) contrast(1.07) brightness(${bright}) blur(${blur}px)`;
+
+  let fl = 0;
+  for (const [x, a] of [[3.0, .35], [7.0, .3], [10.3, .5], [13.65, .25], [19.5, .4], [22.1, .3], [23.34, .45], [24.4, .3]]) fl = Math.max(fl, a * (1 - prog(t, x, .22)) * (t >= x ? 1 : 0));
+  $('flash').style.opacity = fl;
+
+  // A
+  show('a1', t, .15, 1.45, i => `scale(${1.4 - .4 * eback(i)}) translateY(${Math.sin(t * 60) * 2}px)`);
+  show('a2', t, 1.5, 3.0, i => `translateY(${30 * (1 - i)}px)`);
+  show('a3', t, 1.95, 3.0, i => `scale(${1.5 - .5 * eback(i)})`);
+
+  // B · affiche collée, puis arrachée en deux sur « s'arrachent » (3,62 s)
+  show('b0', t, 3.15, 4.85, i => `translateY(${-30 * (1 - i)}px)`);
+  const pe = io(t, 3.05, 4.85, .25, .15); $('poster').style.opacity = pe.o;
+  $('poster').style.transform = `scale(${1.15 - .15 * eo(pe.i)}) rotate(${-2 + 1.2 * (1 - pe.i)}deg)`;
+  const tr = eio(prog(t, 3.65, .9));
+  $('hl').style.transform = `translate(${-380 * tr}px,${260 * tr * tr}px) rotate(${-26 * tr}deg)`;
+  $('hr').style.transform = `translate(${420 * tr}px,${320 * tr * tr}px) rotate(${32 * tr}deg)`;
+  $('tape1').style.opacity = $('tape2').style.opacity = 1 - prog(t, 3.65, .2);
+  // story : la barre file, le compteur fond, la story s'efface sur « disparaissent » (5,44 s)
+  show('b1', t, 4.9, 7.0, i => `translateY(${-30 * (1 - i)}px)`);
+  const st = $('story'), ss = io(t, 4.95, 7.0, .3, .1), gone = eio(prog(t, 5.6, .9));
+  st.style.opacity = ss.o * (1 - gone);
+  st.style.transform = `scale(${(1.1 - .1 * eo(ss.i)) * (1 - .25 * gone)}) translateY(${-60 * gone}px)`;
+  st.style.filter = `blur(${22 * gone}px) grayscale(${gone})`;
+  $('sbar').style.width = (100 * prog(t, 4.95, 1.4)) + '%';
+  const left = Math.max(0, 86399 * (1 - eio(prog(t, 5.1, 1.3))));
+  const hh = Math.floor(left / 3600), mm = Math.floor(left / 60) % 60, s2 = Math.floor(left) % 60;
+  $('tval').textContent = [hh, mm, s2].map(x => String(x).padStart(2, '0')).join(':');
+  $('tval').style.color = left < 1 ? '#FF1E8E' : '#fff';
+  show('timer', t, 5.05, 7.0);
+
+  // C · la recherche se tape, les bulles fusent
+  show('c0', t, 7.1, 10.25, i => `translateY(${-30 * (1 - i)}px)`);
+  show('search', t, 7.25, 10.25, i => `scale(${.9 + .1 * eback(i)})`);
+  $('q').textContent = typed('que faire ce soir ?', t, 7.5, 16);
+  bubs.forEach((b, k) => {
+    const a = 8.0 + k * .2, r = io(t, a, 10.25, .25, .2);
+    b.style.opacity = r.o; b.style.transform = `scale(${.6 + .4 * eback(r.i)}) translateY(${-12 * (t - a)}px)`;
+  });
+
+  // D · catégories sur chaque mot
+  const ld = $('labD');
+  if (c.seq === 'D') {
+    ld.style.opacity = 1 - prog(t, 13.5, .15);
+    $('labDn').textContent = c.lab;
+    const k = eo(cl(sinceCut / .16));
+    $('labDn').style.transform = `translateX(${-60 * (1 - k)}px)`; $('labDn').style.opacity = k;
+    $('labDb').style.width = (40 + 220 * eo(cl(sinceCut / .45))) + 'px';
+  } else ld.style.opacity = 0;
+
+  // téléphone 13,65 - 19,5 s
+  const ph = io(t, 13.6, 19.55, .35, .2);
+  $('phone').style.opacity = ph.o;
+  $('phone').style.transform = `translateY(${260 * (1 - ph.i)}px) rotate(${-3 * (1 - ph.i)}deg) scale(${.98 + .02 * Math.sin(t * .8)})`;
+  show('chrono', t, 13.75, 15.35, i => `scale(${1.3 - .3 * eback(i)})`);
+  const vf = 1 - prog(t, 15.35, .2); $('vForm').style.opacity = vf;
+  $('phimg').style.opacity = eo(prog(t, 13.8, .2));
+  const fills = [['f1', 'Les Nuits Roses', 13.95], ['f2', 'Sam. 20 déc. · 21h', 14.25], ['f3', 'Toulouse · 31000', 14.5]];
+  for (const [id, s, a] of fills) { $(id + 'v').textContent = typed(s, t, a, 70); $(id).classList.toggle('on', t >= a && t < a + .3); }
+  $('btn').style.transform = `scale(${t > 14.72 && t < 14.86 ? .93 : 1})`;
+  $('ok').style.opacity = eo(prog(t, 14.82, .15));
+  $('chk').style.strokeDashoffset = 24 * (1 - eo(prog(t, 14.9, .3)));
+  // carte : le pin tombe sur « carte » (16,14 s)
+  $('map').style.opacity = Math.min(eo(prog(t, 15.35, .2)), 1 - prog(t, 16.6, .2));
+  const pd = prog(t, 15.75, .35); $('pin').style.transform = `translateY(${-500 * (1 - eback(pd))}px)`; $('pin').style.opacity = pd > 0 ? 1 : 0;
+  const ring = ((t - 16.1) % .8) / .8; $('pr').style.opacity = t > 16.1 ? 1 - ring : 0; $('pr').style.transform = `scale(${.4 + 1.4 * ring})`;
+  const pl = prog(t, 16.15, .25); $('pinlab').style.opacity = eo(pl); $('pinlab').style.transform = `translateX(-50%) translateY(${20 * (1 - eo(pl))}px)`;
+  // Ce soir (16,94 s), puis rappel (18,46 s)
+  $('vSoir').style.opacity = eo(prog(t, 16.6, .25));
+  $('cs1').style.transform = `translateY(${120 * (1 - eback(prog(t, 16.75, .4)))}px)`;
+  const nt = prog(t, 18.3, .35); $('notif').style.opacity = eo(nt); $('notif').style.transform = `translateY(${-140 * (1 - eback(nt))}px)`;
+  show('e0', t, 15.45, 16.6, i => `translateY(${-20 * (1 - i)}px)`, .25, .15);
+  show('e1', t, 16.7, 18.2, i => `translateY(${-20 * (1 - i)}px)`, .25, .15);
+  show('e2', t, 18.3, 19.5, i => `translateY(${-20 * (1 - i)}px)`, .25, .15);
+
+  // F · publics, puis gratuit et illimité
+  const lf = $('labF');
+  if (c.seq === 'F') {
+    lf.style.opacity = 1 - prog(t, 21.95, .15);
+    if ($('labFn').textContent !== c.lab) $('labFn').textContent = c.lab;
+    const t0 = c.lab === 'Établissements' ? 21.25 : c.t0, k = eo(cl((t - t0) / .16));
+    $('labFn').style.transform = `translateX(${-60 * (1 - k)}px)`; $('labFn').style.opacity = k;
+    $('labFb').style.width = (40 + 220 * eo(cl((t - t0) / .45))) + 'px';
+  } else lf.style.opacity = 0;
+  show('pro', t, 22.2, 24.35, i => `translateY(${-30 * (1 - i)}px)`);
+  show('h1', t, 23.34, 24.35, i => `scale(${1.6 - .6 * eback(i)})`, .25, .15);
+  show('h2', t, 23.7, 24.35, i => `translateY(${40 * (1 - i)}px)`, .25, .15);
+
+  // G
+  show('g0', t, 24.6, 26.15, i => `scale(${1.3 - .3 * eback(i)})`);
+  const wn = eo(prog(t, 26.05, .4)); $('nightp').style.clipPath = `inset(${100 * (1 - wn)}% 0 0 0)`;
+  show('g1', t, 26.2, 99, i => `translateY(${30 * (1 - i)}px)`);
+  const rl = io(t, 26.4, 99, .5); $('g2').style.opacity = rl.o; $('g2').style.transform = `scale(${.8 + .2 * eback(rl.i)})`;
+  const sp = prog(t, 26.8, .9); $('shine').style.opacity = sp > 0 && sp < 1 ? 1 : 0; $('shine').style.transform = `translateX(${-1100 + 2200 * sp}px)`;
+  const rc = io(t, 27.1, 99, .45); $('cta').style.opacity = rc.o; $('cta').style.transform = `scale(${(.7 + .3 * eback(rc.i)) * (1 + .025 * Math.sin((t - 27.6) * 5) * (t > 27.6 ? 1 : 0))})`;
+  show('g4', t, 27.6, 99, i => `translateY(${24 * (1 - i)}px)`);
+  const rb5 = io(t, 28.0, 99); $('g5').style.opacity = rb5.o; $('g5').style.transform = `translateY(${30 * (1 - rb5.i)}px)`;
+};
+</script>
+</body></html>

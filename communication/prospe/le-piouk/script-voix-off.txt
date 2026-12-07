@@ -1,0 +1,13 @@
+Voix off (edge-tts, voix Denise, +10 %)
+
+a1  Aujourd'hui, MaCity met en avant un traiteur à Toulouse...
+a2  Le Piouk !
+b1  Des saveurs d'ailleurs, en sucré comme en salé, à Toulouse.
+c1  Côté salé : accras, bowls gourmands, saucisses épicées et sandwichs gratinés.
+d1  Côté sucré : brioches tressées, muffins, cupcakes, et des floups artisanaux : cacahuète, exotique et coco.
+e1  Anniversaires, buffets, événements : Le Piouk crée l'instant, avec des emballages personnalisés.
+f1  Et pour les fêtes : coffrets gourmands, brioches et chocolat chaud.
+h1  Retrouve Le Piouk sur MaCity, et passe commande !
+
+Modifier : régénérer voix/<id>.wav, mettre à jour voix/durs.tsv, puis python3 timeline.py && python3 audio.py,
+rendu : PW=<playwright-core> node render_node.js piouk.html frames 30, puis ffmpeg.

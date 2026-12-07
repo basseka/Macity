@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>3 boutons pour ta soirée (v3 premium)</title>
+<style>
+  @font-face { font-family: Inter; src: url(assets/Inter-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Inter; src: url(assets/Inter-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Black.ttf); font-weight: 900; }
+  @font-face { font-family: Playfair; src: url(assets/Playfair-Italic.ttf); font-style: italic; }
+  :root { --silver: #C9CED6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: Inter, sans-serif; color: #fff; }
+  /* Rushes plein cadre */
+  #bgv { position: absolute; inset: 0; overflow: hidden; }
+  #bgv img { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  #shade { position: absolute; inset: 0; background: #000; opacity: .25; }
+  #vign { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 70% at 50% 50%, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 100%),
+          linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 70%, rgba(0,0,0,.7) 100%); }
+  #grain { position: absolute; inset: -50px; opacity: .07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 90; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+
+  .pf { font-family: Playfair, serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  .caps { font: 600 30px Inter; letter-spacing: .42em; text-transform: uppercase; color: var(--silver); }
+  .w { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; text-shadow: 0 6px 40px rgba(0,0,0,.55); }
+  .rule { display: block; width: 120px; height: 2px; background: var(--silver); margin: 34px auto; opacity: .8; }
+  #trio { position: absolute; left: 0; right: 0; top: 1280px; display: flex; justify-content: center; gap: 46px; }
+  #trio i { width: 190px; height: 190px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); display: grid; place-items: center; font: italic 120px/1 Playfair; opacity: 0; backdrop-filter: blur(6px); background: rgba(0,0,0,.25); }
+
+  /* Téléphone */
+  #phone { position: absolute; left: 262px; top: 560px; width: 556px; height: 1190px; border-radius: 70px; background: #050505; padding: 12px; z-index: 5;
+           box-shadow: 0 0 0 2px #8d939c, 0 0 0 5px #1b1b1b, 0 60px 140px rgba(0,0,0,.85); }
+  #phone::after { content: ''; position: absolute; inset: 0; border-radius: 70px; background: linear-gradient(125deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 32%); pointer-events: none; }
+  #screen { width: 532px; height: 1166px; border-radius: 58px; overflow: hidden; position: relative; background: #F6F1E6; }
+  .shot { position: absolute; left: 0; top: 0; width: 828px; height: 1792px; opacity: 0; transform-origin: 0 0; }
+  #ring { position: absolute; left: 0; top: 0; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 24px rgba(255,255,255,.8); opacity: 0; z-index: 4; }
+  #finger { position: absolute; left: 0; top: 0; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid #fff; box-shadow: 0 8px 26px rgba(0,0,0,.5); opacity: 0; z-index: 5; }
+
+  /* En-tête de section */
+  .hd { position: absolute; left: 0; right: 0; top: 120px; text-align: center; opacity: 0; z-index: 6; }
+  .hd .caps { font-size: 28px; }
+  .hd .t { font-size: 128px; line-height: 1.02; margin-top: 18px; }
+  .hd .s { margin-top: 20px; font: 500 30px Inter; letter-spacing: .2em; text-transform: uppercase; color: var(--silver); }
+
+  /* Légendes et pastilles en verre */
+  .cap { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; z-index: 8; }
+  .cap span { display: inline-block; font-size: 64px; padding: 6px 30px 14px; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+  .chip { position: absolute; padding: 16px 28px; border-radius: 999px; font: 600 34px Inter; color: #fff; background: rgba(15,15,18,.45); border: 1.5px solid rgba(255,255,255,.55);
+          backdrop-filter: blur(14px); box-shadow: 0 18px 40px rgba(0,0,0,.45); opacity: 0; z-index: 8; white-space: nowrap; }
+  #secret { position: absolute; left: 0; right: 0; top: 960px; text-align: center; z-index: 9; opacity: 0; }
+  #secret .pf { font-size: 150px; text-shadow: 0 6px 50px rgba(0,0,0,.9); }
+
+  /* Fin */
+  #logo { position: absolute; left: 0; right: 0; top: 1010px; text-align: center; font: 900 140px Inter; letter-spacing: -.04em; opacity: 0; }
+  #logo b { color: #FF1E8E; }
+  #rec { position: absolute; left: 0; right: 0; top: 1230px; text-align: center; }
+  #rec div { font-size: 54px; margin: 6px 0; opacity: 0; }
+  #rec i { font: 600 26px Inter; font-style: normal; letter-spacing: .3em; color: var(--silver); margin-right: 18px; vertical-align: 10px; }
+  #stores { position: absolute; left: 0; right: 0; top: 1620px; display: flex; justify-content: center; gap: 34px; opacity: 0; }
+  #stores img { height: 104px; }
+  #credits { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font: 500 18px Inter; color: rgba(255,255,255,.45); letter-spacing: .1em; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="bgv"><img id="v0"><div id="shade"></div><div id="vign"></div><div id="grain"></div></div>
+
+<!-- S1 accroche -->
+<section class="scene" id="s1">
+  <div class="w" id="w1" style="top:560px"><div class="pf" style="font-size:300px">20h.</div></div>
+  <div class="w" id="w2" style="top:660px"><div class="pf" style="font-size:170px;line-height:1.05">Rien<br>de prévu ?</div></div>
+  <div class="w" id="w4" style="top:640px"><div class="pf" style="font-size:280px">Stop.</div></div>
+  <div class="w" id="w5" style="top:520px"><div class="caps">MaCity</div><span class="rule"></span><div class="pf" style="font-size:150px;line-height:1.05">Trois<br>boutons.</div></div>
+  <div id="trio"><i>1</i><i>2</i><i>?</i></div>
+</section>
+
+<!-- S2 les 3 boutons -->
+<section class="scene" id="s2">
+  <div class="hd" id="h1"><div class="caps">— N° 01 —</div><div class="t pf">Ce soir</div><div class="s">En haut de l'accueil</div></div>
+  <div class="hd" id="h2"><div class="caps">— N° 02 —</div><div class="t pf">Quoi faire ce soir</div><div class="s">La bulle néon</div></div>
+  <div class="hd" id="h3"><div class="caps">— N° 03 · le secret —</div><div class="t pf">Trouver ma soirée</div><div class="s">Dans Night</div></div>
+
+  <div id="phone"><div id="screen">
+    <img class="shot" id="i1" src="assets/home.png">
+    <img class="shot" id="i2" src="assets/bulle.png">
+    <img class="shot" id="i3" src="assets/night.png">
+    <div id="ring"></div><div id="finger"></div>
+  </div></div>
+
+  <div class="cap" id="k1" style="top:1780px"><span class="pf">Tous les events du soir.</span></div>
+  <div class="chip" id="c1" style="left:40px;top:820px">🥂 Entre amis</div>
+  <div class="chip" id="c2" style="left:640px;top:1000px">🎤 Un concert</div>
+  <div class="chip" id="c3" style="left:50px;top:1180px">🍽️ Après dîner</div>
+  <div class="cap" id="k3" style="top:1780px"><span class="pf">Des idées sur mesure.</span></div>
+  <div id="secret"><div class="pf">le secret.</div></div>
+  <div class="chip" id="d1c" style="left:30px;top:700px">🥂 Entre amis</div>
+  <div class="chip" id="d2c" style="left:640px;top:820px">25 ans et +</div>
+  <div class="chip" id="d3c" style="left:40px;top:960px">💃 Danser</div>
+  <div class="chip" id="d4c" style="left:660px;top:1100px">🎧 Électro</div>
+  <div class="chip" id="d5c" style="left:30px;top:1240px">🌙 Ce soir</div>
+  <div class="chip" id="d6c" style="left:620px;top:1380px">🕑 Jusqu'à 2 h</div>
+  <div class="cap" id="k4" style="top:1780px"><span class="pf">Les clubs faits pour toi.</span></div>
+</section>
+
+<!-- S3 fin -->
+<section class="scene" id="s3">
+  <div class="w" id="e1" style="top:330px"><div class="caps">Ce soir</div><span class="rule"></span><div class="pf" style="font-size:190px;line-height:1.02">Plus<br>d'excuse.</div></div>
+  <div id="logo">Ma<b>City</b></div>
+  <div id="rec"><div class="pf"><i>01</i>Ce soir</div><div class="pf"><i>02</i>Quoi faire ce soir</div><div class="pf"><i>03</i>Trouver ma soirée</div></div>
+  <div id="stores"><img src="assets/badge-app-store-fr.svg"><img src="assets/badge-google-play-fr.png"></div>
+  <p id="credits">Gratuit sur iPhone et Android</p>
+</section>
+<div id="flash"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+};
+var V = /*CUES*/{"a1": 0.15, "a1_end": 2.206, "a2": 2.506, "a2_end": 5.524, "b1": 6.074, "b1_end": 9.795, "c1": 10.495, "c1_end": 12.468, "c2": 12.768, "c2_end": 15.046, "d1": 15.746, "d1_end": 18.05, "d2": 18.5, "d2_end": 19.881, "d3": 20.331, "d3_end": 22.055, "e1": 22.755, "e1_end": 26.59, "DUR": 28.59}/*END*/;
+const DUR = V.DUR;
+
+const SEC = [V.a2_end + .2, V.c1 - .25, V.d1 - .25, V.d3_end + .35];
+const SC = 532 / 828;
+const Z = [
+  { img: 'i1', t: [V.b1 + 1.0, V.b1 + 1.6], tap: V.b1 + 1.95, x: 385, y: 393, s: 2.1 },
+  { img: 'i2', t: [V.c1 + .9, V.c1 + 1.45], tap: V.c1_end + .2, x: 413, y: 857, s: 1.9 },
+  { img: 'i3', t: [V.d2 + .55, V.d2 + 1.05], tap: V.d2_end + .25, x: 413, y: 1533, s: 1.8 },
+];
+const TAPS = Z.map(z => z.tap);
+const S = { s1: [-1, SEC[0] + .05], s2: [SEC[0] - .05, SEC[3]], s3: [SEC[3] - .05, DUR + 1] };
+
+// ---- montage des rushes : [début, id] ; coupes courtes dans l'accroche, plus posées ensuite
+const POOL = {
+  hook: [42038, 49875, 41161, 42342, 49878, 40654],
+  s1: [4269, 830, 344, 4026, 4344],
+  s2: [342, 22738, 4293, 43962, 5133, 51550],
+  s3: [303, 50433, 46893, 49079, 51540],
+  end: [49875, 40477, 42342, 49878],
+};
+const CUTS = [];
+(function () {
+  const plan = [[0, SEC[0], 'hook', .42], [SEC[0], SEC[1], 's1', .9], [SEC[1], SEC[2], 's2', .85], [SEC[2], SEC[3], 's3', .75], [SEC[3], DUR + .5, 'end', 1.2]];
+  for (const [a, b, k, d] of plan) { let t = a, i = 0; while (t < b) { CUTS.push([t, POOL[k][i % POOL[k].length]]); t += d; i++; } }
+})();
+const preload = new Set(); CUTS.forEach(([, id]) => preload.add(id));
+function bg(t) {
+  let c = CUTS[0]; for (const x of CUTS) if (t >= x[0]) c = x;
+  const n = clamp(Math.floor((t - c[0]) * 30), 0, 44) + 1;
+  const src = `clip/${c[1]}/${String(n).padStart(4, '0')}.jpg`;
+  if ($('v0').getAttribute('src') !== src) $('v0').setAttribute('src', src);
+  // poussée lente sur chaque plan
+  $('v0').style.transform = `scale(${1.04 + .05 * clamp((t - c[0]) / 1.5)})`;
+  // assombri sous le téléphone, plus clair dans l'accroche et la fin
+  const inS2 = t > SEC[0] && t < SEC[3];
+  $('shade').style.opacity = inS2 ? .55 : .3;
+}
+
+function win(t, a, b, f = .2) { return clamp((t - a) / f) * clamp((b - t) / f); }
+function fadeUp(id, t, a, b, dist = 40) { // apparition douce et élégante
+  const el = $(id), k = E.out(clamp((t - a) / .45));
+  el.style.opacity = t >= a && t < b + .25 ? clamp((t - a) / .3) * clamp((b + .25 - t) / .25) : 0;
+  el.style.transform = `translateY(${(1 - k) * dist}px)`;
+  el.style.filter = `blur(${(1 - clamp((t - a) / .35)) * 10}px)`;
+}
+function flash(t, times) { let f = 0; times.forEach(tt => { if (t >= tt && t < tt + .12) f = Math.max(f, .35 * (1 - (t - tt) / .12)); }); $('flash').style.opacity = f; }
+
+window.render = function (t) {
+  bg(t);
+  for (const k in S) $(k).style.opacity = clamp((t - S[k][0]) / .1) * clamp((S[k][1] - t) / .1);
+  flash(t, [V.a2, SEC[0], SEC[1], SEC[2], SEC[3]]);
+
+  // S1
+  fadeUp('w1', t, .1, V.a1 + .75); fadeUp('w2', t, V.a1 + .85, V.a2 - .25);
+  fadeUp('w4', t, V.a2, V.a2 + .5); fadeUp('w5', t, V.a2 + .75, SEC[0] - .1);
+  [...$('trio').children].forEach((d, i) => { const a = V.a2 + 1.2 + i * .2, k = E.out(clamp((t - a) / .4));
+    d.style.opacity = t >= a && t < SEC[0] ? k : 0; d.style.transform = `scale(${.8 + .2 * k})`; });
+
+  // S2
+  [1, 2, 3].forEach(i => fadeUp('h' + i, t, SEC[i - 1] + .1, SEC[i] - .2, 30));
+  let sec = Math.max(0, SEC.filter((s, i) => i < 3 && t >= s).length - 1);
+  const pk = E.out(clamp((t - SEC[0]) / .7)), sw = E.io(clamp((t - SEC[sec]) / .5));
+  $('phone').style.transform = `translateY(${(1 - pk) * 1100}px) scale(${1 + .025 * clamp((t - SEC[sec]) / 3)})`;
+  let ring = 0, rx = 0, ry = 0, fop = 0, fx = 0, fy = 0, fs = 1;
+  Z.forEach((z, i) => {
+    const el = $(z.img);
+    el.style.opacity = sec === i ? (i === 0 ? 1 : sw) : (sec === i + 1 ? 1 - sw : 0);
+    el.style.filter = i === 2 ? `blur(${18 * (1 - clamp((t - V.d2 + .35) / .35))}px)` : 'none';
+    const k = E.io(clamp((t - z.t[0]) / (z.t[1] - z.t[0]))) * (1 - E.io(clamp((t - z.tap - .55) / .45)));
+    const tx = z.x * SC, ty = z.y * SC, s = lerp(1, z.s, k), cx = 266, cy = 560;
+    const ox = lerp(0, cx - tx * z.s, k), oy = lerp(0, cy - ty * z.s, k);
+    el.style.transform = `translate(${ox}px, ${oy}px) scale(${SC * s})`;
+    if (sec === i) {
+      const px = ox + tx * s, py = oy + ty * s;
+      if (t > z.tap - .7 && t < z.tap + .4) {
+        const a = clamp((t - z.tap + .7) / .5); fop = clamp((t - z.tap + .7) / .15) * clamp((z.tap + .4 - t) / .15);
+        fx = lerp(px + 140, px, E.io(a)); fy = lerp(py + 240, py, E.io(a)); fs = 1 - .18 * win(t, z.tap - .05, z.tap + .1, .05);
+      }
+      if (t >= z.tap && t < z.tap + .6) { ring = (t - z.tap) / .6; rx = px; ry = py; }
+    }
+  });
+  const R = 36 + 90 * E.out(ring);
+  $('ring').style.opacity = ring > 0 ? 1 - ring : 0; $('ring').style.width = $('ring').style.height = 2 * R + 'px';
+  $('ring').style.transform = `translate(${rx - R}px, ${ry - R}px)`;
+  $('finger').style.opacity = fop; $('finger').style.transform = `translate(${fx}px, ${fy}px) scale(${fs})`;
+  fadeUp('k1', t, Z[0].tap + .3, SEC[1] - .2);
+  fadeUp('c1', t, V.c2 + .05, SEC[2] - .2, 30); fadeUp('c2', t, V.c2 + .3, SEC[2] - .2, 30); fadeUp('c3', t, V.c2 + .55, SEC[2] - .2, 30);
+  fadeUp('k3', t, V.c2 + 1.1, SEC[2] - .2);
+  fadeUp('secret', t, V.d1 + .9, V.d2 - .2, 20);
+  ['d1c', 'd2c', 'd3c', 'd4c', 'd5c', 'd6c'].forEach((id, i) => fadeUp(id, t, Z[2].tap + .35 + i * .14, SEC[3] - .2, 30));
+  fadeUp('k4', t, V.d3 + 1.0, SEC[3] - .2);
+
+  // S3
+  fadeUp('e1', t, SEC[3] + .1, DUR + 1);
+  fadeUp('logo', t, V.e1 + .1, DUR + 1, 30);
+  [...$('rec').children].forEach((d, i) => { const a = V.e1 + .9 + i * .18, k = E.out(clamp((t - a) / .45)); d.style.opacity = k; d.style.transform = `translateY(${(1 - k) * 30}px)`; });
+  fadeUp('stores', t, V.e1 + 1.7, DUR + 1, 50); fadeUp('credits', t, V.e1 + 2.0, DUR + 1, 10);
+};
+window.DUR = DUR; window.TAPS = TAPS;
+window.HITS = [V.a2, SEC[0], SEC[1], SEC[2], SEC[3]];
+window.PRELOAD = [...preload];
+</script>
+</body>
+</html>

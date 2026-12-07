@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Piouk</title>
+<style>
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-ExtraBold.ttf); font-weight: 800; }
+  :root { --or: #D9A84E; --or2: #F5D58A; --noir: #0D0A07; --madras-r: #D7261E; --madras-j: #F2C230; --madras-v: #2E9E4F; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--noir); font-family: Poppins, sans-serif; color: #fff; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none;
+    background: radial-gradient(ellipse 110% 60% at 50% 0%, #3a2814 0%, #170f08 55%, var(--noir) 90%); }
+  .serif { font-family: 'Noto Serif Display', 'Noto Serif', serif; font-weight: 400; }
+  .gold { background: linear-gradient(180deg, #FBE3A6, #D9A84E 55%, #A8762A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .t { position: absolute; left: 60px; right: 60px; text-align: center; }
+  .title { font-size: 120px; line-height: 1.1; letter-spacing: .02em; }
+  .tile { position: absolute; border-radius: 34px; overflow: hidden; border: 5px solid var(--or); box-shadow: 0 30px 70px rgba(0,0,0,.6); background: #000; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile b { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; padding: 10px 26px; border-radius: 999px; background: rgba(13,10,7,.85); border: 2px solid var(--or); font: 700 38px Poppins; color: var(--or2); }
+  .chip { display: inline-block; padding: 18px 40px; border-radius: 999px; font: 700 46px Poppins; background: linear-gradient(90deg, #E2B45C, #B8862F); color: #1a1006; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+  .madras { position: absolute; left: 0; right: 0; height: 26px; background: repeating-linear-gradient(90deg, var(--madras-r) 0 60px, var(--madras-j) 60px 90px, var(--madras-v) 90px 120px, var(--madras-r) 120px 150px, #fff 150px 156px); opacity: .9; }
+  /* logo recréé */
+  .logo { position: absolute; left: 50%; width: 640px; height: 640px; margin-left: -320px; }
+  .logo svg { position: absolute; inset: 0; }
+  .logo .w { position: absolute; left: 0; right: 0; top: 268px; text-align: center; font-size: 118px; letter-spacing: .06em; color: #fff; }
+  #wipe { position: absolute; inset: 0; pointer-events: none; z-index: 50; background: linear-gradient(100deg, transparent 0%, #F5D58A 40%, #D9A84E 50%, #A8762A 60%, transparent 100%); }
+</style>
+</head>
+<body>
+
+<!-- 0. Accroche -->
+<div class="scene" id="s0">
+  <div id="mos" style="position:absolute;inset:-200px;filter:blur(4px) brightness(.32)"></div>
+  <div class="t" style="top:560px">
+    <div id="h1" style="font:800 100px Poppins">Aujourd'hui</div>
+    <img id="h2" src="assets/macity-logo.svg" style="width:780px;margin:16px 0" alt="">
+    <div id="h3" style="font:800 104px Poppins">met en avant</div>
+    <div id="h4" class="serif gold" style="font-size:96px;line-height:1.2;padding-top:10px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.9))">un traiteur à Toulouse…</div>
+  </div>
+</div>
+
+<!-- 1. Logo -->
+<div class="scene" id="s1">
+  <div class="madras" id="md1" style="top:120px"></div>
+  <div class="logo" id="lg1" style="top:330px">
+    <svg viewBox="0 0 640 640"><circle id="ring" cx="320" cy="320" r="300" fill="#000" stroke="#D9A84E" stroke-width="7"/><circle id="ring2" cx="320" cy="320" r="286" fill="none" stroke="#D9A84E" stroke-width="2.5"/></svg>
+    <div class="w serif" id="lgw">LE PIOUK</div>
+    <div id="fork" style="position:absolute;left:520px;top:250px;font-size:96px;transform:rotate(25deg)">🍴</div>
+  </div>
+  <div class="t serif gold" id="tg1" style="top:1060px;font-size:96px;line-height:1.15;padding-top:6px">Saveurs d'ailleurs</div>
+  <div class="t" id="tg2" style="top:1210px;font:700 60px Poppins;color:#fff">Sucré <span style="color:var(--or)">&amp;</span> Salé</div>
+  <div class="t" id="tg3" style="top:1360px"><span class="chip">📍 Toulouse</span></div>
+  <div class="madras" id="md2" style="bottom:120px"></div>
+</div>
+
+<!-- 2. Salé -->
+<div class="scene" id="s2"><div class="t serif gold title" id="s2t" style="top:110px">Côté salé 🌶️</div><div id="s2g"></div></div>
+<!-- 3. Sucré -->
+<div class="scene" id="s3"><div class="t serif gold title" id="s3t" style="top:110px">Côté sucré 🍰</div><div id="s3g"></div></div>
+<!-- 4. Événements -->
+<div class="scene" id="s4">
+  <div id="s4g"></div>
+  <div class="t serif gold" id="s4q" style="top:1350px;font-size:84px;line-height:1.15;padding-top:6px">Le Piouk crée l'instant ✨</div>
+  <div class="t" id="s4c" style="top:1640px"><span class="chip">🎁 Emballages personnalisés</span></div>
+</div>
+<!-- 5. Fêtes -->
+<div class="scene" id="s5"><div class="t serif gold title" id="s5t" style="top:110px">Spécial fêtes 🎄</div><div id="s5g"></div><div class="madras" style="bottom:0"></div></div>
+
+<!-- 6. Fin -->
+<div class="scene" id="s6">
+  <div class="logo" id="lg6" style="top:120px;transform:scale(.62);transform-origin:50% 0">
+    <svg viewBox="0 0 640 640"><circle cx="320" cy="320" r="300" fill="#000" stroke="#D9A84E" stroke-width="7"/><circle cx="320" cy="320" r="286" fill="none" stroke="#D9A84E" stroke-width="2.5"/></svg>
+    <div class="w serif">LE PIOUK</div>
+    <div style="position:absolute;left:520px;top:250px;font-size:96px;transform:rotate(25deg)">🍴</div>
+  </div>
+  <div class="t serif gold" id="e1" style="top:560px;font-size:58px;white-space:nowrap;line-height:1.2;padding-top:4px">Saveurs d'ailleurs · Sucré &amp; Salé</div>
+  <div class="t" id="e2" style="top:700px;font:700 40px Poppins;color:rgba(255,255,255,.85)">@lepiouk · Toulouse</div>
+  <div class="t" id="e3" style="top:930px;font:700 54px/1.3 Poppins">Retrouve Le Piouk sur</div>
+  <img id="e4" src="assets/macity-logo.svg" style="position:absolute;left:190px;width:700px;top:1030px" alt="">
+  <div class="t" id="e5" style="top:1330px"><span class="chip">🛍️ Passe commande !</span></div>
+  <div id="e6" style="position:absolute;left:0;right:0;top:1530px;display:flex;justify-content:center;gap:34px">
+    <img src="assets/badge-app-store-fr.svg" style="height:108px" alt=""><img src="assets/badge-google-play-fr.png" style="height:108px" alt="">
+  </div>
+</div>
+
+<div id="wipe"></div>
+
+<script>
+const C = /*CUES*/{"a1": 0.3, "a1_end": 3.996, "a2": 3.396, "a2_end": 5.268, "b1": 4.668, "b1_end": 8.676, "c1": 8.176, "c1_end": 13.456, "d1": 12.956, "d1_end": 20.66, "e1": 20.06, "e1_end": 26.276, "f1": 25.676, "f1_end": 29.588, "h1": 29.088, "h1_end": 32.4, "DUR": 34.8}/*END*/;
+const SC = [0, C.a2 - .2, C.c1 - .2, C.d1 - .2, C.e1 - .2, C.f1 - .2, C.h1 - .2];
+const DUR = C.DUR; window.DUR = DUR;
+const $ = id => document.getElementById(id);
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+function pop(el, t, a, { dy = 60, s = .6, rot = 0, d = .45, base = '' } = {}) {
+  if (typeof el === 'string') el = $(el);
+  const p = prog(t, a, d), b = E.back(p);
+  el.style.opacity = clamp(p * 3);
+  el.style.transform = `${base} translateY(${dy * (1 - b)}px) scale(${s + (1 - s) * b}) rotate(${rot * (1 - b)}deg)`;
+}
+
+// Grilles de photos : [image, légende, x, y, w, h, rotation, instant (s après le début de la phrase)]
+const GRIDS = {
+  s2g: ['c1', [['B03', 'Accras', 60, 400, 470, 640, -3, 1.0], ['A25', 'Bowls gourmands', 550, 440, 470, 640, 3, 1.6],
+               ['B10', 'Saucisses épicées', 60, 1080, 470, 640, 2, 2.45], ['A30', 'Sandwichs gratinés', 550, 1120, 470, 600, -2, 3.4]]],
+  s3g: ['d1', [['B22', 'Brioches', 40, 370, 320, 430, -3, 1.0], ['A35', 'Muffins', 380, 400, 320, 430, 2, 2.1], ['A33', 'Cupcakes', 720, 370, 320, 430, -2, 2.95],
+               ['A03', 'Cacahuète', 40, 900, 320, 600, 3, 5.15], ['A04', 'Exotique', 380, 930, 320, 600, -2, 5.9], ['A05', 'Coco', 720, 900, 320, 600, 2, 6.5]]],
+  s4g: ['e1', [['A20', 'Anniversaires', 50, 120, 600, 540, -3, .1], ['A12', 'Buffets', 440, 470, 590, 500, 3, 1.1], ['A15', 'Événements', 70, 830, 560, 460, -2, 1.75]]],
+  s5g: ['f1', [['B02', 'Coffrets gourmands', 60, 380, 500, 680, -3, 1.05], ['B22', 'Brioches', 540, 430, 480, 640, 3, 1.95], ['B21', 'Chocolat chaud', 260, 1060, 560, 680, -1, 2.55]]],
+};
+for (const [id, [, tiles]] of Object.entries(GRIDS))
+  $(id).innerHTML = tiles.map((x, i) => `<div class="tile" id="${id}${i}" style="left:${x[2]}px;top:${x[3]}px;width:${x[4]}px;height:${x[5]}px"><img src="assets/photos/${x[0]}.jpg"><b>${x[1]}</b></div>`).join('');
+// mosaïque d'accroche
+const MOS = ['A00','B03','A04','B15','A12','A33','B10','A02','B02','A25','A05','B22','A21','B05','A01','B21','A03','A15','B12','A35'];
+$('mos').innerHTML = MOS.map((m, i) => `<img src="assets/photos/${m}.jpg" style="position:absolute;left:${(i % 4) * 370}px;top:${Math.floor(i / 4) * 470}px;width:360px;height:460px;object-fit:cover;border-radius:24px">`).join('');
+// le 3e titre « floups » au-dessus de la 2e rangée
+$('s3g').insertAdjacentHTML('beforeend', '<div class="t serif gold" id="fl" style="top:830px;font-size:60px;padding-top:4px">Floups artisanaux 🍦</div>');
+$('s3g').querySelectorAll('.tile').forEach((el, i) => { if (i >= 3) el.style.top = (parseInt(el.style.top) + 40) + 'px'; });
+
+window.render = function (t) {
+  const k = SC.filter(x => t >= x).length - 1;
+  document.querySelectorAll('.scene').forEach((s, i) => s.style.display = i === k ? 'block' : 'none');
+  const lt = t - SC[k];
+
+  if (k === 0) {
+    $('mos').style.transform = `translateY(${-t * 40}px) rotate(-4deg) scale(1.1)`;
+    pop('h1', t, C.a1 + .1); pop('h2', t, C.a1 + .9, { s: .3, rot: -8 }); pop('h3', t, C.a1 + 1.35, { s: .3 }); pop('h4', t, C.a1 + 2.0, { s: .4 });
+  } else if (k === 1) {
+    const r = $('ring'), L = 2 * Math.PI * 300;
+    r.style.strokeDasharray = L; r.style.strokeDashoffset = L * (1 - E.io(prog(lt, .05, .7)));
+    pop('lg1', lt, 0, { dy: 0, s: .7, d: .5 });
+    $('lgw').style.letterSpacing = (.06 + .3 * (1 - E.out(prog(lt, .25, .6)))) + 'em';
+    $('lgw').style.opacity = prog(lt, .25, .4);
+    pop('fork', lt, .75, { dy: -80, s: .2, rot: -120, base: 'rotate(25deg)' });
+    $('md1').style.transform = `scaleX(${E.out(prog(lt, .1, .6))})`; $('md2').style.transform = `scaleX(${E.out(prog(lt, .2, .6))})`;
+    pop('tg1', t, C.b1 + .15); pop('tg2', t, C.b1 + 1.9, { s: .4 }); pop('tg3', t, C.b1 + 3.0, { s: .4 });
+  } else if (k >= 2 && k <= 5) {
+    const id = ['s2g', 's3g', 's4g', 's5g'][k - 2], [cue, tiles] = GRIDS[id];
+    const tt = $(['s2t', 's3t', null, 's5t'][k - 2] || 'x'); if (tt) pop(tt, lt, .05);
+    tiles.forEach((x, i) => {
+      const el = $(id + i), a = C[cue] + x[7];
+      pop(el, t, a, { dy: 120, s: .3, rot: x[6] * 4, base: `rotate(${x[6]}deg)` });
+      el.querySelector('img').style.transform = `scale(${1.12 - .08 * prog(t, a, 3)})`;
+    });
+    if (k === 3) pop('fl', t, C.d1 + 3.7, { s: .5 });
+    if (k === 4) { pop('s4q', t, C.e1 + 2.5, { s: .5 }); pop('s4c', t, C.e1 + 3.85, { s: .4 }); }
+  } else {
+    pop('lg6', lt, .05, { dy: 0, s: .5, base: 'scale(.62)' });
+    pop('e1', lt, .3); pop('e2', lt, .6); pop('e3', t, C.h1 + .15); pop('e4', t, C.h1 + 1.0, { s: .3, d: .5 });
+    pop('e5', t, C.h1 + 1.75, { s: .3 }); pop('e6', t, C.h1 + 2.4, { dy: 80, s: .9 });
+  }
+
+  // transition : reflet doré qui balaie l'écran
+  const w = $('wipe'); w.style.opacity = 0;
+  for (let i = 1; i < SC.length; i++) {
+    const p = (t - (SC[i] - .25)) / .5;
+    if (p < 0 || p > 1) continue;
+    w.style.opacity = 1; w.style.transform = `translateX(${(-1 + 2 * E.io(p)) * 1600}px) skewX(-15deg) scaleX(1.6)`;
+  }
+  return Promise.resolve();
+};
+</script>
+</body>
+</html>

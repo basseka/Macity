@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MaCity : Toute ta ville dans ta poche</title>
+<style>
+  @font-face { font-family: Anton; src: url(assets/Anton-Regular.ttf); }
+  @font-face { font-family: InterX; src: url(assets/Inter-ExtraBold.ttf); }
+  @font-face { font-family: InterB; src: url(assets/Inter-Black.ttf); }
+  @font-face { font-family: InterM; src: url(assets/Inter-Medium.ttf); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Pub « Toute ta ville dans ta poche » (9:16, 30 i/s, 120 BPM : un temps = 0,5 s).
+// Rendu : window.render(t) dessine l'image à l'instant t (secondes), de façon déterministe.
+const C = /*CUES*/{"v1": 0.3, "v1_end": 0.87, "v2": 2.05, "v2_end": 2.765, "v3": 10.12, "v3_end": 10.595, "v4": 12.2, "v4_end": 12.86, "v5": 14.05, "v5_end": 14.79, "DUR": 21.0}/*END*/;
+window.DUR = C.DUR;
+const W = 1080, H = 1920, CX = W / 2, CY = H / 2, BEAT = .5, NF = 75;
+const PINK = '#FF1E8E', NIGHT = '#1A0F2E';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d');
+
+// ── Outils ───────────────────────────────────────────────────────────────
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const rnd = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const D2R = Math.PI / 180;
+const ALL = ['11', '10', '19', '09', '03', '16', '20', '24', '07', '01', '13', '05', '23', '15', '22', '04', '21', '17', '08', '25', '14', '06', '18', '02'];
+const pick = (list, i) => list[((i % list.length) + list.length) % list.length];
+
+// Images : cache + chargement en deux passes (on dessine, on note ce qui manque, on charge, on redessine).
+const cache = new Map(); let need = new Set();
+function IM(src) {
+  const im = cache.get(src);
+  if (im && im._ok) return im;
+  need.add(src); return null;
+}
+function loadAll(srcs) {
+  return Promise.all([...srcs].map(src => {
+    if (cache.size > 900) { const k = cache.keys().next().value; cache.delete(k); }
+    const im = new Image(); im.src = src; cache.set(src, im);
+    return im.decode().then(() => { im._ok = true; }).catch(() => { im._ok = true; });
+  }));
+}
+// Image d'un clip à l'instant local lt (aller-retour sur les 75 images extraites).
+function frame(id, lt, small) {
+  const k = Math.floor(Math.max(0, lt) * 30) % (2 * NF - 2);
+  const i = k < NF ? k : 2 * NF - 2 - k;
+  return IM(`${small ? 'clip_s' : 'clip'}/${id}/${String(i + 1).padStart(4, '0')}.jpg`);
+}
+// Dessin « cover » centré sur (x, y) dans un rectangle w x h.
+function cover(c, im, x, y, w, h, z = 1, dx = 0, dy = 0) {
+  if (!im) return;
+  const s = Math.max(w / im.width, h / im.height) * z;
+  const iw = im.width * s, ih = im.height * s;
+  c.drawImage(im, x - iw / 2 + dx, y - ih / 2 + dy, iw, ih);
+}
+const full = (c, id, lt, z = 1, dx = 0, dy = 0) => cover(c, frame(id, lt), CX, CY, W, H, z, dx, dy);
+const punch = (t, t0, amp = .14, d = .3) => (t >= t0 && t < t0 + d) ? 1 + amp * (1 - E.out((t - t0) / d)) : 1;
+function flash(a, color = '#fff') { if (a <= 0) return; ctx.save(); ctx.globalAlpha = clamp(a); ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+function shade(a, color = NIGHT) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+function vignette(a = .65) {
+  const g = ctx.createRadialGradient(CX, CY, 300, CX, CY, 1200);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(10,4,20,${a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function fitFont(text, family, maxW, maxSize) {
+  ctx.font = `${maxSize}px ${family}`;
+  const w = ctx.measureText(text).width;
+  return Math.min(maxSize, maxSize * maxW / w);
+}
+// Mot rempli d'une vidéo (le clip n'apparaît qu'à l'intérieur des lettres).
+function videoWord(text, family, size, x, y, id, lt, scale = 1, alpha = 1) {
+  if (alpha <= 0) return;
+  ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, W, H);
+  ox.globalCompositeOperation = 'source-over';
+  cover(ox, frame(id, lt), CX, CY, W, H, 1.1);
+  ox.globalCompositeOperation = 'destination-in';
+  ox.translate(x, y); ox.scale(scale, scale);
+  ox.font = `${size}px ${family}`; ox.textAlign = 'center'; ox.textBaseline = 'middle'; ox.fillStyle = '#fff';
+  ox.fillText(text, 0, 0);
+  ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.globalAlpha = alpha;
+  // halo rose derrière les lettres
+  ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.font = `${size}px ${family}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = PINK; ctx.shadowBlur = 60; ctx.fillStyle = 'rgba(255,30,142,.9)'; ctx.fillText(text, 0, 0);
+  ctx.shadowBlur = 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(off, 0, 0);
+  ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.strokeText(text, 0, 0);
+  ctx.restore();
+}
+function text(str, family, size, x, y, color = '#fff', opts = {}) {
+  ctx.save();
+  ctx.translate(x, y); if (opts.scale) ctx.scale(opts.scale, opts.scale);
+  ctx.globalAlpha = opts.alpha ?? 1;
+  ctx.font = `${size}px ${family}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (opts.shadow) { ctx.shadowColor = opts.shadow; ctx.shadowBlur = opts.blur ?? 30; }
+  ctx.fillStyle = color; ctx.fillText(str, 0, 0);
+  ctx.restore();
+}
+const popIn = (t, t0, d = .28) => t < t0 ? 0 : E.back(prog(t, t0, d));
+
+// ── Scène A : accroche « TOUTE TA VILLE » (0 - 1,75 s) ────────────────────
+const SEQ_A = ['11', '10', '19', '09', '03', '20', '24', '16', '07'];
+const FILL_A = ['23', '05', '01', '13', '17', '21', '15', '04', '25'];
+function sceneA(t) {
+  const i = Math.floor(t / .25);
+  const lt = t - i * .25;
+  full(ctx, pick(SEQ_A, i), t, punch(t, i * .25, .12, .25));
+  shade(.55);
+  const words = [['TOUTE', C.v1, 560], ['TA', C.v1 + .3, 900], ['VILLE', C.v1 + .5, 1280]];
+  const out = prog(t, 1.45, .3);
+  words.forEach(([w, t0, y], k) => {
+    if (t < t0) return;
+    const size = k === 1 ? 300 : fitFont(w, 'Anton', 980, 420);
+    const s = (1.6 - .6 * E.out(prog(t, t0, .22))) * (1 + 3 * E.io(out) * (k === 1 ? 1.4 : 1));
+    videoWord(w, 'Anton', size, CX, y + (y - CY) * E.io(out) * 1.5, pick(FILL_A, i + k), t, s, 1 - out);
+  });
+  vignette(.5);
+  flash((1 - prog(t, 0, .2)) * .8);
+}
+
+// ── Scène A2 : téléphones en abyme « DANS TA POCHE » (1,75 - 4 s) ──────────
+function phone(h, ang, id, lt, small) {
+  const w = h / 2.05, b = w * .04;
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(ang);
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, w * .15);
+  ctx.fillStyle = '#0c0a12'; ctx.shadowColor = PINK; ctx.shadowBlur = Math.min(80, h * .05); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(2, h * .006); ctx.strokeStyle = PINK; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b, w * .12); ctx.clip();
+  cover(ctx, frame(id, lt, small), 0, 0, w - 2 * b, h - 2 * b, 1.02);
+  ctx.fillStyle = 'rgba(26,15,46,.18)'; ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.beginPath(); ctx.roundRect(-w * .14, -h / 2 + b * 2, w * .28, w * .07, w * .035); ctx.fillStyle = '#000'; ctx.fill();
+  ctx.restore();
+}
+function sceneDroste(t) {
+  const t0 = 1.75, R = .42, H0 = 1450;
+  const u = (t - t0) * .95;
+  ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, W, H);
+  for (let k = Math.floor(u) - 2; k <= Math.floor(u) + 5; k++) {
+    const h = H0 * Math.pow(R, k - u);
+    if (h < 40) break;
+    phone(h, (k - u) * 9 * D2R, pick(ALL, k * 5 + 3), t, h < 900);
+  }
+  // « DANS TA POCHE »
+  if (t >= C.v2) {
+    const p = popIn(t, C.v2), q = popIn(t, C.v2 + .35);
+    text('DANS TA', 'InterB', 120, CX, 1480, '#fff', { scale: p, shadow: 'rgba(0,0,0,.8)', blur: 30 });
+    if (q > 0) {
+      ctx.save(); ctx.translate(CX, 1640); ctx.scale(q, q); ctx.rotate(-3 * D2R);
+      ctx.beginPath(); ctx.roundRect(-330, -95, 660, 190, 34); ctx.fillStyle = PINK; ctx.shadowColor = PINK; ctx.shadowBlur = 50; ctx.fill();
+      ctx.restore();
+      text('POCHE', 'InterB', 160, CX, 1645, '#fff', { scale: q });
+    }
+  }
+  vignette(.45);
+  flash((1 - prog(t, t0, .18)) * .9);
+}
+
+// ── Scène B1 : kaléidoscope (4 - 6 s) ─────────────────────────────────────
+const SEQ_K = ['19', '10', '08', '15'];
+function sceneKaleido(t) {
+  const t0 = 4, n = 10, R = 1250;
+  const bi = Math.floor((t - t0) / BEAT);
+  const id = pick(SEQ_K, bi);
+  const im = frame(id, t);
+  const rot = (t - t0) * 22 * D2R, z = punch(t, t0 + bi * BEAT, .18, .35);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) {
+    ctx.save(); ctx.translate(CX, CY); ctx.rotate(i * 2 * Math.PI / n + rot);
+    if (i % 2) ctx.scale(1, -1);
+    const a = Math.PI / n;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R * Math.cos(-a) * 1.02, R * Math.sin(-a) * 1.02); ctx.lineTo(R * Math.cos(a) * 1.02, R * Math.sin(a) * 1.02); ctx.closePath(); ctx.clip();
+    cover(ctx, im, 420 + Math.sin(t * 1.3) * 120, Math.cos(t * .9) * 160, 1080, 1920, .85 * z);
+    ctx.restore();
+  }
+  const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 420);
+  g.addColorStop(0, 'rgba(255,30,142,.55)'); g.addColorStop(1, 'rgba(255,30,142,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  vignette(.7);
+  flash((1 - prog(t, t0, .15)) * .7);
+}
+
+// ── Scène B2 : mosaïque qui se mélange au hasard (6 - 8 s) ────────────────
+function sceneMosaic(t) {
+  const t0 = 6, S = 300, G = 16, cols = 9, rows = 13;
+  const lt = t - t0;
+  ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(CX, CY);
+  ctx.rotate((-14 + lt * 7) * D2R);
+  const sc = 1.3 - .32 * E.io(prog(t, t0, 2)) ;
+  ctx.scale(sc * punch(t, t0 + Math.floor(lt / BEAT) * BEAT, .05, .3), sc * punch(t, t0 + Math.floor(lt / BEAT) * BEAT, .05, .3));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const s = c * 31 + r * 17 + 1;
+    const ph = lt / (BEAT * (rnd(s, 9) > .5 ? 1 : .5)) + rnd(s);
+    const slot = Math.floor(ph), f = ph - slot;
+    const id = pick(ALL, Math.floor(rnd(s, slot) * 97));
+    const x = (c - (cols - 1) / 2) * (S + G) + ((r % 2) ? (S + G) / 2 : 0), y = (r - (rows - 1) / 2) * (S + G);
+    const sx = Math.min(1, f / .14);
+    ctx.save(); ctx.translate(x, y); ctx.scale(Math.max(.02, sx), 1);
+    ctx.beginPath(); ctx.roundRect(-S / 2, -S / 2, S, S, 26); ctx.clip();
+    cover(ctx, frame(id, t + rnd(s) * 2, true), 0, 0, S, S);
+    if (rnd(s, slot + 50) > .86) { ctx.fillStyle = 'rgba(255,30,142,.55)'; ctx.fillRect(-S / 2, -S / 2, S, S); }
+    ctx.restore();
+  }
+  ctx.restore();
+  vignette(.6);
+  flash((1 - prog(t, t0, .15)) * .6);
+}
+
+// ── Scène B3 : tunnel en spirale (8 - 10 s), réutilisé en fond de fin ──────
+function tunnel(t, u, alpha = 1) {
+  const R = .8, H0 = 1920 * 1.25;
+  ctx.save(); ctx.globalAlpha = alpha;
+  for (let k = Math.floor(u) - 3; k <= Math.floor(u) + 16; k++) {
+    const h = H0 * Math.pow(R, k - u);
+    if (h < 30) break;
+    const w = h * 9 / 16;
+    ctx.save(); ctx.translate(CX, CY); ctx.rotate((k - u) * 11 * D2R);
+    ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, w * .06);
+    ctx.save(); ctx.clip();
+    cover(ctx, frame(pick(ALL, k * 7 + 2), t + k * .3, h < 1000), 0, 0, w, h);
+    ctx.restore();
+    ctx.lineWidth = Math.max(2, h * .008); ctx.strokeStyle = k % 3 === 0 ? PINK : '#fff'; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function sceneSpiral(t) {
+  const lt = t - 8;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  tunnel(t, 2.2 * lt + .9 * lt * lt);
+  vignette(.55);
+  flash((1 - prog(t, 8, .15)) * .6);
+  flash(Math.pow(prog(t, 9.6, .4), 3) * .9);
+}
+
+// ── Scène C : « Ma City » (10 - 12 s) ─────────────────────────────────────
+function rays(t, a = .16) {
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(t * 12 * D2R);
+  for (let i = 0; i < 24; i++) {
+    ctx.rotate(Math.PI / 12);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1500, -95); ctx.lineTo(1500, 95); ctx.closePath();
+    ctx.fillStyle = i % 2 ? `rgba(255,30,142,${a})` : `rgba(255,255,255,${a * .35})`; ctx.fill();
+  }
+  ctx.restore();
+}
+function orbit(t, n, rad, size, speed, t0, seed) {
+  const g = E.back(prog(t, t0, .6));
+  for (let i = 0; i < n; i++) {
+    const a = i * 2 * Math.PI / n + t * speed;
+    const x = CX + Math.cos(a) * rad * g, y = CY + Math.sin(a) * rad * g * 1.25;
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, size, 0, 2 * Math.PI);
+    ctx.lineWidth = 6; ctx.strokeStyle = PINK; ctx.stroke(); ctx.clip();
+    cover(ctx, frame(pick(ALL, i * 3 + seed), t + i * .4, true), x, y, size * 2, size * 2);
+    ctx.restore();
+  }
+}
+function bgNight() {
+  const g = ctx.createRadialGradient(CX, CY, 50, CX, CY, 1300);
+  g.addColorStop(0, '#4a1240'); g.addColorStop(.45, NIGHT); g.addColorStop(1, '#07030d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function logo(x, y, w, s = 1, a = 1) {
+  const im = IM('assets/macity-logo.svg'); if (!im || s <= 0) return;
+  const h = w * 450 / 1275;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.shadowColor = 'rgba(255,30,142,.7)'; ctx.shadowBlur = 50;
+  ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+}
+function sceneBrand(t) {
+  bgNight(); rays(t);
+  orbit(t, 8, 380, 78, .7, 10, 1);
+  orbit(t, 12, 560, 60, -.45, 10.15, 5);
+  // le logo, en blanc sur fond nuit, pas de cercle
+  const p = popIn(t, C.v3 - .05, .35);
+  ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, 300 * p, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(7,3,13,.85)'; ctx.fill(); ctx.restore();
+  logo(CX, CY, 560, p * punch(t, 11, .06, .3));
+  vignette(.5);
+  flash((1 - prog(t, 10, .3)) * 1);
+}
+
+// ── Scène D : « Toujours imité… mais jamais égalé » (12 - 16 s) ───────────
+const SEQ_D = ['23', '24', '25', '09'];
+const GHOST = ['#FF1E8E', '#00E5FF', '#FFE600', '#9b5cff'];
+function sceneImite(t) {
+  const bi = Math.floor((t - 12) / BEAT), id = pick(SEQ_D, bi);
+  const snap = 1 - E.out(prog(t, C.v5 - .05, .25));        // les copies se résorbent sur « mais jamais »
+  const egale = t >= C.v5 - .05;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (!egale) {
+    // la vidéo dédoublée, délavée : des copies qui tremblent autour de l'original
+    ctx.save(); ctx.filter = 'saturate(.35) contrast(1.15) brightness(1.5)';
+    full(ctx, id, t, 1.05 * punch(t, 12 + bi * BEAT, .08, .3));
+    ctx.filter = 'none';
+    for (let g = 0; g < 4; g++) {
+      ctx.globalAlpha = .28;
+      full(ctx, id, t - .1 * (g + 1), 1.2, Math.sin(t * 9 + g * 2) * 70, Math.cos(t * 7 + g) * 50);
+    }
+    ctx.restore();
+    shade(.28, '#000');
+    const ws = [['TOUJOURS', C.v4, 760, 'Anton', 0], ['IMITÉ', C.v4 + .45, 1080, 'Anton', 1]];
+    ws.forEach(([w, t0, y, fam, k]) => {
+      if (t < t0) return;
+      const size = fitFont(w, fam, k ? 900 : 960, k ? 400 : 230);
+      const p = popIn(t, t0, .2);
+      ctx.save(); ctx.font = `${size}px ${fam}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      for (let g = 5; g >= 1; g--) {   // les imitations : contours décalés qui tremblent
+        ctx.strokeStyle = GHOST[g % 4]; ctx.globalAlpha = .7;
+        const dx = Math.sin(t * 17 + g * 1.7 + k) * 14 * g, dy = Math.cos(t * 13 + g + k) * 9 * g;
+        ctx.save(); ctx.translate(CX + dx, y + dy); ctx.scale(p, p); ctx.strokeText(w, 0, 0); ctx.restore();
+      }
+      ctx.globalAlpha = .92; ctx.fillStyle = '#d9d9d9';
+      ctx.save(); ctx.translate(CX + Math.sin(t * 23) * 4, y); ctx.scale(p, p); ctx.fillText(w, 0, 0); ctx.restore();
+      ctx.restore();
+    });
+    vignette(.6);
+    flash((1 - prog(t, 12, .15)) * .6);
+    return;
+  }
+  // « MAIS JAMAIS ÉGALÉ » : une seule image, nette, en couleurs
+  const lt = t - C.v5;
+  full(ctx, '11', t, 1.12 - .08 * E.io(prog(t, C.v5, 2)));
+  shade(.35, '#000');
+  // derniers restes des copies qui rentrent dans l'original
+  if (snap > 0) for (let g = 0; g < 4; g++) {
+    ctx.save(); ctx.globalAlpha = .35 * snap;
+    full(ctx, '11', t, 1.4, Math.sin(g * 2) * 160 * snap, Math.cos(g) * 120 * snap); ctx.restore();
+  }
+  text('MAIS JAMAIS', 'InterB', 120, CX, 690, '#fff', { scale: popIn(t, C.v5, .25), shadow: 'rgba(0,0,0,.7)' });
+  const tE = C.v5 + .42;
+  if (t >= tE) {
+    const size = fitFont('ÉGALÉ', 'Anton', 940, 380), p = popIn(t, tE, .3);
+    // le mot est composé hors écran pour que le reflet reste dans les lettres
+    ox.setTransform(1, 0, 0, 1, 0, 0); ox.clearRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
+    ox.font = `${size}px Anton`; ox.textAlign = 'center'; ox.textBaseline = 'middle';
+    const g = ox.createLinearGradient(0, 1110 - size / 2, 0, 1110 + size / 2);
+    g.addColorStop(0, '#ff6ab8'); g.addColorStop(1, PINK);
+    ox.fillStyle = g; ox.fillText('ÉGALÉ', CX, 1110);
+    const sw = ((t - tE - .3) * 1.4) % 2.2;
+    if (sw > 0 && sw < 1) {
+      ox.globalCompositeOperation = 'source-atop';
+      const x0 = -160 + sw * 1400, lg = ox.createLinearGradient(x0 - 120, 0, x0 + 120, 0);
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,.85)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+      ox.fillStyle = lg; ox.fillRect(0, 0, W, H);
+      ox.globalCompositeOperation = 'source-over';
+    }
+    ox.lineWidth = 6; ox.strokeStyle = '#fff'; ox.strokeText('ÉGALÉ', CX, 1110);
+    ctx.save(); ctx.translate(CX, 1110); ctx.scale(p, p); ctx.translate(-CX, -1110);
+    ctx.shadowColor = PINK; ctx.shadowBlur = 70; ctx.drawImage(off, 0, 0);
+    ctx.restore();
+  }
+  vignette(.55);
+  flash((1 - prog(t, C.v5 - .05, .2)) * .9);
+}
+
+// ── Scène E : signature (16 s - fin) ──────────────────────────────────────
+function sceneEnd(t) {
+  const lt = t - 16;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  tunnel(t, lt * .45 + 3);
+  shade(.8);
+  rays(t, .08);
+  const ic = IM('assets/macity-icone-app.png'), pi = popIn(t, 16.05, .4);
+  if (ic && pi > 0) {
+    ctx.save(); ctx.translate(CX, 600); ctx.scale(pi, pi);
+    ctx.shadowColor = PINK; ctx.shadowBlur = 80;
+    ctx.beginPath(); ctx.roundRect(-150, -150, 300, 300, 68); ctx.clip();
+    ctx.drawImage(ic, -150, -150, 300, 300); ctx.restore();
+  }
+  logo(CX, 900, 700, popIn(t, 16.3, .35));
+  const a1 = E.out(prog(t, 16.7, .4)), a2 = E.out(prog(t, 16.95, .4));
+  text('Toute ta ville', 'InterX', 84, CX, 1130 + 30 * (1 - a1), '#fff', { alpha: a1 });
+  text('dans ta poche.', 'InterX', 84, CX, 1235 + 30 * (1 - a2), PINK, { alpha: a2 });
+  const a3 = E.out(prog(t, 17.3, .5));
+  text('Toujours imité, jamais égalé.', 'InterM', 46, CX, 1350, 'rgba(255,255,255,.75)', { alpha: a3 });
+  // bouton
+  const pb = popIn(t, 17.6, .35);
+  if (pb > 0) {
+    const beat = 1 + .035 * Math.max(0, Math.cos((t - 17.6) * Math.PI * 2 / BEAT));
+    ctx.save(); ctx.translate(CX, 1530); ctx.scale(pb * beat, pb * beat);
+    ctx.beginPath(); ctx.roundRect(-330, -68, 660, 136, 68); ctx.fillStyle = PINK; ctx.shadowColor = PINK; ctx.shadowBlur = 60; ctx.fill();
+    ctx.restore();
+    text('Télécharge MaCity', 'InterB', 58, CX, 1532, '#fff', { scale: pb * beat });
+  }
+  const pa = E.out(prog(t, 17.9, .45));
+  const as = IM('assets/badge-app-store-fr.svg'), gp = IM('assets/badge-google-play-fr.png');
+  ctx.save(); ctx.globalAlpha = pa;
+  if (as) { const h = 100, w = h * as.width / as.height; ctx.drawImage(as, CX - 30 - w, 1730 - h / 2 + 20 * (1 - pa), w, h); }
+  if (gp) { const h = 100 * 1.0, w = h * gp.width / gp.height; ctx.drawImage(gp, CX + 30, 1730 - h / 2 + 20 * (1 - pa), w, h); }
+  ctx.restore();
+  flash((1 - prog(t, 16, .25)) * .9);
+}
+
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
+  if (t < 1.75) sceneA(t);
+  else if (t < 4) sceneDroste(t);
+  else if (t < 6) sceneKaleido(t);
+  else if (t < 8) sceneMosaic(t);
+  else if (t < 10) sceneSpiral(t);
+  else if (t < 12) sceneBrand(t);
+  else if (t < 16) sceneImite(t);
+  else sceneEnd(t);
+}
+
+window.READY = Promise.all([
+  ...['Anton', 'InterX', 'InterB', 'InterM'].map(f => document.fonts.load(`100px ${f}`, 'ÉÀé')),
+  loadAll(['assets/macity-logo.svg', 'assets/macity-icone-app.png', 'assets/badge-app-store-fr.svg', 'assets/badge-google-play-fr.png']),
+]);
+window.render = async function (t) {
+  await window.READY;
+  for (let pass = 0; pass < 3; pass++) {
+    need = new Set(); draw(t);
+    if (!need.size) return;
+    await loadAll(need);
+  }
+};
+</script>
+</body>
+</html>

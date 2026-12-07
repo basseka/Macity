@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Story week-end 28-29 nov.</title>
+<style>
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Anton; src: url(assets/Anton-Regular.ttf); }
+  :root { --rose: #FF1E8E; --corail: #FF2E38; --jaune: #FFD93D; --nuit: #0A0514; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit); font-family: Poppins, sans-serif; color: #fff; }
+
+  #bg { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse 120% 70% at 50% 110%, #2a0f3d 0%, #140a24 45%, #0A0514 80%); }
+  #photoBg { position: absolute; inset: -80px; background: url(assets/photos/tgs1.jpg) center/cover; filter: blur(4px) brightness(.45) saturate(1.2); }
+  #photoBg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.35), rgba(10,5,20,.2) 40%, rgba(10,5,20,.92)); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(130px); opacity: .5; }
+  #b1 { width: 820px; height: 820px; background: #FF1E8E; }
+  #b2 { width: 760px; height: 760px; background: #6d28d9; }
+
+  /* Intro */
+  #ilogo { position: absolute; left: 80px; top: 230px; height: 70px; }
+  #intro { position: absolute; left: 80px; right: 80px; top: 480px; }
+  #intro .kick { font: 800 40px Poppins; letter-spacing: .18em; color: var(--jaune); text-transform: uppercase; }
+  #intro h1 { font: 400 168px/0.94 Anton; text-transform: uppercase; margin-top: 30px; }
+  #intro h1 span { display: block; }
+  .pink { background: linear-gradient(90deg, var(--rose), var(--corail)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #intro .sub { margin-top: 44px; font: 600 46px/1.35 Poppins; color: rgba(255,255,255,.92); }
+  .bar { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--rose), var(--corail)); margin-top: 40px; width: 0; }
+
+  /* Gros events : plein écran */
+  .big { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+  .big .fill { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(30px) brightness(.55) saturate(1.3); }
+  .big .cover { position: absolute; inset: 0; background-size: cover; background-position: center; transform-origin: 50% 40%; }
+  .big .poster { position: absolute; left: 90px; right: 90px; top: 190px; height: 1020px; background-size: contain; background-repeat: no-repeat; background-position: center; transform-origin: 50% 50%; filter: drop-shadow(0 30px 60px rgba(0,0,0,.6)); }
+  .big .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.55) 0%, rgba(10,5,20,0) 18%, rgba(10,5,20,0) 48%, rgba(10,5,20,.88) 66%, rgba(10,5,20,.97) 100%); }
+  .big .txt { position: absolute; left: 70px; right: 70px; bottom: 170px; }
+  .num { display: inline-block; padding: 10px 26px; border-radius: 999px; font: 800 30px Poppins; letter-spacing: .08em; background: linear-gradient(90deg, var(--rose), var(--corail)); box-shadow: 0 10px 40px rgba(255,30,142,.45); }
+  .big h2 { font: 400 128px/0.98 Anton; text-transform: uppercase; margin-top: 30px; }
+  .when { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .when span { padding: 12px 24px; border-radius: 16px; font: 700 36px Poppins; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.25); }
+  .big p { margin-top: 28px; font: 500 40px/1.4 Poppins; color: rgba(255,255,255,.9); }
+  .shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.2) 48%, transparent 58%); background-size: 300% 100%; }
+  .vs { position: absolute; left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 60px; }
+  .vs img { width: 260px; height: 260px; filter: drop-shadow(0 16px 40px rgba(0,0,0,.6)); }
+  .vs b { font: 400 110px Anton; color: var(--jaune); text-shadow: 0 8px 30px rgba(0,0,0,.6); }
+
+  /* Transition « autres idées » */
+  #more { position: absolute; left: 80px; right: 80px; top: 640px; opacity: 0; }
+  #more .kick { font: 800 40px Poppins; letter-spacing: .18em; color: var(--jaune); text-transform: uppercase; }
+  #more h2 { font: 400 150px/0.95 Anton; text-transform: uppercase; margin-top: 26px; }
+  #more p { margin-top: 36px; font: 600 44px/1.4 Poppins; color: rgba(255,255,255,.9); }
+
+  /* Idées : cartes */
+  #tag { position: absolute; left: 80px; top: 150px; font: 800 34px Poppins; letter-spacing: .14em; text-transform: uppercase; color: var(--jaune); opacity: 0; }
+  .idea { position: absolute; left: 70px; right: 70px; top: 240px; opacity: 0; }
+  .idea .pic { position: relative; height: 820px; border-radius: 44px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.55); border: 3px solid rgba(255,255,255,.12); }
+  .idea .pic .fill { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(26px) brightness(.6) saturate(1.3); }
+  .idea .pic .img { position: absolute; inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; transform-origin: 50% 50%; }
+  .idea .pic.cov .img { background-size: cover; }
+  .idea .pic .emo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 330px; }
+  .idea .pic .lbl { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 400 92px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: rgba(255,255,255,.95); }
+  .idea .pic .num { position: absolute; left: 30px; top: 30px; }
+  .idea h3 { font: 400 88px/1.08 Anton; text-transform: uppercase; margin-top: 50px; }
+  .idea .when span { font-size: 34px; }
+  .idea p { margin-top: 24px; font: 500 38px/1.4 Poppins; color: rgba(255,255,255,.88); }
+
+  #flash { position: absolute; inset: 0; background: linear-gradient(180deg, var(--rose), var(--corail)); opacity: 0; mix-blend-mode: screen; z-index: 40; }
+  #bars { position: absolute; left: 30px; right: 30px; top: 40px; display: flex; gap: 10px; z-index: 45; }
+  #bars div { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.3); overflow: hidden; }
+  #bars i { display: block; height: 100%; width: 0; background: #fff; }
+
+  /* Fin */
+  #end { position: absolute; left: 80px; right: 80px; top: 540px; text-align: center; opacity: 0; z-index: 60; }
+  #end img { height: 120px; }
+  #end h2 { font: 400 170px/0.95 Anton; text-transform: uppercase; margin-top: 60px; }
+  #end h2 .pink { color: var(--rose); -webkit-text-fill-color: var(--rose); }
+  #end p { margin-top: 40px; font: 600 44px/1.4 Poppins; color: rgba(255,255,255,.9); }
+  #end .cta { display: inline-block; margin-top: 70px; padding: 32px 64px; border-radius: 999px; font: 800 46px Poppins;
+    background: linear-gradient(90deg, var(--rose), var(--corail)); box-shadow: 0 20px 70px rgba(255,30,142,.5); }
+  #end .tags { margin-top: 50px; font: 700 38px Poppins; color: rgba(255,255,255,.85); }
+</style>
+</head>
+<body>
+<div id="bg"><div id="photoBg"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div></div>
+
+<img id="ilogo" src="assets/logo.svg" alt="MaCity">
+<div id="intro">
+  <div class="kick" id="ik">📅 Sam. 28 &amp; dim. 29 nov.</div>
+  <h1><span id="l1">Ton</span><span id="l2"><span class="pink">week-end</span></span><span id="l3">à Toulouse</span></h1>
+  <div class="bar" id="ibar"></div>
+  <div class="sub" id="isub">4 gros events + 5 idées<br>pour compléter 👇</div>
+</div>
+
+<div id="stage"></div>
+<div id="more">
+  <div class="kick">🎉 Et ce n'est pas tout</div>
+  <h2>Les autres<br><span class="pink">idées</span></h2>
+  <p>Pour compléter ton week-end<br>et varier les plaisirs 👇</p>
+</div>
+<div id="tag">🎉 Les autres idées</div>
+<div id="ideas"></div>
+<div id="flash"></div>
+<div id="bars"></div>
+
+<div id="end">
+  <img src="assets/logo.svg" alt="MaCity">
+  <h2>Ton week-end<br>est <span class="pink">plié</span></h2>
+  <p>Events, sorties et bons plans&nbsp;:<br>tout Toulouse dans l'app.</p>
+  <div class="cta">📲 Télécharge MaCity</div>
+  <div class="tags">💾 Enregistre · 📤 Tague ton crew</div>
+</div>
+
+<script>
+const BIG = [
+  { img: 'tgs2.jpg', mode: 'cover', title: '🎮 Toulouse<br>Game Show', when: ['Sam. &amp; dim.', '📍 MEETT'], p: 'Jeux vidéo, cosplay, manga, invités, rétrogaming et animations.' },
+  { img: 'layup_poster.png', mode: 'poster', title: '🎨 Expo Layup', when: ["Jusqu'au dim. 29 nov."], p: "Dernier week-end pour découvrir l'expo street art." },
+  { img: 'tfc.jpg', mode: 'match', title: '⚽ TFC · Rennes', when: ['Dimanche', '⏰ 17h15', '📍 Stadium'], p: 'Ambiance stade et match de Ligue 1.' },
+  { img: 'fluo.jpg', mode: 'poster', title: '🪩 Soirée Fluo', when: ['Samedi soir', '📍 Wanted Jack Saloon'], p: '2 rue Raymond IV · 1 shot offert si tu viens en tenue fluo.' },
+];
+const IDEAS = [
+  { img: 'noel.png', title: '🎄 Marché de Noël', when: ['Place du Capitole'], p: 'Chalets, illuminations, vin chaud. Idéal en fin de journée.' },
+  { emo: '🛍️', lbl: 'Créateurs', grad: 'linear-gradient(140deg,#FF1E8E,#7c3aed)', title: '🛍️ Les Allées enchantées', when: ['Sam. 11h-21h', 'Dim. 11h-20h'], p: 'Marché de créateurs, artisanat et stands.' },
+  { img: 'balkanica.jpg', title: '🎶 Festival Balkanica', when: ['Samedi', '📍 La Brique Rouge'], p: 'Taraboï à 20h15, puis Pash Pash Orkestar à 22h15.' },
+  { img: 'gdc.jpg', title: "🪩 Girls Don't Cry", when: ['Ven. &amp; sam. soir', '📍 La Cabane'], p: 'Dimanche 15h-19h30 à Bonnefoy, entrée libre.' },
+  { emo: '🎬', lbl: 'Hitchcock', grad: 'linear-gradient(140deg,#1f1335,#0A0514 60%,#FF2E38)', title: '🎬 Ciné-concert', when: ['Samedi', '⏰ 18h'], p: 'Un film muet de Hitchcock accompagné en live.' },
+];
+const T0 = 4, SB = 4, TM = T0 + SB * BIG.length;   // 20 : transition
+const TI = TM + 2, SI = 3, TEND = TI + SI * IDEAS.length; // 22 -> 37
+const DUR = TEND + 4;                               // 41 s
+const NB = BIG.length + IDEAS.length;
+const $ = id => document.getElementById(id);
+const E = {
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  outExpo: x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  back: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const url = f => `url(assets/photos/${f})`;
+
+$('stage').innerHTML = BIG.map((b, i) => `
+  <div class="big" id="g${i}">
+    <div class="fill" style="background-image:${url(b.img)}"></div>
+    ${b.mode === 'poster' ? `<div class="poster" id="gi${i}" style="background-image:${url(b.img)}"></div>` : `<div class="cover" id="gi${i}" style="background-image:${url(b.img)}"></div>`}
+    <div class="shade"></div>
+    ${b.mode === 'match' ? `<div class="vs" id="vs"><img src="assets/photos/tfc_logo.png"><b>VS</b><img src="assets/photos/rennes_logo.png"></div>` : ''}
+    <div class="shine" id="gs${i}"></div>
+    <div class="txt">
+      <div class="num" id="gn${i}">${i + 1} / ${BIG.length}</div>
+      <h2 id="gh${i}">${b.title}</h2>
+      <div class="when" id="gw${i}">${b.when.map(w => `<span>${w}</span>`).join('')}</div>
+      <p id="gp${i}">${b.p}</p>
+    </div>
+  </div>`).join('');
+$('ideas').innerHTML = IDEAS.map((d, i) => `
+  <div class="idea" id="d${i}">
+    <div class="pic${d.cov ? ' cov' : ''}" id="dp${i}" style="${d.grad ? `background:${d.grad}` : ''}">
+      ${d.img ? `<div class="fill" style="background-image:${url(d.img)}"></div><div class="img" id="di${i}" style="background-image:${url(d.img)}"></div>` : `<div class="emo" id="di${i}">${d.emo}</div><div class="lbl">${d.lbl}</div>`}
+      <div class="num">+${i + 1}</div>
+    </div>
+    <h3 id="dh${i}">${d.title}</h3>
+    <div class="when" id="dw${i}">${d.when.map(w => `<span>${w}</span>`).join('')}</div>
+    <p id="dpp${i}">${d.p}</p>
+  </div>`).join('');
+$('bars').innerHTML = [...Array(NB).keys()].map(i => `<div><i id="p${i}"></i></div>`).join('');
+
+function rise(id, t, d, dist = 70) {
+  const p = E.back(clamp((t - d) / .55));
+  $(id).style.opacity = clamp((t - d) / .3);
+  $(id).style.transform = `translateY(${(1 - p) * dist}px)`;
+}
+
+window.render = function (t) {
+  $('b1').style.transform = `translate(${-200 + 160 * Math.sin(t * .35)}px, ${-120 + 140 * Math.cos(t * .27)}px)`;
+  $('b2').style.transform = `translate(${520 + 140 * Math.cos(t * .3)}px, ${1100 + 160 * Math.sin(t * .22)}px)`;
+  $('photoBg').style.transform = `scale(${1.05 + .06 * Math.min(t, 4) / 4})`;
+  $('photoBg').style.opacity = clamp((4.2 - t) / .5);
+
+  // Intro
+  const outI = clamp((3.85 - t) / .3);
+  [['ilogo', .05], ['ik', .2], ['l1', .45], ['l2', .65], ['l3', .85], ['isub', 1.5]].forEach(([id, d]) => {
+    rise(id, t, d, 90); $(id).style.opacity *= outI;
+  });
+  $('ilogo').style.opacity = clamp((t - .05) / .3) * clamp((3.85 - t) / .3) * (t < TM ? 1 : 0);
+  $('ibar').style.width = (clamp((t - 1.1) / .7) ** .3 * 420 * outI) + 'px';
+
+  // Gros events
+  for (let i = 0; i < BIG.length; i++) {
+    const a = T0 + SB * i, b = a + SB, c = $('g' + i), img = $('gi' + i);
+    if (t < a - .05 || t > b + .5) { c.style.opacity = 0; continue; }
+    const pin = E.outExpo(clamp((t - a) / .7));
+    let tr = '', clip = 'none', op = 1;
+    if (i % 3 === 0) tr = `translateX(${(1 - pin) * 1080}px) scale(${.92 + .08 * pin})`;
+    if (i % 3 === 1) { tr = `scale(${1.3 - .3 * pin})`; op = clamp((t - a) / .25); }
+    if (i % 3 === 2) clip = `circle(${E.io(clamp((t - a) / .6)) * 120}% at 50% 60%)`;
+    const back = E.io(clamp((t - b) / .5));
+    c.style.transform = tr + ` scale(${1 - back * .08})`;
+    c.style.opacity = op * (1 - back * .5); c.style.clipPath = clip; c.style.zIndex = 10 + i;
+    const k = clamp((t - a) / SB);
+    img.style.transform = BIG[i].mode === 'poster' ? `scale(${.96 + .06 * k}) rotate(${-1.2 + 2.4 * k}deg)` : `scale(${1.04 + .08 * k}) translateY(${-18 * k}px)`;
+    $('gs' + i).style.backgroundPosition = `${120 - 160 * E.io(clamp((t - a - .6) / 1.0))}% 0`;
+    rise('gn' + i, t, a + .35); rise('gh' + i, t, a + .5, 90); rise('gw' + i, t, a + .75); rise('gp' + i, t, a + .95);
+    if (BIG[i].mode === 'match') {
+      const v = E.back(clamp((t - a - .4) / .6));
+      $('vs').style.opacity = clamp((t - a - .4) / .3);
+      $('vs').style.transform = `scale(${.4 + .6 * v})`;
+    }
+  }
+  $('stage').style.opacity = 1 - clamp((t - TM) / .4);
+
+  // Transition
+  const mo = clamp((t - TM - .1) / .35) * clamp((TI - .05 - t) / .3);
+  $('more').style.opacity = mo; $('more').style.zIndex = 30;
+  $('more').style.transform = `translateY(${(1 - E.back(clamp((t - TM - .1) / .6))) * 80}px)`;
+
+  // Idées
+  $('tag').style.opacity = clamp((t - TI) / .3) * clamp((TEND + .1 - t) / .3); $('tag').style.zIndex = 30;
+  for (let i = 0; i < IDEAS.length; i++) {
+    const a = TI + SI * i, b = a + SI, c = $('d' + i);
+    if (t < a - .05 || t > b + .45) { c.style.opacity = 0; continue; }
+    const pin = E.outExpo(clamp((t - a) / .6)), out = E.io(clamp((t - b) / .4));
+    const dir = i % 2 ? -1 : 1;
+    c.style.opacity = clamp((t - a) / .2) * (1 - out);
+    c.style.transform = `translateX(${(1 - pin) * 900 * dir - out * 500 * dir}px) rotate(${(1 - pin) * 6 * dir}deg)`;
+    c.style.zIndex = 20 + i;
+    const k = clamp((t - a) / SI);
+    $('di' + i).style.transform = `scale(${1.02 + .07 * k})`;
+    rise('dh' + i, t, a + .3); rise('dw' + i, t, a + .5); rise('dpp' + i, t, a + .7);
+  }
+
+  // Flash
+  let fl = 0;
+  const cuts = [T0, ...BIG.map((_, i) => T0 + SB * (i + 1)), ...IDEAS.map((_, i) => TI + SI * i), TEND];
+  for (const s of cuts) { const d = t - s; if (d >= 0 && d < .3) fl = Math.max(fl, .3 * (1 - d / .3)); }
+  $('flash').style.opacity = fl;
+
+  // Barres façon story
+  $('bars').style.opacity = clamp((t - T0) / .3) * clamp((TEND + .2 - t) / .3);
+  for (let i = 0; i < NB; i++) {
+    const a = i < BIG.length ? T0 + SB * i : TI + SI * (i - BIG.length);
+    const d = i < BIG.length ? SB : SI;
+    $('p' + i).style.width = (clamp((t - a) / d) * 100) + '%';
+  }
+
+  // Fin
+  $('end').style.opacity = clamp((t - TEND - .1) / .5);
+  $('end').style.transform = `translateY(${(1 - E.back(clamp((t - TEND - .1) / .7))) * 80}px) scale(${1 + .02 * clamp((t - TEND) / 4)})`;
+  $('ideas').style.opacity = 1 - clamp((t - TEND) / .4);
+};
+window.DUR = DUR;
+window.render(0);
+</script>
+</body>
+</html>

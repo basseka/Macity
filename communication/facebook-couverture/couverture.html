@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Couverture Facebook MaCity</title>
+<style>
+@font-face { font-family: Inter; font-weight: 800; src: url(Inter-ExtraBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(Poppins-Medium.ttf); }
+@font-face { font-family: Mono; font-weight: 500; src: url(GeistMono-Medium.ttf); }
+:root { --nuit: #1A0F2E; --nuit2: #0A0514; --rose: #FF1E8E; --creme: #FAFAF7; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 1640px; height: 624px; overflow: hidden; color: var(--creme); font-family: Poppins;
+  background: radial-gradient(ellipse 60% 90% at 50% 45%, #2a1347 0%, var(--nuit) 45%, var(--nuit2) 100%); position: relative; }
+.glow { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,30,142,.28), transparent 38%), radial-gradient(circle at 15% 110%, rgba(124,77,255,.25), transparent 40%), radial-gradient(circle at 85% -10%, rgba(255,30,142,.2), transparent 40%); }
+.tile { position: absolute; width: 168px; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(250,250,247,.14); }
+.tile img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.08) saturate(1.05); }
+.tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,0) 55%, rgba(10,5,20,.55)), linear-gradient(0deg, rgba(255,30,142,.08), rgba(255,30,142,.08)); }
+.tile span { position: absolute; left: 14px; bottom: 12px; z-index: 2; font-family: Mono; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; }
+.fadeL { position: absolute; left: 0; top: 0; bottom: 0; width: 600px; background: linear-gradient(90deg, transparent 50%, rgba(26,15,46,.0) 70%); }
+.mid { position: absolute; left: 560px; width: 520px; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.mid .k { font-family: Mono; font-size: 14px; letter-spacing: .36em; color: var(--rose); text-transform: uppercase; }
+.mid img.logo { width: 440px; margin: 18px 0 14px; filter: drop-shadow(0 0 40px rgba(255,30,142,.45)); }
+.mid h1 { font-family: Inter; font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -.035em; }
+.mid h1 b { color: var(--rose); font-weight: 800; }
+.rule { width: 90px; height: 2px; background: var(--rose); box-shadow: 0 0 12px var(--rose); margin: 22px 0 18px; }
+.cats { white-space: nowrap; font-family: Mono; font-size: 12px; letter-spacing: .2em; color: rgba(250,250,247,.7); }
+.badges { margin-top: 22px; display: flex; gap: 12px; align-items: center; }
+.badges img { height: 44px; }
+.badges span { font-family: Mono; font-size: 12px; letter-spacing: .26em; color: rgba(250,250,247,.6); margin-right: 6px; }
+</style></head><body>
+<div class="glow"></div>
+<!-- gauche -->
+<div class="tile" style="left:-40px;top:70px;height:430px"><img src="photos/bengale.jpg" alt="" style="object-position:30% 50%"><span></span></div>
+<div class="tile" style="left:148px;top:-30px;height:420px"><img src="photos/amies.jpg" alt=""><span>Entre amis</span></div>
+<div class="tile" style="left:148px;top:410px;height:260px"><img src="photos/terrasse.jpg" alt=""><span>Food</span></div>
+<div class="tile" style="left:336px;top:110px;height:440px"><img src="photos/couple.jpg" alt="" style="object-position:50% 30%"><span>Soirées</span></div>
+<!-- droite -->
+<div class="tile" style="left:1100px;top:150px;width:190px;height:291px"><img src="photos/sport_clark.jpg" alt="" style="object-fit:cover"><span>Sport</span></div>
+<div class="tile" style="left:1306px;top:-40px;height:400px"><img src="photos/carnaval.jpg" alt="" style="object-position:60% 40%"><span>Culture</span></div>
+<div class="tile" style="left:1306px;top:380px;height:290px"><img src="photos/danse.jpg" alt="" style="object-position:50% 25%"><span>Night</span></div>
+<div class="tile" style="left:1490px;top:40px;width:150px;height:470px"><img src="photos/club.jpg" alt="" style="object-position:45% 50%"><span>Club</span></div>
+<div class="mid">
+  <div class="k">Toulouse · et ta ville</div>
+  <img class="logo" src="macity-logo-couleur-fond-sombre.svg" alt="">
+  <h1>Toutes les sorties de ta ville,<br><b>dans une seule appli.</b></h1>
+  <div class="rule"></div>
+  <div class="cats">FOOD · FAMILLE · CULTURE · SPORT · NIGHT · ÉVASION</div>
+  <div class="badges"><span>GRATUITE</span><img src="badge-app-store-fr.svg" alt=""><img src="badge-google-play-fr.png" alt=""></div>
+</div>
+</body></html>

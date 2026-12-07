@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tuto Event privé</title>
+<style>
+  @font-face { font-family: Inter; src: url(assets/Inter-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Inter; src: url(assets/Inter-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Inter; src: url(assets/Inter-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Inter; src: url(assets/Inter-Black.ttf); font-weight: 900; }
+  :root { --rose: #FF1E8E; --mag: #E91E63; --violet: #7B2D8E; --nuit: #1A0F2E; --nuit2: #0A0514; --hi: #241640; --surf: #150B26; --dim: #B5A8D0; --faint: #7A6E95; --vert: #22C55E; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit2); font-family: Inter, sans-serif; color: #fff; }
+  #bg { position: absolute; inset: 0; background: radial-gradient(ellipse 120% 70% at 50% 110%, #2a0f3d 0%, #140a24 45%, #0A0514 80%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(140px); opacity: .45; }
+  #b1 { width: 800px; height: 800px; background: #FF1E8E; }
+  #b2 { width: 760px; height: 760px; background: #6d28d9; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .line { opacity: 0; }
+  .kick { font: 800 32px Inter; letter-spacing: .2em; text-transform: uppercase; color: var(--rose); }
+  .big { font: 900 136px/0.98 Inter; letter-spacing: -.03em; }
+  .grad { background: linear-gradient(90deg, #FF1E8E, #FF6FB5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font: 600 44px/1.35 Inter; color: rgba(255,255,255,.92); }
+
+  /* S1 accroche : le coffre */
+  #vault { position: absolute; left: 290px; top: 250px; width: 500px; height: 500px; }
+  #vault .door { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a2458, #1A0F2E 70%); box-shadow: 0 0 0 14px #2a1a44, 0 0 0 18px rgba(255,30,142,.6), 0 40px 120px rgba(255,30,142,.35); }
+  #vault .wheel { position: absolute; left: 150px; top: 150px; width: 200px; height: 200px; border-radius: 50%; border: 14px solid #FF1E8E; }
+  #vault .wheel i { position: absolute; left: 50%; top: 50%; width: 260px; height: 14px; margin: -7px 0 0 -130px; border-radius: 7px; background: #FF1E8E; }
+  #vault .hub { position: absolute; left: 215px; top: 215px; width: 70px; height: 70px; border-radius: 50%; background: #FF1E8E; box-shadow: 0 0 40px #FF1E8E; }
+  #codeDots { position: absolute; left: 0; right: 0; top: 820px; display: flex; justify-content: center; gap: 34px; }
+  #codeDots i { width: 46px; height: 46px; border-radius: 50%; border: 5px solid rgba(255,255,255,.5); }
+  #codeDots i.on { background: var(--rose); border-color: var(--rose); box-shadow: 0 0 30px rgba(255,30,142,.8); }
+  #s1 .in { position: absolute; left: 80px; right: 80px; top: 1000px; }
+  #s1 .badge { display: inline-block; font: 800 30px/1 Inter; letter-spacing: .14em; text-transform: uppercase; background: #fff; color: var(--nuit); padding: 16px 26px; border-radius: 999px; margin-top: 44px; }
+  #s1 .sub { margin-top: 34px; }
+
+  /* En-têtes d'étape */
+  .head { position: absolute; left: 80px; right: 80px; top: 120px; }
+  .head .big { font-size: 104px; margin-top: 16px; }
+  #dots { position: absolute; left: 80px; top: 470px; display: flex; gap: 12px; }
+  #dots i { width: 46px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.18); }
+  #dots i.on { background: var(--rose); }
+
+  /* Téléphone */
+  #phone { position: absolute; left: 230px; top: 540px; width: 620px; height: 1300px; border-radius: 76px; background: #111; padding: 16px; box-shadow: 0 0 0 3px #2c2438, 0 50px 140px rgba(0,0,0,.7), 0 0 120px rgba(255,30,142,.18); }
+  #screen { width: 588px; height: 1268px; border-radius: 62px; background: var(--nuit2); overflow: hidden; position: relative; }
+  .scr { position: absolute; inset: 0; opacity: 0; z-index: 1; background: var(--nuit2); }
+  .scr.tr { background: transparent; }
+  .sb { position: absolute; left: 44px; right: 44px; top: 18px; display: flex; justify-content: space-between; font: 700 20px Inter; color: #fff; z-index: 6; }
+  .island { position: absolute; left: 224px; top: 14px; width: 140px; height: 36px; border-radius: 20px; background: #000; z-index: 9; }
+  .appbar { position: absolute; left: 0; right: 0; top: 0; height: 132px; padding-top: 62px; display: flex; align-items: center; justify-content: center; font: 700 24px Inter; background: var(--nuit2); z-index: 3; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .appbar .x { position: absolute; left: 30px; top: 70px; font: 500 30px Inter; }
+
+  /* Accueil */
+  .hdr { position: absolute; left: 28px; right: 28px; top: 74px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font: 900 40px Inter; color: var(--rose); letter-spacing: -.03em; }
+  .citychip { font: 700 21px Inter; padding: 10px 18px; border-radius: 999px; background: var(--hi); }
+  .shorts { position: absolute; left: 28px; top: 150px; display: flex; gap: 10px; }
+  .short { display: flex; align-items: center; gap: 8px; font: 700 19px Inter; padding: 10px 16px; border-radius: 14px; background: var(--hi); color: #fff; }
+  .short svg { width: 22px; height: 22px; }
+  .fcard { position: absolute; left: 28px; right: 28px; height: 360px; border-radius: 30px; overflow: hidden; }
+  .fcard .t { position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 2; }
+  .fcard .t b { display: block; font: 800 32px/1.1 Inter; }
+  .fcard .t span { display: block; margin-top: 6px; font: 600 20px Inter; color: rgba(255,255,255,.85); }
+  .fcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.8)); }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #120823; border-top: 1px solid rgba(255,255,255,.08); display: grid; grid-template-columns: repeat(5, 1fr); padding: 14px 6px 0; }
+  .nav div { text-align: center; font: 600 16px Inter; color: var(--faint); }
+  .nav svg { display: block; margin: 0 auto 6px; width: 34px; height: 34px; }
+  .nav .plus { width: 56px; height: 56px; margin: -4px auto 4px; border-radius: 50%; background: linear-gradient(135deg, #FF1E6E, #FF5A93); display: grid; place-items: center; box-shadow: 0 8px 26px rgba(255,30,110,.55); }
+  .nav .plus svg { width: 30px; height: 30px; margin: 0; }
+  .nav .pub { color: #fff; }
+
+  /* Feuilles */
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.62); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--nuit); border-radius: 40px 40px 0 0; padding: 22px 28px 40px; }
+  .handle { width: 70px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.25); margin: 0 auto 26px; }
+  .sheet h5 { font: 800 30px Inter; margin-bottom: 22px; }
+  .opt { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: center; padding: 22px 20px; border-radius: 24px; color: #fff; margin-bottom: 14px; }
+  .opt .ic { width: 76px; height: 76px; border-radius: 22px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 40px; }
+  .opt b { display: block; font: 800 26px Inter; }
+  .opt span { display: block; margin-top: 4px; font: 500 18px/1.3 Inter; color: rgba(255,255,255,.85); }
+
+  /* Formulaire event privé (feuille haute) */
+  #psheet { position: absolute; left: 0; right: 0; top: 96px; bottom: 0; background: var(--surf); border-radius: 40px 40px 0 0; border-top: 1px solid rgba(255,255,255,.12); overflow: hidden; }
+  #formIn { position: absolute; left: 0; right: 0; top: 0; }
+  .ttl { position: absolute; left: 30px; top: 40px; display: flex; align-items: center; gap: 12px; font: 700 30px Inter; }
+  .ttl svg { width: 32px; height: 32px; }
+  .ttls { position: absolute; left: 30px; top: 86px; font: 500 19px Inter; color: var(--dim); }
+  .poster { position: absolute; left: 28px; right: 28px; top: 126px; height: 200px; border-radius: 22px; border: 2px dashed rgba(255,255,255,.2); background: #1e1233; display: grid; place-items: center; text-align: center; font: 600 19px Inter; color: var(--faint); overflow: hidden; }
+  .poster .fill { position: absolute; inset: 0; opacity: 0; }
+  .affiche { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, #FF6FB5 0, transparent 40%), linear-gradient(135deg, #FF1E8E, #7B2D8E 60%, #2a0f4d); display: flex; flex-direction: column; justify-content: center; padding: 0 34px; text-align: left; color: #fff; }
+  .affiche small { font: 800 17px Inter; letter-spacing: .25em; opacity: .85; }
+  .affiche b { font: 900 54px/1 Inter; letter-spacing: -.02em; margin-top: 6px; }
+  .affiche em { font: 800 26px Inter; font-style: normal; margin-top: 8px; }
+  .affiche .conf { position: absolute; border-radius: 3px; }
+  .fl { position: absolute; left: 28px; right: 28px; }
+  .fl .l { font: 600 17px Inter; color: var(--dim); margin-bottom: 8px; }
+  .fld { height: 70px; border-radius: 16px; background: #22163a; border: 2px solid rgba(255,255,255,.06); padding: 0 20px; display: flex; align-items: center; font: 600 24px Inter; color: #fff; white-space: nowrap; overflow: hidden; position: relative; }
+  .fld .ph { color: var(--faint); font-weight: 500; }
+  .fld.focus { border-color: var(--mag); box-shadow: 0 0 0 5px rgba(233,30,99,.22); }
+  .caret { display: inline-block; width: 3px; height: 28px; background: var(--mag); margin-left: 2px; }
+  .fld .lk { position: absolute; right: 14px; top: 13px; width: 40px; height: 40px; border-radius: 50%; background: var(--rose); display: grid; place-items: center; opacity: 0; }
+  .fld .val { transition: none; }
+  .codebox { position: absolute; left: 28px; right: 28px; top: 912px; border-radius: 22px; background: rgba(233,30,99,.09); border: 2px solid rgba(233,30,99,.35); padding: 20px; }
+  .codebox .l { display: flex; align-items: center; gap: 8px; font: 700 19px Inter; }
+  .codebox .digits { margin-top: 14px; height: 96px; border-radius: 16px; background: #22163a; display: grid; place-items: center; font: 800 52px 'DejaVu Sans Mono', monospace; letter-spacing: 22px; padding-left: 22px; }
+  .codebox.focus .digits { box-shadow: 0 0 0 4px rgba(233,30,99,.5); }
+  .optrow { position: absolute; left: 28px; right: 28px; border-radius: 22px; background: #22163a; border: 2px solid rgba(255,255,255,.06); padding: 18px 20px; display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; }
+  .optrow svg { width: 34px; height: 34px; }
+  .optrow b { display: block; font: 700 22px Inter; }
+  .optrow span { display: block; font: 500 16px/1.3 Inter; color: var(--dim); margin-top: 3px; }
+  .seat { width: 96px; height: 60px; border-radius: 14px; background: var(--surf); display: grid; place-items: center; font: 800 26px Inter; color: var(--faint); }
+  .seat.focus { box-shadow: 0 0 0 4px rgba(233,30,99,.5); color: #fff; }
+  .sw { width: 76px; height: 44px; border-radius: 22px; background: #3a2d52; position: relative; }
+  .sw i { position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #9d93b5; }
+  .cta { position: absolute; left: 28px; right: 28px; height: 82px; border-radius: 41px; background: var(--mag); display: grid; place-items: center; font: 800 27px Inter; }
+
+  /* Coffre créé */
+  .okc { position: absolute; left: 0; right: 0; text-align: center; }
+  .lockc { width: 130px; height: 130px; border-radius: 50%; margin: 0 auto; background: linear-gradient(135deg, #FF1E8E, #7B2D8E); display: grid; place-items: center; box-shadow: 0 10px 50px rgba(255,30,142,.6); }
+  .lockc svg { width: 62px; height: 62px; }
+  .cred { position: absolute; left: 28px; right: 28px; border-radius: 20px; background: #22163a; border: 2px solid rgba(255,255,255,.08); padding: 16px 22px; }
+  .cred small { display: block; font: 700 15px Inter; letter-spacing: .15em; color: var(--dim); }
+  .cred b { display: block; margin-top: 4px; font: 800 30px 'DejaVu Sans Mono', monospace; }
+  .cred.bigc b { font-size: 60px; letter-spacing: 14px; color: #fff; }
+  .note { position: absolute; left: 30px; right: 30px; font: 500 19px/1.4 Inter; color: var(--dim); }
+
+  /* WhatsApp (générique) */
+  #scWa { background: #0b141a; }
+  .wah { position: absolute; left: 0; right: 0; top: 0; height: 140px; background: #1f2c34; padding: 70px 26px 0; display: flex; align-items: center; gap: 16px; }
+  .wah .av { width: 54px; height: 54px; border-radius: 50%; background: #3b4a54; display: grid; place-items: center; font-size: 28px; }
+  .wah b { font: 700 24px Inter; display: block; }
+  .wah span { font: 500 16px Inter; color: #8696a0; }
+  .bub { position: absolute; right: 22px; width: 430px; border-radius: 20px 6px 20px 20px; background: #005c4b; padding: 10px; font: 500 21px/1.38 Inter; color: #e9edef; }
+  .bub .img { position: relative; height: 230px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+  .bub p { padding: 0 8px; }
+  .bub a { color: #53bdeb; text-decoration: underline; }
+  .bub .tm { text-align: right; font: 500 14px Inter; color: #9fc4bb; padding: 2px 6px 0; }
+  .bin { position: absolute; left: 22px; border-radius: 6px 20px 20px 20px; background: #202c33; padding: 12px 18px; font: 500 22px Inter; color: #e9edef; }
+  .bin small { display: block; font: 700 16px Inter; color: #FF6FB5; margin-bottom: 2px; }
+
+  /* Ouvrir le coffre (invité) */
+  .vc { position: absolute; left: 0; right: 0; top: 190px; text-align: center; }
+  .vc .lockc { width: 150px; height: 150px; }
+  .vc h6 { font: 800 32px Inter; margin-top: 26px; }
+  .vc p { font: 500 19px/1.4 Inter; color: var(--dim); margin: 10px 50px 0; }
+  #vDigits { letter-spacing: 22px; font: 800 46px 'DejaVu Sans Mono', monospace; justify-content: center; padding-left: 40px; }
+
+  /* Coffre ouvert */
+  .badgeo { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+  .badgeo span { display: inline-flex; align-items: center; gap: 10px; font: 800 19px Inter; letter-spacing: .18em; color: var(--vert); background: rgba(34,197,94,.13); border: 2px solid rgba(34,197,94,.45); padding: 10px 20px; border-radius: 999px; }
+  .ocard { position: absolute; left: 24px; right: 24px; top: 216px; border-radius: 28px; background: #1c1130; border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+  .ocard .pimg { position: relative; height: 250px; }
+  .ocard h4 { font: 800 31px Inter; padding: 20px 24px 6px; }
+  .irow { display: flex; align-items: center; gap: 14px; padding: 9px 24px; font: 600 22px Inter; opacity: 0; }
+  .irow svg { width: 26px; height: 26px; flex: none; }
+  .itin { margin: 12px 24px 22px; height: 62px; border-radius: 31px; border: 2px solid rgba(255,255,255,.25); display: grid; place-items: center; font: 700 21px Inter; }
+  .rsvp { position: absolute; left: 24px; right: 24px; border-radius: 26px; background: #1c1130; border: 1px solid rgba(255,255,255,.08); padding: 20px 22px; }
+  .rsvp .who { display: flex; align-items: center; gap: 10px; font: 700 21px Inter; }
+  .avs { display: flex; margin-top: 14px; }
+  .avs i { width: 50px; height: 50px; border-radius: 50%; border: 3px solid #1c1130; margin-right: -12px; display: grid; place-items: center; font: 800 19px Inter; font-style: normal; color: #fff; }
+  .gobtn { margin-top: 18px; height: 72px; border-radius: 36px; background: var(--mag); display: grid; place-items: center; font: 800 25px Inter; position: relative; }
+  .toast { position: absolute; left: 30px; right: 30px; bottom: 60px; border-radius: 18px; background: #fff; color: #15121C; padding: 18px 22px; font: 700 20px Inter; display: flex; gap: 12px; align-items: center; opacity: 0; z-index: 7; }
+
+  /* Mes events privés (hôte) */
+  .hcard { position: absolute; left: 24px; right: 24px; top: 156px; border-radius: 28px; background: #1c1130; border: 1px solid rgba(255,255,255,.08); padding: 20px; }
+  .hcard .top { display: grid; grid-template-columns: 120px 1fr; gap: 18px; }
+  .hcard .th { position: relative; width: 120px; height: 120px; border-radius: 18px; overflow: hidden; }
+  .hcard .th .affiche b { font-size: 22px; } .hcard .th .affiche { padding: 0 10px; } .hcard .th .affiche small, .hcard .th .affiche em { display: none; }
+  .hcard h4 { font: 800 27px Inter; }
+  .hcard .mt { font: 500 18px/1.5 Inter; color: var(--dim); margin-top: 4px; }
+  .pills { display: flex; gap: 10px; margin-top: 18px; }
+  .pl { display: flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; background: #2a1d44; font: 700 18px Inter; }
+  .pl.rose { background: rgba(233,30,99,.18); color: #FF6FB5; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 18px; border-radius: 16px; background: #2a1d44; padding: 5px; }
+  .tab { text-align: center; padding: 11px 0; border-radius: 12px; font: 700 18px Inter; color: var(--dim); }
+  .tab.on { background: var(--mag); color: #fff; }
+  .glist { position: relative; height: 300px; margin-top: 12px; }
+  .gl { position: absolute; inset: 0; opacity: 0; }
+  .gp { display: grid; grid-template-columns: 50px 1fr auto; gap: 14px; align-items: center; padding: 9px 4px; border-bottom: 1px solid rgba(255,255,255,.06); font: 600 21px Inter; }
+  .gp i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font: 800 19px Inter; font-style: normal; }
+  .gp span { font: 500 16px Inter; color: var(--dim); }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .act { height: 62px; border-radius: 16px; background: #2a1d44; display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 20px Inter; }
+  .act svg { width: 24px; height: 24px; }
+  .act.del { color: #ff6b6b; }
+
+  /* Doigt */
+  #finger { position: absolute; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: rgba(255,255,255,.55); border: 4px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; z-index: 20; }
+  #ripple { position: absolute; left: 0; top: 0; border-radius: 50%; border: 5px solid #fff; opacity: 0; z-index: 19; }
+
+  /* Bulles explicatives hors téléphone */
+  .callout { position: absolute; padding: 24px 32px; border-radius: 32px; background: linear-gradient(135deg, #FF1E8E, #C2187A); box-shadow: 0 26px 70px rgba(255,30,142,.5); font: 800 34px/1.2 Inter; opacity: 0; z-index: 30; }
+  .callout small { display: block; font: 600 25px/1.3 Inter; opacity: .92; margin-top: 6px; }
+  .callout.l { left: 30px; } .callout.r { right: 30px; }
+
+  /* S3 fin */
+  #s3 .in { position: absolute; left: 70px; right: 70px; top: 190px; text-align: center; }
+  #s3 .lockc { width: 170px; height: 170px; }
+  #s3 .lockc svg { width: 84px; height: 84px; }
+  #s3 .big { margin-top: 50px; font-size: 118px; }
+  #recap { margin: 60px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; text-align: left; width: 940px; }
+  .rc { display: grid; grid-template-columns: 62px 1fr; gap: 18px; align-items: center; padding: 16px 20px; border-radius: 24px; background: rgba(255,255,255,.08); font: 700 29px Inter; }
+  .rc i { font-style: normal; width: 62px; height: 62px; border-radius: 50%; background: var(--rose); display: grid; place-items: center; font: 900 30px Inter; }
+  #s3 .sub { margin-top: 60px; }
+  #stores { display: flex; justify-content: center; align-items: center; gap: 34px; margin-top: 40px; }
+  #stores img { height: 112px; display: block; }
+  #credits { position: absolute; left: 60px; right: 60px; bottom: 50px; text-align: center; font: 500 19px/1.4 Inter; color: rgba(255,255,255,.5); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div>
+
+<!-- S1 accroche -->
+<section class="scene" id="s1">
+  <div id="vault" class="line"><div class="door"></div><div class="wheel" id="wheel"><i></i><i style="transform:rotate(60deg)"></i><i style="transform:rotate(120deg)"></i></div><div class="hub"></div></div>
+  <div id="codeDots" class="line"><i></i><i></i><i></i><i></i></div>
+  <div class="in">
+    <div class="big line" id="s1t1">Ta soirée,</div>
+    <div class="big grad line" id="s1t2">invisible.</div>
+    <p class="sub line" id="s1s">Sauf pour tes invités.</p>
+    <span class="badge line" id="s1b">Tuto · Event privé en 8 étapes</span>
+  </div>
+</section>
+
+<!-- S2 tuto téléphone -->
+<section class="scene" id="s2">
+  <div class="head" id="h1"><div class="kick">Étape 1 / 8</div><div class="big">Publie en <span class="grad">privé</span></div></div>
+  <div class="head" id="h2"><div class="kick">Étape 2 / 8</div><div class="big">Présente <span class="grad">ta soirée</span></div></div>
+  <div class="head" id="h3"><div class="kick">Étape 3 / 8</div><div class="big">Le lieu, <span class="grad">bien caché</span></div></div>
+  <div class="head" id="h4"><div class="kick">Étape 4 / 8</div><div class="big">Ton code <span class="grad">secret</span></div></div>
+  <div class="head" id="h5"><div class="kick">Étape 5 / 8</div><div class="big">Places et <span class="grad">confirmation</span></div></div>
+  <div class="head" id="h6"><div class="kick">Étape 6 / 8</div><div class="big">Crée et <span class="grad">partage</span></div></div>
+  <div class="head" id="h7"><div class="kick">Étape 7 / 8</div><div class="big">L'invité <span class="grad">ouvre</span></div></div>
+  <div class="head" id="h8"><div class="kick">Étape 8 / 8</div><div class="big">Suis ta <span class="grad">soirée</span></div></div>
+  <div id="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div id="phone"><div id="screen">
+    <div class="island"></div>
+
+    <!-- Accueil -->
+    <div class="scr" id="scHome">
+      <div class="sb"><span>20:14</span><span>5G ▮▮▮</span></div>
+      <div class="hdr"><span class="brand">MaCity</span><span class="citychip">Toulouse ▾</span></div>
+      <div class="shorts"><span class="short"><svg viewBox="0 0 24 24" fill="#FF1E8E"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg>Events privés</span><span class="short"><svg viewBox="0 0 24 24" fill="none" stroke="#FF1E8E" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Invitations</span></div>
+      <div class="fcard" style="top:226px;background:linear-gradient(135deg,#3b1d6e,#FF1E8E)"><div class="t"><b>Soirée électro</b><span>Ven. · 23:00 · Toulouse</span></div></div>
+      <div class="fcard" style="top:606px;background:linear-gradient(135deg,#0f3b5c,#7B2D8E)"><div class="t"><b>Marché de Noël</b><span>Sam. · 10:00 · Capitole</span></div></div>
+      <div class="nav" id="nav1"></div>
+    </div>
+
+    <!-- Choix du type -->
+    <div class="scr tr" id="scSheet">
+      <div class="dim" id="sheetDim"></div>
+      <div class="sheet" id="sheet">
+        <div class="handle"></div>
+        <h5>Publier un event</h5>
+        <div class="opt" id="optPriv" style="background:linear-gradient(135deg,#E91E8C,#7B2D8E)"><div class="ic">🔒</div><div><b>Event privé</b><span>Coffre secret sur invitation, gratuit</span></div></div>
+        <div class="opt" style="background:linear-gradient(135deg,#FF6B00,#E91E63)"><div class="ic">🌍</div><div><b>Event public</b><span>Visible par tous, formules à partir de 1,99 €</span></div></div>
+        <div class="opt" style="background:linear-gradient(135deg,#4A1259,#7B2D8E)"><div class="ic">👔</div><div><b>Accès pro</b><span>Espace pro pour les organisateurs</span></div></div>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="scr tr" id="scForm">
+      <div class="dim"></div>
+      <div id="psheet"><div id="formIn">
+        <div class="handle" style="margin-top:16px"></div>
+        <div class="ttl"><svg viewBox="0 0 24 24" fill="none" stroke="#E91E63" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Créer un event privé</div>
+        <div class="ttls">Coffre secret partagé par lien + code</div>
+        <div class="poster" id="fPoster">Ajouter une affiche (optionnel)<div class="fill" id="fPosterF"><div class="affiche"><small>SAMEDI 19 DÉC.</small><b>Anniv de Léa</b><em>30 ans · soirée blanche</em></div></div></div>
+        <div class="fl" style="top:350px"><div class="l">Titre</div><div class="fld" id="fT"><span class="val"></span></div></div>
+        <div class="fl" style="top:466px;right:232px"><div class="l">Date</div><div class="fld" id="fD"><span class="val"></span></div></div>
+        <div class="fl" style="top:466px;left:376px"><div class="l">Heure</div><div class="fld" id="fH"><span class="val"></span></div></div>
+        <div class="fl" style="top:582px"><div class="l">Lieu</div><div class="fld" id="fL"><span class="val"></span><span class="lk">🔒</span></div></div>
+        <div class="fl" style="top:698px"><div class="l">Adresse</div><div class="fld" id="fA"><span class="val"></span><span class="lk">🔒</span></div></div>
+        <div class="fl" style="top:814px"><div class="l">Description</div><div class="fld" id="fX"><span class="val"></span><span class="lk">🔒</span></div></div>
+        <div class="codebox" id="fCode" style="top:936px"><div class="l"><svg width="22" height="22" viewBox="0 0 24 24" fill="#E91E63"><path d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5.6-4H22v4h-2v3h-3v-3h-4.4A5 5 0 1 1 12.6 10z"/></svg>Code secret à partager (4 chiffres)</div><div class="digits" id="fDigits">••••</div></div>
+        <div class="optrow" id="fSeats" style="top:1146px"><svg viewBox="0 0 24 24" fill="#E91E63"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zm8 0c-.3 0-.7 0-1.1.1 1.2.9 2.1 2.1 2.1 3.9v3h7v-3c0-2.7-5.3-4-8-4z"/></svg><div><b>Nombre de places</b><span>Vide = illimité. « Complet » une fois atteint.</span></div><div class="seat" id="fSeatV">∞</div></div>
+        <div class="optrow" id="fConf" style="top:1272px"><svg viewBox="0 0 24 24" fill="#E91E63"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3zm-1.2 13.5l5.5-5.5-1.4-1.4-4.1 4.1-2-2-1.4 1.4z"/></svg><div><b>Activer la confirmation</b><span>Nom, prénom, e-mail, âge et téléphone. Toi seul vois ces infos.</span></div><div class="sw" id="fSw"><i></i></div></div>
+        <div class="cta" id="fCreate" style="top:1430px">Créer mon event</div>
+      </div></div>
+    </div>
+
+    <!-- Coffre créé -->
+    <div class="scr tr" id="scOk">
+      <div class="dim"></div>
+      <div style="position:absolute;left:0;right:0;top:96px;bottom:0;background:var(--surf);border-radius:40px 40px 0 0;border-top:1px solid rgba(255,255,255,.12)">
+        <div class="handle" style="margin-top:16px"></div>
+        <div class="okc" style="top:60px"><div class="lockc" id="okLock"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
+          <div style="font:800 36px Inter;margin-top:24px">Coffre créé !</div><div style="font:500 21px Inter;color:var(--dim);margin-top:6px">Anniv de Léa · 30 ans</div></div>
+        <div class="cred" style="top:390px"><small>TOKEN</small><b>k7Qp2xR9</b></div>
+        <div class="cred bigc" style="top:510px"><small>CODE</small><b>2412</b></div>
+        <div class="note" style="top:680px">Partage le lien et le code séparément, par message ou WhatsApp.</div>
+        <div class="cta" id="okShare" style="top:780px;display:flex;gap:12px;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.8-3.4a3 3 0 0 0 0-1.6l6.8-3.4A3 3 0 1 0 15 7l-6.8 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Partager</div>
+        <div style="position:absolute;left:0;right:0;top:890px;text-align:center;font:600 21px Inter;color:var(--dim)">Fermer</div>
+      </div>
+    </div>
+
+    <!-- WhatsApp -->
+    <div class="scr" id="scWa">
+      <div class="sb"><span>20:16</span><span>5G ▮▮▮</span></div>
+      <div class="wah"><span style="font-size:30px;color:#8696a0">‹</span><div class="av">🎉</div><div><b>Les copains</b><span>Toi, Sam, Inès, Yanis…</span></div></div>
+      <div class="bub" id="waBub" style="top:180px">
+        <div class="img"><div class="affiche"><small>SAMEDI 19 DÉC.</small><b>Anniv de Léa</b><em>30 ans · soirée blanche</em></div></div>
+        <p>🤫 Tu es sur la liste.<br>Un événement privé t'attend… Ouvre le coffre pour découvrir où, quand et tous les détails 👀<br><br>👉 <a id="waLink">macity.app/coffre/k7Qp2xR9</a><br>🔑 Code : 2412</p>
+        <div class="tm">20:16 ✓✓</div>
+      </div>
+      <div class="bin" id="waRep" style="top:800px"><small>Inès</small>C'est où ?? 😍</div>
+    </div>
+
+    <!-- Ouvrir le coffre (invité) -->
+    <div class="scr" id="scVault">
+      <div class="sb"><span>20:17</span><span>5G ▮▮▮</span></div>
+      <div class="appbar"><span class="x">←</span>Ouvrir un coffre</div>
+      <div class="vc"><div class="lockc" id="vLock"><svg viewBox="0 0 24 24" fill="#fff" id="vLockIc"><path id="vShackle" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
+        <h6>Tape le lien et le code reçus</h6><p>L'organisateur t'a partagé un token + un code à 4 chiffres.</p></div>
+      <div class="fl" style="top:640px"><div class="l">Lien (token)</div><div class="fld"><span>k7Qp2xR9</span></div></div>
+      <div class="fl" style="top:762px"><div class="l">Code</div><div class="fld" id="vCode"><span class="val" id="vDigits" style="display:flex;width:100%"></span></div></div>
+      <div class="cta" id="vOpen" style="top:900px">Ouvrir le coffre</div>
+    </div>
+
+    <!-- Coffre ouvert -->
+    <div class="scr" id="scOpen">
+      <div class="sb"><span>20:17</span><span>5G ▮▮▮</span></div>
+      <div class="appbar"><span class="x">←</span>Coffre ouvert</div>
+      <div id="openIn" style="position:absolute;left:0;right:0;top:0">
+        <div class="badgeo"><span>🔓 COFFRE OUVERT</span></div>
+        <div class="ocard">
+          <div class="pimg"><div class="affiche"><small>SAMEDI 19 DÉC.</small><b>Anniv de Léa</b><em>30 ans · soirée blanche</em></div></div>
+          <h4>Anniv de Léa · 30 ans</h4>
+          <div class="irow" id="ir1"><svg viewBox="0 0 24 24" fill="#FF6FB5"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zm-2 8h14v10H5z"/></svg>Samedi 19 décembre</div>
+          <div class="irow" id="ir2"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6FB5" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>21h00</div>
+          <div class="irow" id="ir3"><svg viewBox="0 0 24 24" fill="#FF6FB5"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Rooftop chez Léa</div>
+          <div class="irow" id="ir4"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6FB5" stroke-width="2.2"><path d="M12 21s7-8 7-12a7 7 0 0 0-14 0c0 4 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>12 rue des Lois, Toulouse</div>
+          <div class="irow" id="ir5"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6FB5" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Dress code blanc · apporte ta bouteille</div>
+          <div class="itin" id="itin">🗺️ Itinéraire</div>
+        </div>
+        <div class="rsvp" style="top:1010px">
+          <div class="who">🎉 <span id="rsvpN">12 personnes viennent</span></div>
+          <div class="avs"><i style="background:#FF1E8E">S</i><i style="background:#7B2D8E">I</i><i style="background:#0EA5E9">Y</i><i style="background:#F59E0B">M</i><i style="background:#22C55E">N</i><i style="background:#3b2d52;font-size:16px">+7</i><i id="meAv" style="background:#fff;color:#15121C;opacity:0">Toi</i></div>
+          <div class="gobtn" id="goBtn"><span id="goTxt">✓ Je viens</span></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"><span style="font-size:26px">✅</span>Tu es sur la liste !</div>
+    </div>
+
+    <!-- Mes events privés (hôte) -->
+    <div class="scr" id="scHost">
+      <div class="sb"><span>20:31</span><span>5G ▮▮▮</span></div>
+      <div class="appbar"><span class="x">←</span>Mes events privés</div>
+      <div class="hcard">
+        <div class="top"><div class="th"><div class="affiche"><b>Anniv de Léa</b></div></div>
+          <div><h4>Anniv de Léa · 30 ans</h4><div class="mt">Sam. 19 déc. · 21h00<br>Rooftop chez Léa</div></div></div>
+        <div class="pills"><span class="pl rose">🔑 2412</span><span class="pl">👥 13 / 40</span><span class="pl">✅ 9</span></div>
+        <div class="tabs"><div class="tab on" id="tb0">Participants</div><div class="tab" id="tb1">👀 Vus</div><div class="tab" id="tb2">✅ Confirmés</div></div>
+        <div class="glist">
+          <div class="gl" id="gl0">
+            <div class="gp"><i style="background:#FF1E8E">S</i>Sam<span>inscrit</span></div>
+            <div class="gp"><i style="background:#7B2D8E">I</i>Inès<span>inscrite</span></div>
+            <div class="gp"><i style="background:#0EA5E9">Y</i>Yanis<span>inscrit</span></div>
+            <div class="gp"><i style="background:#F59E0B">M</i>Maya<span>inscrite</span></div>
+          </div>
+          <div class="gl" id="gl1">
+            <div class="gp"><i style="background:#64748B">T</i>Théo<span>2 ouvertures</span></div>
+            <div class="gp"><i style="background:#64748B">C</i>Clara<span>1 ouverture</span></div>
+            <div class="gp"><i style="background:#64748B">?</i>Sans compte<span>1 ouverture</span></div>
+          </div>
+          <div class="gl" id="gl2">
+            <div class="gp"><i style="background:#FF1E8E">S</i>Sam Martin · 29 ans<span>confirmé</span></div>
+            <div class="gp"><i style="background:#7B2D8E">I</i>Inès Roux · 31 ans<span>confirmée</span></div>
+            <div class="gp"><i style="background:#F59E0B">M</i>Maya Diallo · 28 ans<span>confirmée</span></div>
+          </div>
+        </div>
+        <div class="acts">
+          <div class="act" id="aShare"><svg viewBox="0 0 24 24" fill="#fff"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.8-3.4a3 3 0 0 0 0-1.6l6.8-3.4A3 3 0 1 0 15 7l-6.8 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Partager</div>
+          <div class="act" id="aChat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 5h16v11H8l-4 4z"/></svg>Discussion</div>
+          <div class="act" id="aEdit"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Modifier</div>
+          <div class="act del"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.2"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Supprimer</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ripple"></div><div id="finger"></div>
+  </div></div>
+
+  <div class="callout r" id="co1" style="top:1290px;width:330px">C'est gratuit</div>
+  <div class="callout l" id="co2" style="top:1300px;width:420px">Caché dans le coffre<small>visible seulement par tes invités</small></div>
+  <div class="callout r" id="co3" style="top:1500px;width:400px">Non modifiable<small>il est dans tes invitations</small></div>
+  <div class="callout l" id="co4" style="top:1150px;width:400px">Toi seul<small>vois ces infos</small></div>
+  <div class="callout r" id="co5" style="top:1150px;width:430px">Ni le lieu, ni l'heure<small>juste l'affiche, le lien et le code</small></div>
+  <div class="callout l" id="co6" style="top:1180px;width:400px">Le lien et le code<small>restent valables</small></div>
+</section>
+
+<!-- S3 fin -->
+<section class="scene" id="s3">
+  <div class="in">
+    <div class="lockc line" id="s3l"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg></div>
+    <div class="big line" id="s3t">Ta soirée,<br>ton coffre,<br><span class="grad">ta liste.</span></div>
+    <div id="recap">
+      <div class="rc line" id="r1"><i>1</i>Event privé</div>
+      <div class="rc line" id="r2"><i>2</i>Ta soirée</div>
+      <div class="rc line" id="r3"><i>3</i>Lieu caché</div>
+      <div class="rc line" id="r4"><i>4</i>Code secret</div>
+      <div class="rc line" id="r5"><i>5</i>Options</div>
+      <div class="rc line" id="r6"><i>6</i>Partage</div>
+      <div class="rc line" id="r7"><i>7</i>Coffre ouvert</div>
+      <div class="rc line" id="r8"><i>8</i>Ta liste</div>
+    </div>
+    <p class="sub line" id="s3s">MaCity · gratuit sur iPhone et Android</p>
+    <div id="stores" class="line"><img src="assets/badge-app-store-fr.svg" alt="App Store"><img src="assets/badge-google-play-fr.png" alt="Google Play"></div>
+  </div>
+  <p id="credits">Écrans de démonstration, personnes et lieu fictifs.</p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  out: x => 1 - Math.pow(1 - x, 3),
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+// Repères de la voix off (s), générés par timeline.py
+var V = /*CUES*/{"a1": 0.25, "a1_end": 3.425, "a2": 3.875, "a2_end": 7.181, "b1": 8.081, "b1_end": 10.183, "b2": 11.183, "b2_end": 13.695, "c1": 14.995, "c1_end": 16.254, "c2": 16.554, "c2_end": 19.391, "d1": 20.891, "d1_end": 23.528, "d2": 24.228, "d2_end": 27.272, "e1": 28.472, "e1_end": 30.931, "e2": 32.131, "e2_end": 34.136, "f1": 35.136, "f1_end": 36.07, "f2": 36.37, "f2_end": 39.72, "f3": 40.72, "f3_end": 46.599, "g1": 47.599, "g1_end": 50.919, "g2": 52.119, "g2_end": 57.236, "h1": 58.736, "h1_end": 61.807, "h2": 63.207, "h2_end": 66.094, "h3": 66.694, "h3_end": 68.819, "i1": 70.319, "i1_end": 72.187, "i2": 72.787, "i2_end": 75.94, "i3": 76.84, "i3_end": 81.23, "j1": 82.53, "j1_end": 87.535, "DUR": 90.14}/*END*/;
+const DUR = V.DUR;
+
+const IC = {
+  home: '<svg viewBox="0 0 24 24" fill="#7A6E95"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>',
+  feed: '<svg viewBox="0 0 24 24" fill="#7A6E95"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>',
+  plus: '<div class="plus"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>',
+  fav: '<svg viewBox="0 0 24 24" fill="#7A6E95"><path d="M12 21l-1.5-1.3C5 15 2 12.2 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.7-3 6.5-8.5 11.2z"/></svg>',
+  city: '<svg viewBox="0 0 24 24" fill="#7A6E95"><path d="M12 2L3 7v2h18V7zM5 11v7h3v-7zm5.5 0v7h3v-7zM16 11v7h3v-7zM3 20v2h18v-2z"/></svg>',
+};
+$('nav1').innerHTML = `<div>${IC.home}Home</div><div>${IC.feed}Feed</div><div class="pub">${IC.plus}Publier</div><div>${IC.fav}Favoris</div><div>${IC.city}Ma Ville</div>`;
+// confettis sur les affiches
+document.querySelectorAll('.affiche').forEach((a, n) => {
+  const cols = ['#FFD93D', '#fff', '#22D3EE', '#FF6FB5'];
+  for (let i = 0; i < 14; i++) { const c = document.createElement('i'); c.className = 'conf';
+    const r = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; const f = r - Math.floor(r);
+    c.style.cssText = `left:${55 + 42 * ((i * 37 % 100) / 100)}%;top:${8 + 80 * f}%;width:${8 + 6 * f}px;height:${4 + 4 * f}px;background:${cols[i % 4]};transform:rotate(${f * 180}deg)`; a.appendChild(c); }
+});
+
+// ---- Moments clés (s) ----
+const T_PUB = V.b1_end + .3;          // tap Publier
+const T_PRIV = V.b2 + .55;            // tap Event privé
+const T_POST = V.c2 + .35;            // tap affiche
+const T_DATE = V.c2 + 1.75;           // tap date
+const T_HIDE = V.d2 + .35;            // champs verrouillés
+const SC1 = [V.e1 - .5, V.e1 + .2];   // défilement vers le code
+const T_CODE = [V.e1_end + .05, V.e1_end + .95];
+const SC2 = [V.f1 - .3, V.f1 + .4];   // défilement vers les options
+const T_SEAT = V.f2 + .5;
+const T_SW = V.f3 + .7;
+const T_CREATE = V.g1 + .95;
+const T_SHARE = V.g2 + .25;
+const T_WA = T_SHARE + .45;
+const T_LINK = V.h1 + .55;
+const T_VAULT = T_LINK + .3;
+const T_VCODE = [V.h1 + 1.35, V.h1 + 2.2];
+const T_OPEN = V.h1_end + .35;
+const T_OPENED = T_OPEN + .85;
+const T_GO = V.h3 + .55;
+const T_HOST = V.i1 + .2;
+const T_TAB1 = V.i2 + 1.0, T_TAB2 = V.i2 + 2.2;
+const T_CHAT = V.i3 + .5, T_EDIT = V.i3 + 2.1;
+const S = { s1: [-1, V.a2_end + .5], s2: [V.a2_end + .3, V.i3_end + 1.0], s3: [V.i3_end + .9, DUR + 1] };
+const SCROLL = [[SC1, 0, 470], [SC2, 470, 600]];
+function formScroll(t) { let y = 0; for (const [[a, b], y0, y1] of SCROLL) if (t > a) y = lerp(y0, y1, E.io(clamp((t - a) / (b - a)))); return y; }
+
+// centre de chaque cible dans l'écran (588 × 1268), mesuré sans transformation ; dy = défilement
+const ctr = (el, dy = 0) => { const s = $('screen').getBoundingClientRect(), r = (typeof el === 'string' ? $(el) : el).getBoundingClientRect(); return [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top - dy]; };
+const taps = [[T_PUB, ...ctr(document.querySelector('#nav1 .plus'))], [T_PRIV, ...ctr('optPriv')],
+  [T_POST, ...ctr('fPoster')], [T_DATE, ...ctr('fD')], [T_SEAT, ...ctr('fSeatV', 600)], [T_SW, ...ctr('fSw', 600)], [T_CREATE, ...ctr('fCreate', 600)],
+  [T_SHARE, ...ctr('okShare')], [T_LINK, ...ctr('waLink')], [T_OPEN, ...ctr('vOpen')], [T_GO, ...ctr('goBtn', 160)],
+  [T_TAB1, ...ctr('tb1')], [T_TAB2, ...ctr('tb2')], [T_CHAT, ...ctr('aChat')], [T_EDIT, ...ctr('aEdit')]];
+taps.sort((a, b) => a[0] - b[0]);
+
+function sceneOp(t, [a, b]) { return clamp((t - a) / .35) * clamp((b - t) / .35); }
+function win(t, a, b, f = .25) { return clamp((t - a) / f) * clamp((b - t) / f); }
+function rise(id, t, d, dist = 80) {
+  const p = E.back(clamp((t - d) / .6)); const el = $(id);
+  el.style.opacity = clamp((t - d) / .3); el.style.transform = `translateY(${(1 - p) * dist}px)`;
+}
+function head(id, t, a, b) {
+  const el = $(id), k = E.out(clamp((t - a) / .45));
+  el.style.opacity = clamp((t - a) / .3) * clamp((b - t) / .25);
+  el.style.transform = `translateY(${(1 - k) * 60}px)`;
+}
+function type(id, txt, t, a, b, ph = '') {
+  const fld = $(id), v = fld.querySelector('.val'), k = clamp((t - a) / (b - a));
+  const n = Math.round(txt.length * k), on = t > a - .15 && t < b + .35;
+  v.innerHTML = n ? txt.slice(0, n) + (on ? '<span class="caret"></span>' : '') : (on ? '<span class="caret"></span>' : `<span class="ph">${ph}</span>`);
+  fld.classList.toggle('focus', on);
+}
+function show(id, on) { $(id).style.opacity = on ? 1 : 0; }
+function push(id, t, a, b) { const el = $(id), k = E.out(clamp((t - a) / .4)); el.style.opacity = (t > a && (b == null || t < b + .45)) ? 1 : 0; el.style.transform = `translateX(${(1 - k) * 588}px)`; }
+
+function screens(t) {
+  show('scHome', t < T_PRIV + .8);
+  const sh = clamp((t - T_PUB - .15) / .4);
+  show('scSheet', t > T_PUB + .1 && t < T_PRIV + .8);
+  $('sheet').style.transform = `translateY(${(1 - E.out(sh)) * 640}px)`;
+  $('sheetDim').style.opacity = sh;
+  $('optPriv').style.boxShadow = t > T_PRIV - .05 ? '0 0 0 5px #fff' : 'none';
+  // formulaire : feuille qui monte
+  const fu = E.out(clamp((t - T_PRIV - .2) / .45));
+  show('scForm', t > T_PRIV + .2 && t < T_CREATE + .5);
+  $('psheet').style.transform = `translateY(${(1 - fu) * 1200}px)`;
+  // succès
+  const ok = clamp((t - T_CREATE - .3) / .3);
+  show('scOk', t > T_CREATE + .3 && t < T_WA + .5); $('scOk').style.opacity = ok;
+  $('okLock').style.transform = `scale(${E.back(clamp((t - T_CREATE - .4) / .5))})`;
+  // WhatsApp, coffre, coffre ouvert, hôte
+  push('scWa', t, T_WA, T_VAULT);
+  $('waBub').style.opacity = clamp((t - T_WA - .45) / .25);
+  $('waBub').style.transform = `translateY(${(1 - E.back(clamp((t - T_WA - .45) / .5))) * 60}px)`;
+  $('waRep').style.opacity = clamp((t - V.g2_end + .3) / .25);
+  $('waLink').style.background = t > T_LINK - .05 ? 'rgba(83,189,235,.3)' : 'none';
+  push('scVault', t, T_VAULT, T_OPENED);
+  push('scOpen', t, T_OPENED, T_HOST);
+  push('scHost', t, T_HOST, null);
+}
+function form(t) {
+  $('formIn').style.transform = `translateY(${-formScroll(t)}px)`;
+  $('fPosterF').style.opacity = clamp((t - T_POST - .25) / .3);
+  $('fPoster').style.borderStyle = t > T_POST + .25 ? 'solid' : 'dashed';
+  type('fT', 'Anniv de Léa · 30 ans', t, V.c2 + .8, V.c2 + 1.5, 'Anniv de ...');
+  type('fD', 'Sam. 19 déc. 2026', t, T_DATE + .2, T_DATE + .35, 'Choisir une date');
+  type('fH', '21h00', t, V.c2 + 2.3, V.c2 + 2.7, '21h00');
+  type('fL', 'Rooftop chez Léa', t, V.d1 + .2, V.d1 + .9, 'Chez moi, club...');
+  type('fA', '12 rue des Lois, Toulouse', t, V.d1 + 1.0, V.d1 + 1.9, '5 rue X, Toulouse');
+  type('fX', 'Dress code blanc · apporte ta bouteille', t, V.d1 + 2.0, V.d1 + 2.9, 'BYOB, dress code...');
+  // verrouillage visuel du lieu, de l'adresse et de la description
+  const hk = E.out(clamp((t - T_HIDE) / .4));
+  ['fL', 'fA', 'fX'].forEach((id, i) => {
+    const kk = E.back(clamp((t - T_HIDE - i * .15) / .45));
+    $(id).querySelector('.val').style.filter = `blur(${10 * clamp((t - T_HIDE - i * .15) / .4)}px)`;
+    const lk = $(id).querySelector('.lk'); lk.style.opacity = clamp((t - T_HIDE - i * .15) / .2); lk.style.transform = `scale(${kk})`;
+  });
+  // code secret
+  const code = '2412', kc = clamp((t - T_CODE[0]) / (T_CODE[1] - T_CODE[0])), nc = Math.round(4 * kc);
+  $('fDigits').textContent = code.slice(0, nc) + '••••'.slice(nc);
+  $('fCode').classList.toggle('focus', t > T_CODE[0] - .2 && t < T_CODE[1] + .4);
+  $('fCode').style.transform = `scale(${1 + .03 * win(t, T_CODE[1], T_CODE[1] + .5, .15)})`;
+  // places
+  $('fSeatV').textContent = t > T_SEAT + .45 ? '40' : (t > T_SEAT + .3 ? '4' : '∞');
+  $('fSeatV').classList.toggle('focus', t > T_SEAT && t < T_SEAT + 1.1);
+  // interrupteur
+  const sw = E.out(clamp((t - T_SW) / .25));
+  $('fSw').style.background = sw > .5 ? '#E91E63' : '#3a2d52';
+  $('fSw').querySelector('i').style.transform = `translateX(${32 * sw}px)`;
+  $('fSw').querySelector('i').style.background = sw > .5 ? '#fff' : '#9d93b5';
+  $('fCreate').style.transform = `scale(${1 - .05 * win(t, T_CREATE - .05, T_CREATE + .15, .08)})`;
+}
+function guest(t) {
+  // saisie du code par l'invité
+  const kc = clamp((t - T_VCODE[0]) / (T_VCODE[1] - T_VCODE[0])), nc = Math.round(4 * kc);
+  $('vDigits').innerHTML = '2412'.slice(0, nc) + (t > T_VCODE[0] - .2 && t < T_OPEN ? '<span class="caret"></span>' : '');
+  $('vCode').classList.toggle('focus', t > T_VCODE[0] - .2 && t < T_OPEN);
+  // cadenas qui s'ouvre
+  const op = E.back(clamp((t - T_OPEN - .1) / .5));
+  $('vLock').style.transform = `scale(${1 + .15 * op}) rotate(${-12 * op}deg)`;
+  $('vLock').style.background = op > .3 ? 'linear-gradient(135deg,#22C55E,#15803d)' : '';
+  // révélation : les infos du coffre apparaissent une à une
+  for (let i = 1; i <= 5; i++) { const k = E.out(clamp((t - V.h2 - .05 - (i - 1) * .45) / .4)); const el = $('ir' + i); el.style.opacity = k; el.style.transform = `translateX(${(1 - k) * 60}px)`; }
+  $('itin').style.borderColor = t > V.h2 + 2.2 && t < V.h2 + 3 ? '#FF6FB5' : 'rgba(255,255,255,.25)';
+  $('openIn').style.transform = `translateY(${-160 * E.io(clamp((t - V.h3 + .3) / .6))}px)`;
+  const go = t > T_GO + .05;
+  $('goTxt').textContent = go ? '✕ Annuler ma venue' : '✓ Je viens';
+  $('goBtn').style.background = go ? 'transparent' : '#E91E63';
+  $('goBtn').style.border = go ? '2px solid rgba(255,255,255,.3)' : 'none';
+  $('rsvpN').textContent = go ? '13 personnes viennent' : '12 personnes viennent';
+  $('meAv').style.opacity = clamp((t - T_GO - .1) / .25);
+  $('meAv').style.transform = `scale(${E.back(clamp((t - T_GO - .1) / .4))})`;
+  const to = E.back(clamp((t - T_GO - .2) / .4));
+  $('toast').style.opacity = clamp((t - T_GO - .2) / .2) * clamp((T_HOST - t) / .3); $('toast').style.transform = `translateY(${(1 - to) * 80}px)`;
+}
+function host(t) {
+  const tab = t > T_TAB2 - .02 ? 2 : t > T_TAB1 - .02 ? 1 : 0;
+  [0, 1, 2].forEach(i => { $('tb' + i).classList.toggle('on', i === tab); $('gl' + i).style.opacity = i === tab ? 1 : 0; });
+  $('aChat').style.background = t > T_CHAT - .05 && t < T_CHAT + .6 ? '#E91E63' : '#2a1d44';
+  $('aEdit').style.background = t > T_EDIT - .05 && t < T_EDIT + .6 ? '#E91E63' : '#2a1d44';
+}
+function finger(t) {
+  const f = $('finger'), r = $('ripple');
+  let op = 0, x = 0, y = 0, s = 1, rp = -1, rx = 0, ry = 0;
+  for (let i = 0; i < taps.length; i++) {
+    const [tt, tx, ty] = taps[i];
+    if (t >= tt - .75 && t <= tt + .45) {
+      const chained = i > 0 && tt - taps[i - 1][0] < 1.3;
+      const prev = chained ? taps[i - 1] : [0, tx + 120, ty + 200];
+      const k = E.io(clamp((t - (tt - .7)) / .55));
+      x = lerp(prev[1], tx, k); y = lerp(prev[2], ty, k);
+      op = chained ? clamp((tt + .45 - t) / .2) : clamp((t - tt + .75) / .2) * clamp((tt + .45 - t) / .2);
+      s = 1 - .18 * win(t, tt - .06, tt + .12, .06);
+    }
+    if (t >= tt && t <= tt + .55) { rp = (t - tt) / .55; rx = tx; ry = ty; }
+  }
+  f.style.opacity = op; f.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  if (rp >= 0) { const R = 30 + 70 * E.out(rp); r.style.opacity = 1 - rp; r.style.width = r.style.height = 2 * R + 'px'; r.style.transform = `translate(${rx - R}px, ${ry - R}px)`; }
+  else r.style.opacity = 0;
+}
+function callout(id, t, a, b) {
+  const el = $(id), k = E.back(clamp((t - a) / .5)), left = el.classList.contains('l');
+  el.style.opacity = clamp((t - a) / .25) * clamp((b - t) / .3);
+  el.style.transform = `translateX(${(1 - k) * (left ? -200 : 200)}px) rotate(${(left ? 3 : -3) * k}deg)`;
+}
+
+window.render = function (t) {
+  $('b1').style.transform = `translate(${-220 + 160 * Math.sin(t * .33)}px, ${-140 + 150 * Math.cos(t * .26)}px)`;
+  $('b2').style.transform = `translate(${520 + 140 * Math.cos(t * .29)}px, ${1150 + 160 * Math.sin(t * .21)}px)`;
+  for (const k in S) $(k).style.opacity = sceneOp(t, S[k]);
+
+  // S1 : le coffre, dès la première image
+  const vk = E.back(clamp(t / .5));
+  $('vault').style.opacity = clamp(t / .2); $('vault').style.transform = `scale(${.7 + .3 * vk})`;
+  $('wheel').style.transform = `rotate(${t * 40 + 90 * E.io(clamp((t - 2.2) / .8))}deg)`;
+  $('codeDots').style.opacity = clamp((t - .3) / .3);
+  [...$('codeDots').children].forEach((d, i) => d.classList.toggle('on', t > .5 + i * .35 && t < V.a2_end));
+  $('s1').querySelector('.in').style.transform = 'none';
+  rise('s1t1', t, .15, 120); rise('s1t2', t, .55, 120); rise('s1s', t, V.a1 + 2.0); rise('s1b', t, V.a2 + .2);
+
+  // S2
+  const a2 = S.s2[0];
+  const hs = [a2, V.c1 - .3, V.d1 - .3, V.e1 - .3, V.f1 - .3, V.g1 - .3, V.h1 - .3, V.i1 - .3, S.s2[1] + .5];
+  ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8'].forEach((id, i) => head(id, t, hs[i], hs[i + 1]));
+  const step = hs.filter((h, i) => i < 8 && t >= h).length;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < step));
+  const ph = E.back(clamp((t - a2 - .1) / .8));
+  $('phone').style.transform = `translateY(${(1 - ph) * 700}px) rotate(${(1 - ph) * 5}deg)`;
+  screens(t); form(t); guest(t); host(t); finger(t);
+  callout('co1', t, V.b2 + 1.0, V.b2_end + .9);
+  callout('co2', t, V.d2 + .2, V.d2_end + .5);
+  callout('co3', t, V.e2, V.e2_end + .6);
+  callout('co4', t, V.f3 + 2.6, V.f3_end + .4);
+  callout('co5', t, V.g2 + 1.6, V.g2_end + .6);
+  callout('co6', t, V.i3 + 2.6, V.i3_end + .7);
+
+  // S3
+  const a3 = S.s3[0];
+  rise('s3l', t, a3 + .1); rise('s3t', t, a3 + .3, 110);
+  ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'].forEach((id, i) => rise(id, t, a3 + .8 + i * .14, 60));
+  rise('s3s', t, V.j1 + 2.6); rise('stores', t, V.j1 + 2.9, 90);
+  $('credits').style.opacity = clamp((t - V.j1 - 3.2) / .5);
+};
+window.DUR = DUR;
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pub Ce soir</title>
+<style>
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Poppins; src: url(assets/Poppins-ExtraBold.ttf); font-weight: 800; }
+  @font-face { font-family: Anton; src: url(assets/Anton-Regular.ttf); }
+  :root { --rose: #FF1E8E; --corail: #FF2E38; --jaune: #FFD93D; --nuit: #0A0514; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit); font-family: Poppins, sans-serif; color: #fff; }
+  #world { position: absolute; inset: 0; overflow: hidden; }
+  .grad { background: linear-gradient(90deg, var(--rose), var(--corail)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Plein écran vidéo */
+  #shot { position: absolute; inset: -50px; overflow: hidden; }
+  #shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,5,20,.35) 0%, rgba(10,5,20,.1) 30%, rgba(10,5,20,.25) 55%, rgba(10,5,20,.9) 100%); }
+  #tint { position: absolute; inset: 0; background: linear-gradient(160deg, #FF1E8E, #4B1FA8); mix-blend-mode: soft-light; opacity: .5; }
+
+  /* Scène 1 : accroche */
+  #hook { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  #hook .l { font: 400 175px/0.98 Anton; text-transform: uppercase; text-shadow: 0 14px 50px rgba(0,0,0,.6); }
+  #hook .big { font-size: 250px; line-height: 1.1; padding-top: 10px; }
+  #hook .moon { font-size: 150px; line-height: 1; margin-bottom: 20px; }
+
+  /* Scène 2 : mots */
+  #word { position: absolute; left: 50px; right: 50px; bottom: 260px; text-align: center; }
+  #word .a { font: 800 56px Poppins; letter-spacing: .08em; text-transform: uppercase; color: var(--jaune); }
+  #word .w { font: 400 190px/1.05 Anton; padding-top: 14px; text-transform: uppercase; text-shadow: 0 14px 50px rgba(0,0,0,.7); }
+
+  /* Scène 3 : mosaïque */
+  #mosaic { position: absolute; inset: 0; background: radial-gradient(ellipse 120% 80% at 50% 50%, #2a0f45, #0A0514 75%); }
+  .tile { position: absolute; width: 470px; height: 420px; border-radius: 40px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.6); border: 5px solid rgba(255,255,255,.9); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile b { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font: 800 34px Poppins; text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 4px 16px rgba(0,0,0,.9); }
+  #mtxt { position: absolute; left: 30px; right: 30px; text-align: center; font: 400 112px/1 Anton; text-transform: uppercase; text-shadow: 0 10px 40px rgba(0,0,0,.85); }
+
+  /* Scènes 4-5 : téléphone */
+  #app { position: absolute; inset: 0; background: radial-gradient(ellipse 110% 70% at 50% 60%, #3b0f4d 0%, #160a2a 55%, #0A0514 90%); }
+  #blur { position: absolute; inset: -80px; object-fit: cover; width: calc(100% + 160px); height: calc(100% + 160px); filter: blur(26px) saturate(1.3); opacity: .35; }
+  #cap { position: absolute; z-index: 7; left: 40px; right: 40px; top: 120px; text-align: center; font: 400 120px/1 Anton; text-transform: uppercase; text-shadow: 0 10px 40px rgba(0,0,0,.7); }
+  #phoneWrap { position: absolute; left: 50%; top: 430px; width: 660px; height: 1418px; margin-left: -330px; }
+  #phone { position: absolute; inset: 0; border-radius: 86px; background: #111; padding: 20px; box-shadow: 0 0 0 4px #2b2b33, 0 50px 120px rgba(0,0,0,.7), 0 0 120px rgba(255,30,142,.35); }
+  #screen { position: absolute; inset: 20px; border-radius: 68px; overflow: hidden; background: #0d0718; }
+  #screen > * { position: absolute; }
+  .scr { left: 0; top: 0; width: 620px; height: 1378px; object-fit: cover; }
+  #home { inset: 0; background: radial-gradient(ellipse 100% 60% at 50% 30%, #4B1FA8, #1a0a38 60%, #05030F); }
+  #home .grid { position: absolute; left: 50px; right: 50px; top: 220px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 46px 30px; }
+  #home .grid i { display: block; aspect-ratio: 1; border-radius: 30px; background: rgba(255,255,255,.12); }
+  #icon { left: 50%; top: 610px; width: 200px; height: 200px; margin-left: -100px; border-radius: 48px; overflow: hidden; box-shadow: 0 20px 60px rgba(255,30,142,.6); }
+  #icon img { width: 100%; height: 100%; }
+  #iconLbl { left: 0; right: 0; top: 830px; text-align: center; font: 700 34px Poppins; }
+  #chipGlow { width: 150px; height: 64px; border-radius: 999px; border: 6px solid var(--rose); box-shadow: 0 0 40px var(--rose); opacity: 0; }
+  #tap { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 8px solid #fff; opacity: 0; }
+  #finger { font-size: 150px; line-height: 1; margin: -10px 0 0 -40px; opacity: 0; filter: drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+  #notch { left: 50%; top: 22px; width: 150px; height: 38px; margin-left: -75px; border-radius: 99px; background: #000; z-index: 5; }
+  #sticker { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; top: 1630px; z-index: 6; white-space: nowrap; padding: 20px 42px; border-radius: 999px; font: 800 44px Poppins; background: linear-gradient(90deg, var(--rose), var(--corail)); box-shadow: 0 20px 70px rgba(255,30,142,.6); opacity: 0; }
+
+  /* Fin */
+  #end { position: absolute; inset: 0; text-align: center; opacity: 0; background: radial-gradient(ellipse 120% 70% at 50% 110%, #5a1260 0%, #1c0a30 50%, #0A0514 85%); }
+  #end img.logo { position: absolute; left: 50%; top: 420px; width: 820px; transform: translateX(-50%); }
+  #end h2 { position: absolute; left: 20px; right: 20px; top: 800px; font: 400 158px/1.1 Anton; white-space: nowrap; text-transform: uppercase; padding-top: 10px; }
+  #end p { position: absolute; left: 60px; right: 60px; top: 1100px; font: 600 46px/1.4 Poppins; color: rgba(255,255,255,.92); }
+  #end .cta { position: absolute; left: 50%; top: 1300px; transform: translateX(-50%); white-space: nowrap; padding: 34px 66px; border-radius: 999px; font: 800 52px Poppins;
+    background: linear-gradient(90deg, var(--rose), var(--corail)); box-shadow: 0 20px 70px rgba(255,30,142,.55); }
+  #stores { position: absolute; left: 0; right: 0; top: 1520px; display: flex; justify-content: center; align-items: center; gap: 34px; }
+  #stores img { height: 112px; display: block; }
+  #end .tags { position: absolute; left: 0; right: 0; top: 1700px; font: 700 38px Poppins; color: rgba(255,255,255,.85); }
+  .ray { position: absolute; left: 50%; top: 50%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; background: repeating-conic-gradient(rgba(255,30,142,.10) 0 6deg, transparent 6deg 18deg); border-radius: 50%; }
+
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="full">
+    <div id="shot"><img id="vid" src="clip/city/0001.jpg" alt=""></div>
+    <div id="tint"></div>
+    <div id="shade"></div>
+    <div id="hook">
+      <div class="moon" id="h0">🌙</div>
+      <div class="l" id="h1">Tu cherches</div>
+      <div class="l" id="h2">quoi faire</div>
+      <div class="l big grad" id="h3">ce soir ?</div>
+    </div>
+    <div id="word"><div class="a" id="wa">Une</div><div class="w" id="ww">soirée</div></div>
+  </div>
+
+  <div id="mosaic">
+    <div id="tiles"></div>
+    <div id="mtxt"></div>
+  </div>
+
+  <div id="app">
+    <img id="blur" src="clip/club/0001.jpg" alt="">
+    <div id="cap"></div>
+    <div id="phoneWrap">
+      <div id="phone">
+        <div id="screen">
+          <div id="home">
+            <div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div id="icon"><img src="assets/macity-icone-app.png" alt=""></div>
+          <div id="iconLbl">MaCity</div>
+          <img class="scr" id="sHome" src="assets/app_accueil.jpg" alt="">
+          <img class="scr" id="sSoir" src="assets/app_ce_soir.jpg" alt="">
+          <img class="scr" id="sEvent" src="assets/app_event.jpg" alt="">
+          <div id="chipGlow"></div>
+          <div id="tap"></div>
+          <div id="finger">👆</div>
+          <div id="notch"></div>
+        </div>
+      </div>
+    </div>
+    <div id="sticker">🌙 Ton plan de ce soir</div>
+  </div>
+
+  <div id="end">
+    <div class="ray" id="ray"></div>
+    <img class="logo" id="elogo" src="assets/macity-logo.svg" alt="">
+    <h2 class="grad" id="eh">Ta ville bouge.</h2>
+    <p id="ep">Soirées, concerts, events, bons plans :<br>tout ce qui se passe ce soir, au même endroit.</p>
+    <div class="cta" id="ecta">📲 Télécharge MaCity</div>
+    <div id="stores">
+      <img src="assets/badge-app-store-fr.svg" alt="App Store">
+      <img src="assets/badge-google-play-fr.png" alt="Google Play">
+    </div>
+    <div class="tags" id="etag">Gratuit sur iPhone et Android</div>
+  </div>
+
+  <div id="flash"></div>
+</div>
+<script>
+const C = /*CUES*/{"v1": 0.35, "v1_end": 2.654, "v2": 2.404, "v2_end": 6.868, "v3": 6.818, "v3_end": 9.986, "v4": 10.086, "v4_end": 11.958, "v5": 12.508, "v5_end": 14.932, "v6": 15.182, "v6_end": 17.174, "v7": 17.624, "v7_end": 20.744, "DUR": 23.34}/*END*/;
+const DUR = C.DUR; window.DUR = DUR;
+const NF = { city: 120, club: 92, concert: 38, crowd: 60, expo: 36, festival: 36, gratuit: 36, hook: 90, show: 38, soiree: 36 };
+const $ = id => document.getElementById(id);
+const E = {
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  outExpo: x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  back: x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const noise = (t, s) => Math.sin(t * 91.7 + s) * .6 + Math.sin(t * 53.3 + s * 2.1) * .4;
+const fr = (name, k) => `clip/${name}/${String(Math.max(1, Math.min(NF[name], k))).padStart(4, '0')}.jpg`;
+function setImg(el, src) {
+  if (el.getAttribute('src') === src) return Promise.resolve();
+  el.setAttribute('src', src); return el.decode().catch(() => {});
+}
+function shake(t, hits, amp = 30) {
+  let x = 0, y = 0, r = 0;
+  for (const h of hits) {
+    const d = t - h; if (d < 0 || d > .4) continue;
+    const a = amp * Math.exp(-d * 11);
+    x += noise(t, 1) * a; y += noise(t, 7) * a; r += noise(t, 3) * a * .04;
+  }
+  return `translate(${x}px, ${y}px) rotate(${r}deg)`;
+}
+function pop(el, t, d, from = 1.8, dur = .22) {
+  const p = clamp((t - d) / dur);
+  el.style.opacity = p > 0 ? 1 : 0;
+  el.style.transform = `scale(${from - (from - 1) * E.out(p)})`;
+}
+
+// Temps clés (voix)
+const V2W = [.19, .95, 1.80, 2.66].map(x => C.v2 + x);          // soirée, événement, concert, endroit
+const WORDS = [['Une', 'soirée', 'soiree'], ['Un', 'événement', 'festival'], ['Un', 'concert', 'concert'], ['Un endroit', 'où sortir', 'club']];
+const T_SAME = C.v3 + 1.72;                                       // « au même endroit »
+const T_ICON = C.v4 + .75;                                        // tap sur l'icône
+const T_OPEN = T_ICON + .15;
+const T_ZOOM = C.v5 + .1;
+const T_TAP = C.v5 + 1.06;                                        // « Ce soir »
+const T_PUSH = T_TAP + .55;                                       // page Ce soir
+const T_EVENT = C.v6 + .85;                                       // « prochain plan »
+const T_END = C.v7 - .15;
+const APP0 = T_SAME + .75;                                        // le téléphone arrive
+const T_TAG = C.v7 + 1.62;                                        // « Ta ville bouge »
+
+// Mosaïque
+const TILES = [['club', 'Soirées'], ['concert', 'Concerts'], ['show', 'Spectacles'], ['soiree', 'Bars'], ['festival', 'Events'], ['crowd', 'Festivals']];
+const TPOS = [[50, 560], [560, 560], [50, 1010], [560, 1010], [50, 1460], [560, 1460]];
+$('tiles').innerHTML = TILES.map((x, i) => `<div class="tile" id="t${i}"><img src="${fr(x[0], 1)}"><b>${x[1]}</b></div>`).join('');
+
+// Chip « Ce soir » dans la capture d'accueil (1080 px de large -> écran 620 px)
+const SC = 620 / 1080;
+const CHIP = { x: 636 * SC, y: 591 * SC };
+
+window.render = function (t) {
+  const waits = [], hits = [];
+  let flash = 0;
+
+  // ── Scènes 1-2 : plein écran ─────────────────────────
+  const inFull = t < C.v3;
+  $('full').style.display = inFull ? 'block' : 'none';
+  if (inFull) {
+    let name, k, z;
+    if (t < V2W[0]) {
+      name = 'city'; k = Math.floor(t * 30) + 1; z = 1.05 + t * .03;
+      $('hook').style.opacity = 1; $('word').style.opacity = 0;
+      const hw = [C.v1 + .15, C.v1 + .55, C.v1 + 1.0];
+      pop($('h0'), t, C.v1, 2.2); pop($('h1'), t, hw[0]); pop($('h2'), t, hw[1]); pop($('h3'), t, hw[2], 2.6, .26);
+      hits.push(hw[2]);
+      $('tint').style.opacity = .5;
+    } else {
+      const i = V2W.filter(x => t >= x).length - 1;
+      const [a, w, clip] = WORDS[i];
+      const st = V2W[i];
+      name = clip; k = Math.floor((t - st) * 30) + 1;
+      z = 1.18 - .14 * E.out(prog(t, st, .5));
+      $('hook').style.opacity = 0; $('word').style.opacity = 1;
+      $('wa').textContent = a; $('ww').textContent = w;
+      $('ww').className = 'w' + (i === 3 ? ' grad' : '');
+      $('ww').style.paddingTop = i === 3 ? '8px' : '0';
+      pop($('wa'), t, st, 1.5, .18); pop($('ww'), t, st + .05, 2.0, .2);
+      for (const x of V2W) { hits.push(x); flash = Math.max(flash, .55 * (1 - prog(t, x, .18)) * (t >= x ? 1 : 0)); }
+      $('tint').style.opacity = .35;
+    }
+    waits.push(setImg($('vid'), fr(name, k)));
+    $('shot').style.transform = `scale(${z}) ` + shake(t, hits);
+  }
+
+  // ── Scène 3 : mosaïque ───────────────────────────────
+  const inMos = t >= C.v3 && t < APP0;
+  $('mosaic').style.display = inMos ? 'block' : 'none';
+  if (inMos) {
+    const pIn = i => E.back(prog(t, C.v3 + .08 + i * .14, .35));
+    const pSuck = E.io(prog(t, T_SAME + .15, .55));
+    TILES.forEach((x, i) => {
+      const el = $('t' + i);
+      waits.push(setImg(el.querySelector('img'), fr(x[0], Math.floor((t - C.v3) * 30) + 1)));
+      const [px, py] = TPOS[i];
+      const cx = 540 - 235, cy = 1140 - 210;
+      const X = px + (cx - px) * pSuck, Y = py + (cy - py) * pSuck;
+      const s = pIn(i) * (1 - .75 * pSuck);
+      el.style.left = X + 'px'; el.style.top = Y + 'px';
+      el.style.transform = `scale(${s}) rotate(${(i % 2 ? 3 : -3) * (1 - pSuck)}deg)`;
+      el.style.opacity = prog(t, C.v3 + .08 + i * .14, .1) * (1 - prog(t, T_SAME + .55, .15));
+    });
+    const m = $('mtxt');
+    if (t < T_SAME) { m.innerHTML = 'Tout ce qui se passe<br><span style="color:var(--jaune)">dans ta ville</span>'; m.style.top = '200px'; pop(m, t, C.v3 + .05, 1.4, .25); }
+    else { m.innerHTML = 'au même<br><span class="grad" style="display:inline-block;padding-top:8px">endroit.</span>'; m.style.top = '160px'; pop(m, t, T_SAME, 1.8, .22); hits.push(T_SAME); }
+    $('mosaic').style.transform = shake(t, hits, 18);
+    flash = Math.max(flash, .8 * (1 - prog(t, T_SAME + .62, .25)) * (t >= T_SAME + .62 ? 1 : 0));
+  }
+
+  // ── Scènes 4-5 : l'app ───────────────────────────────
+  const inApp = t >= APP0 && t < T_END;
+  $('app').style.display = inApp ? 'block' : 'none';
+  if (inApp) {
+    waits.push(setImg($('blur'), fr('club', Math.floor((t - C.v4) * 30) % 92 + 1)));
+    // arrivée du téléphone
+    const pIn = E.back(prog(t, APP0, .45));
+    // zoom sur le chip « Ce soir », puis dézoom à l'ouverture de la page
+    const zIn = E.io(prog(t, T_ZOOM, .5)), zOut = E.io(prog(t, T_TAP + .2, .4));
+    const zoom = 1 + .55 * zIn * (1 - zOut);
+    const ox = 20 + CHIP.x, oy = 20 + CHIP.y;
+    const pw = $('phoneWrap');
+    pw.style.transformOrigin = `${ox}px ${oy}px`;
+    const lift = 1300 * (1 - pIn);
+    pw.style.transform = `translateY(${lift + zIn * (1 - zOut) * 210}px) scale(${zoom}) ` + shake(t, [T_ICON, T_TAP], 10);
+
+    // écran d'accueil du téléphone + icône
+    const pOpen = E.io(prog(t, T_OPEN, .35));
+    $('home').style.opacity = 1 - pOpen;
+    $('iconLbl').style.opacity = 1 - pOpen;
+    const ic = $('icon');
+    const icS = (1 + .08 * Math.sin(t * 9) * (t < T_ICON ? 1 : 0)) * (t >= T_ICON && t < T_ICON + .12 ? .88 : 1) * (1 + 5 * pOpen);
+    ic.style.transform = `scale(${icS})`; ic.style.opacity = 1 - prog(t, T_OPEN + .2, .15);
+    const sh = $('sHome'); sh.style.opacity = prog(t, T_OPEN + .1, .2);
+    sh.style.transform = `scale(${1.3 - .3 * pOpen})`;
+    // page Ce soir qui glisse depuis la droite
+    const pPush = E.out(prog(t, T_PUSH, .4));
+    $('sSoir').style.transform = `translateX(${620 * (1 - pPush)}px)`;
+    $('sSoir').style.opacity = t >= T_PUSH ? 1 : 0;
+    sh.style.transform += ` translateX(${-180 * pPush}px)`;
+    // défilement léger de la page
+    $('sSoir').style.objectPosition = `50% ${0}%`;
+    // fiche event qui monte
+    const pEv = E.back(prog(t, T_EVENT, .45));
+    const se = $('sEvent');
+    se.style.opacity = t >= T_EVENT ? 1 : 0;
+    se.style.transform = `translateY(${1378 * (1 - pEv)}px)`;
+
+    // doigt + onde
+    let fx = 310, fy = 710, tapT = T_ICON, show = t >= C.v4 + .3 && t < T_ICON + .4;
+    if (t >= T_ZOOM) { fx = CHIP.x; fy = CHIP.y; tapT = T_TAP; show = t >= T_TAP - .55 && t < T_TAP + .45; }
+    const f = $('finger'), tp = $('tap');
+    const press = t >= tapT && t < tapT + .14 ? 1 : 0;
+    const app = E.out(prog(t, tapT - .55, .35));
+    f.style.left = fx + 'px'; f.style.top = (fy + 120 * (1 - app)) + 'px';
+    f.style.opacity = show ? 1 : 0;
+    f.style.transform = `scale(${(t >= T_ZOOM ? .6 : 1) * (press ? .88 : 1)})`;
+    const pr = prog(t, tapT, .45);
+    tp.style.left = fx + 'px'; tp.style.top = fy + 'px';
+    tp.style.opacity = t >= tapT && pr < 1 ? (1 - pr) : 0;
+    tp.style.transform = `scale(${(t >= T_ZOOM ? .5 : 1) * (.4 + 1.6 * pr)})`;
+    // surbrillance du chip
+    const g = $('chipGlow');
+    g.style.left = (CHIP.x - 75) + 'px'; g.style.top = (CHIP.y - 32) + 'px';
+    g.style.opacity = t >= T_ZOOM + .3 && t < T_PUSH + .1 ? (.6 + .4 * Math.sin(t * 14)) : 0;
+
+    // légende
+    const cap = $('cap');
+    let txt = 'au même <span class="grad" style="display:inline-block;padding-top:6px">endroit.</span>', cs = -1;
+    if (t >= C.v4 - .05) { txt = 'Ouvre <span class="grad" style="display:inline-block;padding-top:6px">MaCity</span>'; cs = C.v4 - .05; }
+    if (t >= C.v5 - .1) { txt = 'Appuie sur<br><span style="color:var(--jaune)">« Ce soir »</span>'; cs = C.v5 - .1; }
+    if (t >= C.v6 - .1) { txt = 'Et trouve ton<br><span class="grad" style="display:inline-block;padding-top:6px">prochain plan</span>'; cs = C.v6 - .1; }
+    if (cap.dataset.t !== txt) { cap.innerHTML = txt; cap.dataset.t = txt; }
+    pop(cap, t, cs, 1.6, .22);
+    cap.style.opacity = (t >= cs ? 1 : 0) * (1 - zIn * (1 - zOut) * .0);
+    pop($('sticker'), t, T_EVENT + .35, 2.2, .25);
+    flash = Math.max(flash, .5 * (1 - prog(t, T_TAP, .15)) * (t >= T_TAP ? 1 : 0));
+  }
+
+  // ── Fin ──────────────────────────────────────────────
+  const pE = prog(t, T_END, .3);
+  $('end').style.opacity = pE;
+  if (t >= T_END) {
+    $('ray').style.transform = `rotate(${t * 12}deg) scale(${.8 + .2 * pE})`;
+    pop($('elogo'), t, C.v7, 1.5, .3);
+    $('elogo').style.transform = `translateX(-50%) ${$('elogo').style.transform}`;
+    pop($('eh'), t, T_TAG, 2.4, .25);
+    hits.push(T_TAG);
+    $('eh').style.transform += ' ' + shake(t, [T_TAG], 24);
+    pop($('ep'), t, T_TAG + .45, 1.2, .3);
+    const pc = prog(t, T_TAG + .7, .3);
+    $('ecta').style.opacity = pc > 0 ? 1 : 0;
+    $('ecta').style.transform = `translateX(-50%) scale(${(.4 + .6 * E.back(pc)) * (1 + .04 * Math.sin(t * 8) * (pc >= 1 ? 1 : 0))})`;
+    const pst = prog(t, T_TAG + 1.0, .35);
+    $('stores').style.opacity = pst; $('stores').style.transform = `translateY(${60 * (1 - E.back(pst))}px)`;
+    $('etag').style.opacity = prog(t, T_TAG + 1.3, .3);
+    flash = Math.max(flash, .7 * (1 - prog(t, T_END, .25)) * (t >= T_END ? 1 : 0), .4 * (1 - prog(t, T_TAG, .2)) * (t >= T_TAG ? 1 : 0));
+  }
+
+  $('flash').style.opacity = flash;
+  return Promise.all(waits);
+};
+</script>
+</body>
+</html>
