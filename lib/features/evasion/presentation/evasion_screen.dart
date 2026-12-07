@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -173,7 +174,8 @@ class _EvasionScreenState extends ConsumerState<EvasionScreen> {
         ),
       ];
     }
-    if (all.isEmpty) return const [];
+    // Aucun domaine dans cette ville : on invite les établissements.
+    if (all.isEmpty) return const [BecomePartnerCard(rubrique: 'evasion')];
     final list = _maxHours == null
         ? all
         : all.where((v) => v.travelTimeH <= _maxHours!).toList();

@@ -1,3 +1,4 @@
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:pulz_app/core/l10n/labels.dart';
 import 'package:pulz_app/core/l10n/locale_provider.dart';
@@ -376,9 +377,15 @@ class TourismeScreen extends ConsumerWidget {
               catCounts.remove('Tram');
 
               if (catCounts.isEmpty) {
-                return EmptyStateWidget(
-                    message: context.l10n.tourismeNoPlace,
-                    icon: Icons.travel_explore);
+                return ListView(
+                  children: [
+                    const SizedBox(height: 60),
+                    EmptyStateWidget(
+                        message: context.l10n.tourismeNoPlace,
+                        icon: Icons.travel_explore,),
+                    const BecomePartnerCard(rubrique: 'tourisme'),
+                  ],
+                );
               }
 
               final categories = catCounts.entries.toList()

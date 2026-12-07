@@ -843,6 +843,24 @@
   "storyPlaceHint": "Bar, rue, place...",
   "storyTestOnlyMe": "Story de test (visible que par moi)",
   "storyTest": "Story de test",
+  "bpTitle": "Ton établissement ici ?",
+  "bpBody": "Pas encore d'adresse à {ville} dans cette rubrique. Deviens partenaire MaCity et sois le premier à apparaître.",
+  "@bpBody": {
+    "placeholders": {
+      "ville": { "type": "String" }
+    }
+  },
+  "bpCta": "Devenir partenaire",
+  "bpSheetTitle": "Deviens partenaire MaCity",
+  "bpSheetBody": "Laisse-nous le nom de ton établissement et ton email : on te recontacte très vite.",
+  "bpName": "Nom de l'établissement",
+  "bpEmail": "Email",
+  "bpSend": "Envoyer",
+  "bpSent": "Merci ! On te recontacte très vite.",
+  "bpError": "Envoi impossible. Réessaie, ou écris à contact@macity.app",
+  "bpInvalid": "Indique le nom de l'établissement et un email valide.",
+  "mapLegendPartner": "Partenaire",
+  "mapLegendLive": "En direct",
   "mapFeaturedEmpty": "Aucun événement à la une à venir pour le moment",
   "mapCityNotFound": "Impossible de trouver « {query} »",
   "@mapCityNotFound": {

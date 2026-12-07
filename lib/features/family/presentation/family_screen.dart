@@ -1,3 +1,4 @@
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:pulz_app/core/l10n/labels.dart';
 import 'package:pulz_app/core/l10n/locale_provider.dart';
@@ -226,6 +227,7 @@ class FamilyScreen extends ConsumerWidget {
                 message: context.l10n.commonNoPlaceForCategory,
                 icon: Icons.family_restroom,
               ),
+              const BecomePartnerCard(rubrique: 'family'),
             ],
           );
         }

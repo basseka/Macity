@@ -86,6 +86,9 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
   List<FeaturedMapEvent> _featured = const [];
   bool _featuredOn = false;
   bool _focusFeaturedPending = false;
+  // Premier passage du build : l'allumage par défaut ne déplace pas la carte
+  // (seul un tap sur le badge la fait filer vers un event).
+  bool _featuredInitDone = false;
 
   /// Rayon de tolérance (m) pour considérer qu'une story est faite CHEZ un
   /// partenaire (dérive GPS + centroïde du POI).
@@ -410,7 +413,10 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
       final partnerJs = partnerName != null
           ? ",is_partner:true,partner_name:'${partnerName.replaceAll("'", "\\'")}'"
           : '';
-      return "{id:'${e.id}',lat:${e.lat},lng:${e.lng},emoji:'$emoji',title:'$title',photos:$photoCount,reports:$reportCount,category:'$category'$partnerJs}";
+      // Pochette du live (miniature de la vidéo ou 1re photo) : bulle ronde.
+      final cover = e.coverPhoto ?? '';
+      final coverJs = cover.startsWith('http') ? ',cover:${jsonEncode(cover)}' : '';
+      return "{id:'${e.id}',lat:${e.lat},lng:${e.lng},emoji:'$emoji',title:'$title',photos:$photoCount,reports:$reportCount,category:'$category'$partnerJs$coverJs}";
     }).join(',');
     await _controller.runJavaScript('setReports([$js]); void 0;');
     await _injectPartners();
@@ -506,6 +512,59 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
     .neon-pin.real .halo {
       animation: halopulse 1.6s ease-out infinite;
       opacity: 1;
+    }
+
+    /* Live avec photo : bulle ronde (comme « À la une ») cerclée de la
+       couleur de la story, onde qui pulse et pastille rouge LIVE dessous. */
+    .live-pin {
+      position: relative;
+      width: 44px; height: 44px;
+      cursor: pointer;
+    }
+    .live-pin .live-wave {
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      border: 3px solid var(--live-color, #A855F7);
+      animation: livewave 1.6s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes livewave {
+      0%   { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .live-pin .live-ph {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 3px solid var(--live-color, #A855F7);
+      background: #1A0F2E center / cover no-repeat;
+      box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .live-pin .live-tag {
+      position: absolute;
+      left: 50%; bottom: -8px;
+      transform: translateX(-50%);
+      background: #EF4444; color: #fff;
+      font-size: 8.5px; font-weight: 800; letter-spacing: 0.6px;
+      padding: 1px 5px 1px 4px; border-radius: 6px;
+      border: 1.5px solid #fff;
+      display: flex; align-items: center; gap: 3px;
+      white-space: nowrap;
+    }
+    .live-pin .live-tag i {
+      width: 5px; height: 5px; border-radius: 50%; background: #fff;
+      animation: liveblink 1s steps(2, start) infinite;
+    }
+    @keyframes liveblink { to { visibility: hidden; } }
+    .live-pin .pin-label.live-label {
+      position: absolute;
+      top: 52px; left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 10px; font-weight: 700;
+      color: #fff; background: #C2185B;
+      padding: 1px 6px; border-radius: 7px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+      pointer-events: none;
     }
 
     /* Story faite chez un partenaire : nom sous la bulle (pastille rose foncé) */
@@ -741,6 +800,27 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
         const fill = isPartner ? PARTNER_COLOR : (FAMILY_COLOR[family] || '#A855F7');
         const label = (isPartner && r.partner_name)
           ? '<div class="pin-label">' + r.partner_name + '</div>' : '';
+        // Live avec pochette : bulle ronde avec la photo du live, cerclée de
+        // la couleur de la story, pastille LIVE et onde qui pulse.
+        if (r.cover) {
+          const liveHtml = '<div class="live-pin" title="' + escapeHtml(r.title) + '" style="--live-color:' + fill + '">'
+            + '<div class="live-wave"></div>'
+            + '<div class="live-ph" style="background-image:url(&quot;' + encodeURI(r.cover) + '&quot;)"></div>'
+            + '<div class="live-tag"><i></i>LIVE</div>'
+            + label.replace('pin-label', 'pin-label live-label')
+            + '</div>';
+          const lm = L.marker([r.lat, r.lng], {
+            icon: L.divIcon({
+              className: '',
+              html: liveHtml,
+              iconSize: [44, 44],
+              iconAnchor: [22, 22],
+            }),
+          });
+          lm.on('click', function() { FlutterReportTap.postMessage(r.id); });
+          clusterGroup.addLayer(lm);
+          return;
+        }
         // Goutte SVG 24x26 + cœur sombre + halo radial pulsant.
         const html = '<div class="neon-pin' + (isPartner ? ' partner' : '') + '" title="' + r.title + '" style="--pin-color:' + fill + '99">'
           + '<div class="halo"></div>'
@@ -941,11 +1021,13 @@ class _ReportedEventsMapState extends ConsumerState<ReportedEventsMap> {
       });
     }
     if (featuredOn != _featuredOn) {
+      final byUser = _featuredInitDone;
       _featuredOn = featuredOn;
       // Liste pas encore chargée : on filera vers un event à son arrivée.
-      _focusFeaturedPending = featuredOn && _featured.isEmpty;
-      _injectFeatured(focus: featuredOn);
+      _focusFeaturedPending = byUser && featuredOn && _featured.isEmpty;
+      _injectFeatured(focus: byUser && featuredOn);
     }
+    _featuredInitDone = true;
 
     // Abonnement realtime : actif aussi en mode présentation pour que les
     // vrais signalements apparaissent dynamiquement par-dessus les fakes.

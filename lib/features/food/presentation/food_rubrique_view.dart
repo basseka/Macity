@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -549,12 +550,19 @@ class _FoodRubriqueViewState extends ConsumerState<FoodRubriqueView> {
         ),
       );
 
-  Widget _emptyCarousel() => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Text(
-          context.l10n.landingNoPlaceForSelection,
-          style: FoodTokens.body(),
-        ),
+  Widget _emptyCarousel() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Text(
+              context.l10n.landingNoPlaceForSelection,
+              style: FoodTokens.body(),
+            ),
+          ),
+          // Rien ici : on invite les établissements du coin.
+          const BecomePartnerCard(rubrique: 'food'),
+        ],
       );
 
   // ─── Partenaires ─────────────────────────────────────────────────────

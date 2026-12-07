@@ -1797,6 +1797,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyTest => 'Story de test';
 
   @override
+  String get bpTitle => 'Ton établissement ici ?';
+
+  @override
+  String bpBody(String ville) {
+    return 'Pas encore d\'adresse à $ville dans cette rubrique. Deviens partenaire MaCity et sois le premier à apparaître.';
+  }
+
+  @override
+  String get bpCta => 'Devenir partenaire';
+
+  @override
+  String get bpSheetTitle => 'Deviens partenaire MaCity';
+
+  @override
+  String get bpSheetBody =>
+      'Laisse-nous le nom de ton établissement et ton email : on te recontacte très vite.';
+
+  @override
+  String get bpName => 'Nom de l\'établissement';
+
+  @override
+  String get bpEmail => 'Email';
+
+  @override
+  String get bpSend => 'Envoyer';
+
+  @override
+  String get bpSent => 'Merci ! On te recontacte très vite.';
+
+  @override
+  String get bpError =>
+      'Envoi impossible. Réessaie, ou écris à contact@macity.app';
+
+  @override
+  String get bpInvalid =>
+      'Indique le nom de l\'établissement et un email valide.';
+
+  @override
+  String get mapLegendPartner => 'Partenaire';
+
+  @override
+  String get mapLegendLive => 'En direct';
+
+  @override
   String get mapFeaturedEmpty =>
       'Aucun événement à la une à venir pour le moment';
 
@@ -4516,6 +4560,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get npqGangSub => 'Anniversaire, EVJF, EVG…';
+
+
+
+
+
+
 
   @override
   String get npqQVibe => 'Quelle ambiance ?';

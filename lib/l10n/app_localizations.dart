@@ -3328,6 +3328,84 @@ abstract class AppLocalizations {
   /// **'Story de test'**
   String get storyTest;
 
+  /// No description provided for @bpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton établissement ici ?'**
+  String get bpTitle;
+
+  /// No description provided for @bpBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'adresse à {ville} dans cette rubrique. Deviens partenaire MaCity et sois le premier à apparaître.'**
+  String bpBody(String ville);
+
+  /// No description provided for @bpCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir partenaire'**
+  String get bpCta;
+
+  /// No description provided for @bpSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deviens partenaire MaCity'**
+  String get bpSheetTitle;
+
+  /// No description provided for @bpSheetBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisse-nous le nom de ton établissement et ton email : on te recontacte très vite.'**
+  String get bpSheetBody;
+
+  /// No description provided for @bpName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'établissement'**
+  String get bpName;
+
+  /// No description provided for @bpEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Email'**
+  String get bpEmail;
+
+  /// No description provided for @bpSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get bpSend;
+
+  /// No description provided for @bpSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! On te recontacte très vite.'**
+  String get bpSent;
+
+  /// No description provided for @bpError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi impossible. Réessaie, ou écris à contact@macity.app'**
+  String get bpError;
+
+  /// No description provided for @bpInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indique le nom de l\'établissement et un email valide.'**
+  String get bpInvalid;
+
+  /// No description provided for @mapLegendPartner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partenaire'**
+  String get mapLegendPartner;
+
+  /// No description provided for @mapLegendLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct'**
+  String get mapLegendLive;
+
   /// No description provided for @mapFeaturedEmpty.
   ///
   /// In fr, this message translates to:
@@ -8193,6 +8271,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Anniversaire, EVJF, EVG…'**
   String get npqGangSub;
+
+
+
+
+
+
 
   /// No description provided for @npqQVibe.
   ///

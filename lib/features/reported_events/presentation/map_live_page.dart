@@ -6,10 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pulz_app/core/theme/design_tokens.dart';
 import 'package:pulz_app/features/reported_events/data/city_centers.dart';
-import 'package:pulz_app/features/reported_events/data/featured_map_events_provider.dart';
 import 'package:pulz_app/features/reported_events/presentation/snap_camera_screen.dart';
 import 'package:pulz_app/features/reported_events/presentation/widgets/reported_events_carousel.dart';
-import 'package:pulz_app/features/reported_events/presentation/widgets/reported_events_legend.dart';
 import 'package:pulz_app/features/reported_events/presentation/widgets/reported_events_map.dart';
 import 'package:pulz_app/core/widgets/suivi_ecran.dart';
 
@@ -98,13 +96,9 @@ class MapLivePage extends ConsumerWidget {
                   const Center(
                     child: _GlassChip(
                       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                      child: ReportedEventsLegend(onMap: true),
+                      child: _MapLiveLegend(),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  // Badge « À la une » : pose sur la carte tous les events à
-                  // la une à venir (géolocalisés).
-                  const Center(child: _FeaturedBadge()),
                 ],
               ),
             ),
@@ -371,93 +365,131 @@ class _LiveButton extends StatelessWidget {
   }
 }
 
-/// Badge « ★ À la une » : allume / éteint les pins des events à la une à
-/// venir. Allumé : rose plein avec le nombre d'events posés sur la carte.
-class _FeaturedBadge extends ConsumerWidget {
-  const _FeaturedBadge();
+/// Légende de la Map Live : ce que veulent dire les 3 types de bulles.
+/// Mini répliques des pins de la carte (mêmes couleurs, mêmes formes).
+class _MapLiveLegend extends StatelessWidget {
+  const _MapLiveLegend();
+
+  static const _pink = Color(0xFFFF1E8E);
+
+  Widget _label(String t) => Text(
+        t,
+        style: GoogleFonts.geist(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      );
+
+  /// Pastille ronde étoilée des lieux partenaires (vert Premium / Gold,
+  /// orange Classique).
+  Widget _star(Color c) => Container(
+        width: 16,
+        height: 16,
+        decoration: BoxDecoration(
+          color: c,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.5),
+        ),
+        alignment: Alignment.center,
+        child: const Text('★', style: TextStyle(fontSize: 8, color: Colors.white, height: 1)),
+      );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final on = ref.watch(mapFeaturedVisibleProvider);
-    // Chargé seulement une fois le badge allumé (pas de requête sinon).
-    final async = on ? ref.watch(featuredMapEventsProvider) : null;
-    final count = async?.valueOrNull?.length;
-    final loading = async?.isLoading ?? false;
-
-    // Allumé sans aucun event : on prévient et on éteint.
-    if (on) {
-      ref.listen(featuredMapEventsProvider, (_, next) {
-        final list = next.valueOrNull;
-        if (list != null && list.isEmpty) {
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(context.l10n.mapFeaturedEmpty)),
-          );
-          ref.read(mapFeaturedVisibleProvider.notifier).state = false;
-        }
-      });
-    }
-
-    final label = context.l10n.homeBadgeFeatured;
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        final ctrl = ref.read(mapFeaturedVisibleProvider.notifier);
-        // Déjà chargé et vide : rien à allumer.
-        if (!ctrl.state &&
-            (ref.read(featuredMapEventsProvider).valueOrNull?.isEmpty ?? false)) {
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(context.l10n.mapFeaturedEmpty)),
-          );
-          return;
-        }
-        ctrl.state = !ctrl.state;
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          gradient: on ? AppGradients.primary : null,
-          color: on ? null : const Color(0xCC1C1C22),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: on ? Colors.white : const Color(0xFFFF1E8E),
-            width: 1.5,
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Partenaires : étoiles verte et orange qui se chevauchent.
+          SizedBox(
+            width: 26,
+            height: 16,
+            child: Stack(
+              children: [
+                Positioned(left: 10, child: _star(const Color(0xFFF97316))),
+                Positioned(left: 0, child: _star(const Color(0xFF16A34A))),
+              ],
+            ),
           ),
-          boxShadow: const [
-            BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 2)),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.star_rounded,
-              size: 18,
-              color: on ? Colors.white : const Color(0xFFFF1E8E),
+          const SizedBox(width: 6),
+          _label(l.mapLegendPartner),
+          const SizedBox(width: 16),
+          // À la une : rond cerclé de rose + petite étoile rose en coin.
+          SizedBox(
+            width: 20,
+            height: 18,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 2,
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1A0F2E),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _pink, width: 2),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: _pink,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text('★', style: TextStyle(fontSize: 5, color: Colors.white, height: 1)),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 5),
-            Text(
-              on && count != null && count > 0 ? '$label · $count' : label,
-              style: GoogleFonts.geist(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
+          ),
+          const SizedBox(width: 6),
+          _label(l.homeBadgeFeatured),
+          const SizedBox(width: 16),
+          // Live : pastille rouge LIVE avec son point blanc.
+          Container(
+            padding: const EdgeInsets.fromLTRB(4, 1, 5, 1),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEF4444),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: Colors.white, width: 1.2),
             ),
-            if (loading) ...[
-              const SizedBox(width: 8),
-              const SizedBox(
-                width: 12,
-                height: 12,
-                child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white),
-              ),
-            ] else if (on) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.close_rounded, size: 15, color: Colors.white),
-            ],
-          ],
-        ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  'LIVE',
+                  style: GoogleFonts.geist(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          _label(l.mapLegendLive),
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:pulz_app/core/l10n/locale_provider.dart';
 import 'package:pulz_app/core/l10n/labels.dart';
@@ -549,6 +550,7 @@ class NightScreen extends ConsumerWidget {
                             message: context.l10n.commonNoPlaceForCategory,
                             icon: Icons.nightlife,
                           ),
+                          const BecomePartnerCard(rubrique: 'night'),
                         ],
                       );
                     }

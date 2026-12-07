@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:pulz_app/core/l10n/locale_provider.dart';
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:pulz_app/core/theme/design_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -199,9 +200,15 @@ class _FoodScreenState extends ConsumerState<FoodScreen> {
                   : venuesAsync.when(
                   data: (venues) {
                     if (venues.isEmpty) {
-                      return EmptyStateWidget(
-                        message: context.l10n.commonNoPlaceForCategory,
-                        icon: Icons.restaurant,
+                      return ListView(
+                        children: [
+                          const SizedBox(height: 60),
+                          EmptyStateWidget(
+                            message: context.l10n.commonNoPlaceForCategory,
+                            icon: Icons.restaurant,
+                          ),
+                          const BecomePartnerCard(rubrique: 'food'),
+                        ],
                       );
                     }
                     return ListView.builder(

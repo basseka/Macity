@@ -1775,6 +1775,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyTest => 'Test story';
 
   @override
+  String get bpTitle => 'Your business here?';
+
+  @override
+  String bpBody(String ville) {
+    return 'No places in $ville in this section yet. Become a MaCity partner and be the first to show up.';
+  }
+
+  @override
+  String get bpCta => 'Become a partner';
+
+  @override
+  String get bpSheetTitle => 'Become a MaCity partner';
+
+  @override
+  String get bpSheetBody =>
+      'Leave us your business name and email: we\'ll get back to you very soon.';
+
+  @override
+  String get bpName => 'Business name';
+
+  @override
+  String get bpEmail => 'Email';
+
+  @override
+  String get bpSend => 'Send';
+
+  @override
+  String get bpSent => 'Thanks! We\'ll get back to you very soon.';
+
+  @override
+  String get bpError =>
+      'Couldn\'t send. Try again, or write to contact@macity.app';
+
+  @override
+  String get bpInvalid => 'Enter the business name and a valid email.';
+
+  @override
+  String get mapLegendPartner => 'Partner';
+
+  @override
+  String get mapLegendLive => 'Live now';
+
+  @override
   String get mapFeaturedEmpty => 'No upcoming featured events for now';
 
   @override
@@ -4472,6 +4515,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get npqGangSub => 'Birthday, hen or stag party…';
+
+
+
+
+
+
 
   @override
   String get npqQVibe => 'What vibe?';

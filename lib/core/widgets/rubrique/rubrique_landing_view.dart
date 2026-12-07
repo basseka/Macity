@@ -3,6 +3,7 @@ import 'package:pulz_app/core/l10n/locale_provider.dart';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:pulz_app/core/widgets/become_partner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -538,10 +539,17 @@ class _RubriqueLandingViewState extends ConsumerState<RubriqueLandingView> {
               data: (raw) {
                 final items = _sorted(raw);
                 if (items.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                    child: Text(context.l10n.landingNoPlaceForSelection,
-                        style: RubriqueTheme.body()),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                        child: Text(context.l10n.landingNoPlaceForSelection,
+                            style: RubriqueTheme.body()),
+                      ),
+                      // Rien ici : on invite les établissements du coin.
+                      BecomePartnerCard(rubrique: cfg.rubriqueKey),
+                    ],
                   );
                 }
                 return SizedBox(
