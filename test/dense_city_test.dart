@@ -11,7 +11,7 @@ void main() {
     CityCoordinates.registerArea('Paris', 48.86, 2.34, 'Paris');
     final o = _req('etablissements', {'ville': 'ilike.Paris', 'rubrique': 'eq.food'});
     DenseCity.apply(o);
-    expect(o.queryParameters['and'], startsWith('(latitude.gte.48.84'));
+    expect(o.queryParameters['and'], startsWith('(latitude.gte.48.85'));
   });
 
   test('venues avec ilike.Paris* aussi', () {
@@ -21,9 +21,20 @@ void main() {
     expect(o.queryParameters.containsKey('and'), isTrue);
   });
 
+  test('Toulouse : Food bornée, Night entière', () {
+    CityCoordinates.registerArea('Toulouse', 43.6047, 1.4442, 'Toulouse');
+    final food = _req('etablissements', {'ville': 'ilike.Toulouse', 'rubrique': 'eq.food'});
+    DenseCity.apply(food);
+    expect(food.queryParameters['and'], startsWith('(latitude.gte.43.58'));
+    final night = _req('etablissements', {'ville': 'ilike.Toulouse', 'rubrique': 'eq.night'});
+    DenseCity.apply(night);
+    expect(night.queryParameters.containsKey('and'), isFalse);
+    expect(DenseCity.isDense('Toulouse'), isTrue);
+  });
+
   test('autres villes, recherche par nom et fiche par id inchangées', () {
     for (final qp in [
-      {'ville': 'ilike.Toulouse'},
+      {'ville': 'ilike.Nantes', 'rubrique': 'eq.food'},
       {'ville': 'ilike.Paris', 'or': '(nom.ilike.*x*)'},
       {'ville': 'ilike.Paris', 'id': 'eq.4'},
       {'ville': 'ilike.Paris', 'and': '(latitude.gte.1)'},

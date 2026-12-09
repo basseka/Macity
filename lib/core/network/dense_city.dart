@@ -21,7 +21,34 @@ class DenseCity {
 
   static final _villeRe = RegExp(r'^(?:ilike|eq)\.([^*]+)\*?$');
 
-  static bool isDense(String ville) => _cities.contains(ville.toLowerCase());
+  /// Food : rayon propre à chaque ville, mesuré le 2026-12-09 pour rester
+  /// sous 1 000 restos autour du centre depuis l'import OSM France (Toulouse
+  /// en compte 1 600, Paris 12 000). Les autres villes sont chargées en entier.
+  static const _foodRadiusKm = {
+    'paris': 0.8,
+    'lyon': 1.1,
+    'marseille': 1.1,
+    'nice': 1.5,
+    'bordeaux': 1.5,
+    'toulouse': 2.5,
+    'montpellier': 2.5,
+    'lille': 2.5,
+    'strasbourg': 3.0,
+  };
+
+  static bool isDense(String ville) {
+    final v = ville.toLowerCase();
+    return _cities.contains(v) || _foodRadiusKm.containsKey(v);
+  }
+
+  static double? _radiusFor(String table, String ville, Object? rubrique) {
+    final v = ville.toLowerCase();
+    if (table == 'etablissements' && rubrique == 'eq.food') {
+      final food = _foodRadiusKm[v];
+      if (food != null) return food;
+    }
+    return _cities.contains(v) ? _radiusKm[table] : null;
+  }
 
   /// Ajoute le filtre de rayon aux requêtes de liste (ou de compte) d'une
   /// ville dense. Les recherches par nom (`or`), les requêtes déjà bornées
@@ -30,8 +57,7 @@ class DenseCity {
     if (o.method != 'GET') return;
     final segs = Uri.parse(o.path).pathSegments;
     if (segs.isEmpty) return;
-    final radius = _radiusKm[segs.last];
-    if (radius == null) return;
+    if (!_radiusKm.containsKey(segs.last)) return;
     final qp = o.queryParameters;
     final ville = qp['ville'];
     if (ville is! String) return;
@@ -39,7 +65,9 @@ class DenseCity {
       return;
     }
     final m = _villeRe.firstMatch(ville);
-    if (m == null || !isDense(m.group(1)!)) return;
+    if (m == null) return;
+    final radius = _radiusFor(segs.last, m.group(1)!, qp['rubrique']);
+    if (radius == null) return;
     final c = CityCoordinates.maybeOf(m.group(1)!);
     if (c == null) return;
     o.queryParameters = {
