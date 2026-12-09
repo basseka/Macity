@@ -301,8 +301,19 @@ final boostCapProvider = FutureProvider.family<int, String>((ref, key) async {
   return _getConfigInt(key, 0);
 });
 
+/// Ordre des carrousels : events payés (boost acheté) d'abord, puis pins
+/// admin, puis les mises en avant automatiques (`autofeat_*`). Un client
+/// qui a payé « À la une » ne doit pas passer derrière 15 pins gratuits.
+List<UserEvent> _paidFirst(List<UserEvent> boosted, List<UserEvent> pinned) {
+  final pinnedIds = pinned.map((e) => e.id).toSet();
+  final rest = boosted.where((e) => !pinnedIds.contains(e.id));
+  final paid = [for (final e in rest) if (!e.id.startsWith('autofeat_')) e];
+  final auto = [for (final e in rest) if (e.id.startsWith('autofeat_')) e];
+  return [...paid, ...pinned, ...auto];
+}
+
 /// Events boostés P1 "A la une" + pins admin (featured).
-/// Les pins s'ajoutent EN TETE de la liste (admin au-dessus des P1).
+/// Ordre : P1 payés, puis pins admin, puis P1 automatiques (`_paidFirst`).
 final boostedEventsProvider = FutureProvider<List<UserEvent>>((ref) async {
   final city = ref.watch(selectedCityProvider);
   final max = await ref.watch(boostCapProvider('boosted_p1_max').future);
@@ -310,12 +321,7 @@ final boostedEventsProvider = FutureProvider<List<UserEvent>>((ref) async {
     _fetchBoosted(ref, city, 'P1', max),
     _fetchAdminPinnedEvents('featured', city),
   ]);
-  final p1 = results[0];
-  final pinned = results[1];
-  if (pinned.isEmpty) return p1;
-  final pinnedIds = pinned.map((e) => e.id).toSet();
-  // Admin pins en premier + P1 events non-deja-pinnes a la suite
-  return [...pinned, ...p1.where((e) => !pinnedIds.contains(e.id))];
+  return _paidFirst(results[0], results[1]);
 });
 
 /// Events boostés P2 "Au top" + pins admin (top).
@@ -326,9 +332,5 @@ final boostedP2EventsProvider = FutureProvider<List<UserEvent>>((ref) async {
     _fetchBoosted(ref, city, 'P2', max),
     _fetchAdminPinnedEvents('top', city),
   ]);
-  final p2 = results[0];
-  final pinned = results[1];
-  if (pinned.isEmpty) return p2;
-  final pinnedIds = pinned.map((e) => e.id).toSet();
-  return [...pinned, ...p2.where((e) => !pinnedIds.contains(e.id))];
+  return _paidFirst(results[0], results[1]);
 });
