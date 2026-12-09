@@ -11802,6 +11802,7 @@ Reel vertical (30-60s) tourné sur place : ambiance, DJ, clientèle, cocktails. 
               <span style="font-size:12px; color:var(--text-faint);">💳 Abonnement :</span>
               ${tierSelect}
               <span style="font-size:11px; color:var(--text-faint);">Normal = standard · Gold = au top · Premium = à la une (s'applique à tous ses events)</span>
+              ${tierMailBtn(p, safeEmail)}
             </div>
             <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
               <div style="font-size:12px; color:var(--text-faint); margin-bottom:6px;">🔎 Vérification officielle (annuaire des entreprises / RNA associations)</div>
@@ -11838,6 +11839,9 @@ Reel vertical (30-60s) tourné sur place : ambiance, DJ, clientèle, cocktails. 
             toast("Erreur : " + (e.message || e), false);
           }
         });
+      });
+      prosList.querySelectorAll("[data-tier-mail]").forEach(btn => {
+        btn.addEventListener("click", () => sendTierMail(btn.dataset.tierMail, btn));
       });
       prosList.querySelectorAll("[data-verify]").forEach(btn => {
         btn.addEventListener("click", () => verifyEntity(btn.dataset.verify));
@@ -11897,6 +11901,51 @@ Reel vertical (30-60s) tourné sur place : ambiance, DJ, clientèle, cocktails. 
       } catch (e) {
         out.innerHTML = `<span style="color:#DC2626;">Erreur de vérification : ${escapeHtml(String(e.message || e))}</span>`;
       }
+    }
+
+    // Bouton « Envoyer le mail » Premium / Gold (fonction notify-pro-tier,
+    // copie à contact@macity.app). Rose = à envoyer, vert = déjà envoyé pour
+    // le palier actuel. Masqué en Normal.
+    function tierMailBtn(p, safeEmail) {
+      const tier = p.subscription_tier || "normal";
+      if (tier !== "premium" && tier !== "gold") return "";
+      const label = tier === "premium" ? "Premium" : "Gold";
+      const sent = p.tier_mail_sent_at && p.tier_mail_sent_tier === tier;
+      const style = "margin-left:auto; border:none; border-radius:10px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; color:#fff;";
+      if (sent) {
+        const quand = new Date(p.tier_mail_sent_at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+        return `<button type="button" data-tier-mail="${safeEmail}" title="Cliquer pour renvoyer"
+          style="${style} background:#10B981;">✓ Mail ${label} envoyé le ${escapeHtml(quand)}</button>`;
+      }
+      return `<button type="button" data-tier-mail="${safeEmail}"
+        style="${style} background:#FF1E8E;">📧 Envoyer le mail ${label}</button>`;
+    }
+
+    async function sendTierMail(email, btn) {
+      const pro = _allPros.find(p => String(p.email) === email);
+      if (!pro) return;
+      const tier = pro.subscription_tier || "normal";
+      if (tier !== "premium" && tier !== "gold") return;
+      const label = tier === "premium" ? "Premium" : "Gold";
+      const deja = pro.tier_mail_sent_at && pro.tier_mail_sent_tier === tier;
+      const msg = deja
+        ? `Le mail ${label} a déjà été envoyé à ${pro.nom}. Le renvoyer à ${email} (copie à contact@macity.app) ?`
+        : `Envoyer le mail ${label} à ${pro.nom} (${email}), copie à contact@macity.app ?`;
+      if (!confirm(msg)) return;
+      btn.disabled = true;
+      btn.textContent = "⏳ Envoi…";
+      try {
+        const { data, error } = await supabase.functions.invoke("notify-pro-tier", {
+          body: { email, nom: pro.nom, tier },
+        });
+        if (error) throw error;
+        pro.tier_mail_sent_at = data?.sent_at || new Date().toISOString();
+        pro.tier_mail_sent_tier = tier;
+        toast(`✓ Mail ${label} envoyé à ${pro.nom}`, true);
+      } catch (e) {
+        toast("Erreur envoi du mail : " + (e.message || e), false);
+      }
+      renderProsList();
     }
 
     async function approvePro(email) {
