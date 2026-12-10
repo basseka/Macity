@@ -342,11 +342,9 @@ class AppBottomNavBar extends ConsumerWidget {
 
     switch (status) {
       case ProAuthStatus.approved:
-        // Pro connecte et approuve → push direct la page de creation
-        // d'event public.
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CreateEventPage()),
-        );
+        // Pro connecte et approuve → choix event prive (coffre sur
+        // invitation) ou event public pro (publication illimitee).
+        _showPrivateOrProChoice(context, isProApproved: true);
       case ProAuthStatus.pendingApproval:
         showModalBottomSheet(
           context: context,
@@ -366,7 +364,12 @@ class AppBottomNavBar extends ConsumerWidget {
 
   /// Sheet "Soirée privée OU Accès pro" affiche au tap "Publier un event"
   /// quand l'utilisateur n'est pas connecte en pro.
-  void _showPrivateOrProChoice(BuildContext context) {
+  /// Pour un pro approuve ([isProApproved]) : event prive ou publication
+  /// pro, sans la voie payante particulier.
+  void _showPrivateOrProChoice(
+    BuildContext context, {
+    bool isProApproved = false,
+  }) {
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -419,8 +422,26 @@ class AppBottomNavBar extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 10),
-              _PublishOptionTile(
-                icon: Icons.public,
+              if (isProApproved)
+                _PublishOptionTile(
+                  icon: Icons.verified_user_outlined,
+                  title: sheetCtx.l10n.publishAsPro,
+                  subtitle: sheetCtx.l10n.publishProUnlimited,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFF6B00), Color(0xFFE91E63)],
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    Navigator.of(_navContext).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CreateEventPage(),
+                      ),
+                    );
+                  },
+                ),
+              if (!isProApproved) ...[
+                _PublishOptionTile(
+                  icon: Icons.public,
                 title: sheetCtx.l10n.eventPublicTitle,
                 subtitle: sheetCtx.l10n.eventPublicSubtitle,
                 gradient: const LinearGradient(
@@ -454,6 +475,7 @@ class AppBottomNavBar extends ConsumerWidget {
                   );
                 },
               ),
+              ],
             ],
           ),
         );
