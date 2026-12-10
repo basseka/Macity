@@ -191,7 +191,8 @@ class TonightPools {
     );
   }
 
-  /// Partenaires d'abord, puis lieux avec photo, avec une part d'aléatoire
+  /// Lieux avec photo toujours avant ceux sans photo (pastille vide), puis
+  /// partenaires d'abord, avec une part d'aléatoire
   /// ([seed]) pour varier les propositions.
   static List<CommerceModel> _rank(
     List<CommerceModel> list,
@@ -204,7 +205,7 @@ class TonightPools {
           (c) => (
             c,
             (c.isPartner ? 100 : 0) +
-                (c.photo.startsWith('http') ? 20 : 0) +
+                (c.photo.startsWith('http') ? 1000 : 0) +
                 (bonus?.call(c) ?? 0) +
                 rnd.nextInt(40),
           ),
@@ -237,8 +238,14 @@ class TonightPools {
           )
           .toList();
       final atTime = all.where((e) => _matchesWhen(e, a.when, at)).toList();
-      final picked = (atTime.isNotEmpty ? atTime : all)
+      final shuffled = (atTime.isNotEmpty ? atTime : all)
         ..shuffle(Random(seed + wish.index));
+      // Soirées avec affiche d'abord, l'ordre aléatoire est gardé dedans.
+      bool hasPhoto(Event e) => (e.photoPath ?? '').startsWith('http');
+      final picked = [
+        ...shuffled.where(hasPhoto),
+        ...shuffled.where((e) => !hasPhoto(e)),
+      ];
       return TonightSection(
         wish: wish,
         events: picked.take(maxEvents).toList(),

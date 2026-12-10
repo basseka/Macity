@@ -233,7 +233,8 @@ class NightPartyQuiz {
             NightLate.allNight => start >= 22 * 60 ? 30 : 0,
           };
         }
-        if ((e.photoPath ?? '').startsWith('http')) score += 10;
+        // Avec affiche d'abord : une soirée sans visuel ne passe qu'en dernier.
+        if ((e.photoPath ?? '').startsWith('http')) score += 1000;
         return (e, score);
       }).toList()
         ..sort((x, y) => y.$2.compareTo(x.$2));
@@ -277,7 +278,9 @@ class NightPartyQuiz {
       final rnd = Random(s);
       final scored = places.where(keep).map((c) {
         final score = (c.isPartner ? 100 : 0) +
-            (c.photo.startsWith('http') ? 20 : 0) +
+            // Avec photo d'abord : un lieu sans photo (pastille vide) ne
+            // passe qu'après tous ceux qui en ont une.
+            (c.photo.startsWith('http') ? 1000 : 0) +
             lateScore(c) +
             groupScore(c) +
             (a.age == NightAge.over25 && isOver25Only(c) ? 40 : 0) +
