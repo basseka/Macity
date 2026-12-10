@@ -1782,6 +1782,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyPreparing => 'Signalé ! L\'affiche se prépare...';
 
   @override
+  String get storySendingBackground =>
+      '🚀 Ta story s\'envoie, tu peux continuer !';
+
+  @override
+  String get storyQueuedOffline =>
+      '📥 Pas de réseau : ta story partira dès qu\'il revient';
+
+  @override
+  String get storySent => '✅ Ta story est publiée !';
+
+  @override
+  String storiesSent(int count) {
+    return '✅ $count stories publiées !';
+  }
+
+  @override
   String get storyLocating => 'Localisation...';
 
   @override

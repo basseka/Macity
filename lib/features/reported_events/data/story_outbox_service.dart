@@ -212,13 +212,21 @@ class StoryOutboxService {
 
   /// Tente d'envoyer toutes les entrees. Renvoie le nombre envoye avec succes.
   /// Best-effort : une entree qui echoue reste en file (attempts++).
-  /// Anti-boucle : re-entrance protegee par [_flushing].
+  /// Anti-boucle : re-entrance protegee par [_flushing]. Un appel recu
+  /// pendant un envoi (nouvelle story publiee entre-temps) n'est pas perdu :
+  /// [_again] relance un tour quand le precedent se termine.
   bool _flushing = false;
+  bool _again = false;
   Future<int> flush() async {
-    if (_flushing) return 0;
+    if (_flushing) {
+      _again = true;
+      return 0;
+    }
     _flushing = true;
     var sent = 0;
     try {
+      do {
+      _again = false;
       final items = await list();
       for (final s in items) {
         // Media disparu (cache purge avant copie) : on abandonne l'entree.
@@ -251,6 +259,7 @@ class StoryOutboxService {
           await _save(updated);
         }
       }
+      } while (_again);
     } finally {
       _flushing = false;
     }

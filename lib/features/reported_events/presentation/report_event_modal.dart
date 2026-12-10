@@ -107,15 +107,19 @@ class _ReportEventModalState extends ConsumerState<ReportEventModal> {
     if (result != null) {
       final messenger = ScaffoldMessenger.of(context);
 
-      // Hors-ligne : la story est en file d'attente, rien a rafraichir dans le
-      // feed (elle partira au retour du reseau).
+      // La story est dans la file d'envoi (tache de fond) : on ferme tout de
+      // suite, le feed se rafraichit quand elle est partie.
       if (result.queued) {
         Navigator.of(context).pop();
         messenger.showSnackBar(
           SnackBar(
-            backgroundColor: const Color(0xFF2D6A8E),
+            backgroundColor: result.offline
+                ? const Color(0xFF2D6A8E)
+                : const Color(0xFF7B2D8E),
             content: Text(
-              '📥 Pas de reseau : ta story partira des qu\'il revient',
+              result.offline
+                  ? '📥 Pas de réseau : ta story partira dès qu\'il revient'
+                  : '🚀 Ta story s\'envoie, tu peux continuer !',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
             ),
             behavior: SnackBarBehavior.floating,

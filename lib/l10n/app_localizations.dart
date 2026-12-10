@@ -3298,6 +3298,30 @@ abstract class AppLocalizations {
   /// **'Signalé ! L\'affiche se prépare...'**
   String get storyPreparing;
 
+  /// No description provided for @storySendingBackground.
+  ///
+  /// In fr, this message translates to:
+  /// **'🚀 Ta story s\'envoie, tu peux continuer !'**
+  String get storySendingBackground;
+
+  /// No description provided for @storyQueuedOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'📥 Pas de réseau : ta story partira dès qu\'il revient'**
+  String get storyQueuedOffline;
+
+  /// No description provided for @storySent.
+  ///
+  /// In fr, this message translates to:
+  /// **'✅ Ta story est publiée !'**
+  String get storySent;
+
+  /// No description provided for @storiesSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'✅ {count} stories publiées !'**
+  String storiesSent(int count);
+
   /// No description provided for @storyLocating.
   ///
   /// In fr, this message translates to:

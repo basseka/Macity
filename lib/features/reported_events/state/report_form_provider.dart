@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pulz_app/core/network/network_info.dart';
 import 'package:pulz_app/features/reported_events/data/reported_events_service.dart';
-import 'package:pulz_app/features/reported_events/state/reported_events_provider.dart';
 import 'package:pulz_app/features/reported_events/state/story_outbox_provider.dart';
 
 /// Nombre max de photos par signalement. Au-dela, l'UX devient lourde et
@@ -102,9 +101,8 @@ class ReportFormState {
 }
 
 class ReportFormNotifier extends StateNotifier<ReportFormState> {
-  ReportFormNotifier(this._svc, this._ref) : super(const ReportFormState());
+  ReportFormNotifier(this._ref) : super(const ReportFormState());
 
-  final ReportedEventsService _svc;
   final Ref _ref;
 
   /// Flux GPS d'affinage en cours (converge vers le fix satellite le plus
@@ -406,49 +404,26 @@ class ReportFormNotifier extends StateNotifier<ReportFormState> {
         'photos=${state.localPhotoPaths.length} '
         'video=${state.localVideoPath != null}');
 
-    // Hors-ligne : on met directement en file d'attente (pas d'upload voue a
-    // l'echec). La story partira automatiquement au retour du reseau.
+    // Publication NON bloquante : la story passe toujours par la file
+    // d'envoi (medias copies en lieu sur), l'ecran se ferme aussitot et
+    // l'upload + la RPC se font en tache de fond. Sans reseau, elle attend
+    // dans la file et part au retour du reseau.
     final online = await NetworkInfo().isConnected;
-    if (!online) {
-      return _enqueueOffline(category, rawTitle);
+    final result = await _enqueue(category, rawTitle, offline: !online);
+    if (result != null) {
+      unawaited(_ref.read(storyOutboxProvider.notifier).flushNow());
     }
-
-    try {
-      final result = await _svc.reportEvent(
-        category: category,
-        rawTitle: rawTitle,
-        lat: state.lat!,
-        lng: state.lng!,
-        localPhotoPaths: state.localPhotoPaths,
-        localVideoPath: state.localVideoPath,
-        locationName: state.locationName.trim(),
-        osmId: state.osmId,
-        isPrivate: state.isPrivate,
-      );
-      debugPrint('[ReportForm] submit success id=${result.id} '
-          'photoFailures=${result.photoFailures}');
-      // On reset apres succes
-      state = const ReportFormState();
-      return result;
-    } on NoMediaUploadedException {
-      // Reseau redevenu KO en plein upload : plutot que d'echouer, on bascule
-      // en file d'attente pour un envoi automatique plus tard.
-      debugPrint('[ReportForm] upload KO -> mise en file d\'attente');
-      return _enqueueOffline(category, rawTitle);
-    } catch (e) {
-      debugPrint('[ReportForm] submit error: $e');
-      state = state.copyWith(
-        isSubmitting: false,
-        error: 'Echec du signalement, reessaie',
-      );
-      return null;
-    }
+    return result;
   }
 
-  /// Met la story courante en file d'attente offline et reset le formulaire.
-  /// Renvoie un [ReportSubmitResult] avec `queued: true`.
-  Future<ReportSubmitResult?> _enqueueOffline(
-      String category, String rawTitle) async {
+  /// Met la story courante dans la file d'envoi et reset le formulaire.
+  /// Renvoie un [ReportSubmitResult] avec `queued: true` ([offline] = pas de
+  /// reseau au moment de publier).
+  Future<ReportSubmitResult?> _enqueue(
+    String category,
+    String rawTitle, {
+    required bool offline,
+  }) async {
     try {
       final pending = await _ref.read(storyOutboxProvider.notifier).enqueue(
             category: category,
@@ -461,8 +436,23 @@ class ReportFormNotifier extends StateNotifier<ReportFormState> {
             osmId: state.osmId,
             isPrivate: state.isPrivate,
           );
+      // Aucun media n'a pu etre copie (fichier source disparu) : la file
+      // l'abandonnerait en silence, on prefere le dire tout de suite.
+      if (pending.photoPaths.isEmpty && pending.videoPath == null) {
+        await _ref.read(storyOutboxServiceProvider).remove(pending.id);
+        await _ref.read(storyOutboxProvider.notifier).refresh();
+        state = state.copyWith(
+          isSubmitting: false,
+          error: 'Photo ou vidéo introuvable, reprends-la',
+        );
+        return null;
+      }
       state = const ReportFormState();
-      return ReportSubmitResult(id: pending.id, queued: true);
+      return ReportSubmitResult(
+        id: pending.id,
+        queued: true,
+        offline: offline,
+      );
     } catch (e) {
       debugPrint('[ReportForm] enqueue offline failed: $e');
       state = state.copyWith(
@@ -476,5 +466,5 @@ class ReportFormNotifier extends StateNotifier<ReportFormState> {
 
 final reportFormProvider =
     StateNotifierProvider.autoDispose<ReportFormNotifier, ReportFormState>(
-  (ref) => ReportFormNotifier(ref.read(reportedEventsServiceProvider), ref),
+  (ref) => ReportFormNotifier(ref),
 );

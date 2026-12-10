@@ -10,9 +10,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 import 'package:pulz_app/features/reported_events/state/report_form_provider.dart';
 import 'package:pulz_app/core/services/analytics_service.dart';
-import 'package:pulz_app/features/rewards/data/story_rewards_service.dart';
-import 'package:pulz_app/features/rewards/state/rewards_provider.dart';
-import 'package:pulz_app/features/reported_events/state/reported_events_provider.dart';
 
 /// Ecran preview plein ecran style Snapchat.
 ///
@@ -136,29 +133,21 @@ class _MediaPreviewScreenState extends ConsumerState<MediaPreviewScreen>
     if (!mounted) return;
     if (result != null) {
       AnalyticsService.storyPublished();
-      // Garder une ref au container avant le pop
-      final container = ProviderScope.containerOf(context);
+      // L'envoi tourne en tache de fond (file d'envoi) : on ferme tout de
+      // suite. Le feed et les City-Miles se rafraichissent quand la story
+      // est partie (StoryOutboxController).
+      final messenger = ScaffoldMessenger.of(context);
+      final text = result.offline
+          ? context.l10n.storyQueuedOffline
+          : context.l10n.storySendingBackground;
       Navigator.of(context).pop();
-      // Refresh immediat (affiche le shimmer ai_generating)
-      container.invalidate(reportedEventsFeedProvider);
-      // Refresh apres ~4s (l'edge function aura fini, status=published)
-      Future.delayed(const Duration(seconds: 4), () {
-        container.invalidate(reportedEventsFeedProvider);
-      });
-      // Refresh supplementaire a ~8s (securite)
-      Future.delayed(const Duration(seconds: 8), () {
-        container.invalidate(reportedEventsFeedProvider);
-        // City-Miles : la story est publiée → crée le coupon si un palier de 40
-        // est franchi (déclenche aussi la notif), puis rafraîchit la carte.
-        StoryRewardsService().check().then((_) {
-          container.invalidate(cityMilesProvider);
-        }).catchError((_) {});
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF7B2D8E),
+          backgroundColor: result.offline
+              ? const Color(0xFF2D6A8E)
+              : const Color(0xFF7B2D8E),
           content: Text(
-            context.l10n.storyPreparing,
+            text,
             style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
           ),
           behavior: SnackBarBehavior.floating,

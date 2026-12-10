@@ -25,10 +25,14 @@ class ReportSubmitResult {
   /// true = la story n'a PAS ete envoyee tout de suite (hors reseau) : elle a
   /// ete mise en file d'attente et partira automatiquement au retour du reseau.
   final bool queued;
+  /// true = pas de reseau au moment de publier (la story attend le retour du
+  /// reseau) ; false = envoi deja lance en tache de fond.
+  final bool offline;
   const ReportSubmitResult({
     required this.id,
     this.photoFailures = 0,
     this.queued = false,
+    this.offline = false,
   });
 }
 
