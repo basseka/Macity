@@ -1257,6 +1257,7 @@
           <span class="nav-btn" id="goto-discoursnight-btn">🎤 Discours boîtes de nuit</span>
           <span class="nav-btn" id="goto-igsources-btn">📸 Comptes Insta (agent) <span id="igs-pending-badge" style="display:none; background:#f59e0b; color:#000; border-radius:10px; padding:2px 7px; font-size:11px; margin-left:4px;"></span></span>
           <span class="nav-btn" id="goto-pushteaser-btn">📲 Push teaser <span id="pt-badge" style="display:none; background:#f59e0b; color:#000; border-radius:10px; padding:2px 7px; font-size:11px; margin-left:4px;"></span></span>
+          <span class="nav-btn" id="goto-tunnel-btn">🚇 Tunnnel</span>
           <span class="nav-btn" id="goto-appliview-btn">📱 Appli view</span>
           <span class="nav-btn" id="goto-dailysummary-btn">🗓️ Résumé du jour</span>
           <span class="nav-btn" id="goto-citytrack-btn">🗺️ Suivi villes</span>
@@ -3198,6 +3199,100 @@
            Commandes event_push_orders (migration 20261121120000). Valider =
            envoi automatique à l'heure prévue (edge fn send-event-push, cron
            5 min). Refuser = remboursement de l'option (edge fn review-event-push). -->
+      <!-- ═══ VUE "TUNNNEL" : visuels de programmation -> 1 visuel MaCity ═══ -->
+      <div id="tunnel-view" class="hidden">
+        <h1>🚇 Tunnnel</h1>
+        <p class="subtitle">
+          Colle ou dépose les visuels de programmation (un visuel peut contenir plusieurs soirées).
+          L'IA lit toutes les dates, tu corriges si besoin, puis tu télécharges un visuel unique aux couleurs MaCity,
+          avec la mention des infos de @tunnnnnnel.
+        </p>
+        <div style="display:grid; grid-template-columns:minmax(320px,1fr) minmax(320px,460px); gap:22px; align-items:start;">
+          <div>
+            <div class="banner-card" style="margin-bottom:16px;">
+              <div id="tn-drop" tabindex="0"
+                style="border:2px dashed var(--magenta); border-radius:14px; padding:22px; text-align:center; cursor:pointer; outline:none;">
+                <div style="font-size:28px;">📋</div>
+                <div style="font-weight:700; margin-top:6px;">Copie une image puis Ctrl+V ici (autant de fois que tu veux), ou glisse les images</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:4px;">clique ici avant de coller, ou double-clique pour choisir des fichiers (10 max)</div>
+                <input type="file" id="tn-file" accept="image/*" multiple style="display:none;">
+              </div>
+              <div id="tn-thumbs" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                <button type="button" class="act act-success" id="tn-extract-btn">🔎 Lire la programmation</button>
+                <button type="button" class="act" id="tn-clear-btn">🗑️ Tout vider</button>
+                <span id="tn-status" style="font-size:13px; color:var(--text-dim); align-self:center;"></span>
+              </div>
+            </div>
+
+            <div class="banner-card" style="margin-bottom:16px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <label style="font-size:12px; color:var(--text-dim); grid-column:1 / -1;">Type de visuel
+                  <select id="tn-mode" class="banner-input">
+                    <option value="single">Un flyer par soirée</option>
+                    <option value="all">Toute la programmation sur un seul visuel</option>
+                  </select></label>
+                <label id="tn-title-wrap" style="font-size:12px; color:var(--text-dim);">Titre du visuel
+                  <input type="text" id="tn-title" class="banner-input" value="La programmation"></label>
+                <label id="tn-subtitle-wrap" style="font-size:12px; color:var(--text-dim);">Sous-titre (vide = période auto)
+                  <input type="text" id="tn-subtitle" class="banner-input" placeholder="ex. Décembre 2026"></label>
+                <label style="font-size:12px; color:var(--text-dim);">Compte cité
+                  <input type="text" id="tn-handle" class="banner-input" value="@tunnnnnnel"></label>
+                <label style="font-size:12px; color:var(--text-dim);">Ville des lieux (recherche en base)
+                  <input type="text" id="tn-ville" class="banner-input" value="Toulouse"></label>
+                <div style="grid-column:1 / -1;">
+                  <div style="font-size:12px; color:var(--text-dim);">Photo de secours (si le lieu n'a pas de photo en base), avec un fond clair assorti</div>
+                  <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+                    <div id="tn-photo-zone" tabindex="0"
+                      style="flex:1; border:2px dashed var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; font-size:13px; outline:none;">
+                      🖼️ Clique ici puis Ctrl+V, ou glisse la photo, ou clique deux fois pour choisir un fichier</div>
+                    <img id="tn-photo-thumb" alt="" style="height:56px; border-radius:8px; display:none;">
+                    <button type="button" class="act" id="tn-photo-rm" style="display:none;" title="Retirer la photo">✕</button>
+                  </div>
+                  <input type="file" id="tn-photo-file" accept="image/*" style="display:none;">
+                  <input type="file" id="tn-photo-one" accept="image/*" style="display:none;">
+                </div>
+                <label style="font-size:12px; color:var(--text-dim);">Format
+                  <select id="tn-format" class="banner-input">
+                    <option value="post">Post 1080 × 1350</option>
+                    <option value="story">Story 1080 × 1920</option>
+                  </select></label>
+              </div>
+            </div>
+
+            <div class="banner-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Soirées lues (<span id="tn-count">0</span>)</strong>
+                <button type="button" class="act" id="tn-add-btn">➕ Ajouter une ligne</button>
+              </div>
+              <div id="tn-missing" style="display:none; margin-bottom:12px; padding:12px 14px; border-radius:12px; border:1px solid #f59e0b; background:rgba(245,158,11,0.1); font-size:13px;"></div>
+              <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                  <thead><tr style="color:var(--text-dim); text-align:left;">
+                    <th style="padding:4px;">Date</th><th style="padding:4px;">Heure</th><th style="padding:4px;">Titre</th>
+                    <th style="padding:4px;">Artistes</th><th style="padding:4px;">Lieu</th><th style="padding:4px;">En base</th><th style="padding:4px;">Prix</th><th></th>
+                  </tr></thead>
+                  <tbody id="tn-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div style="position:sticky; top:80px; max-height:calc(100vh - 100px); overflow:auto; padding-right:4px;">
+            <div id="tn-multi"></div>
+            <div id="tn-all" style="display:none;">
+            <canvas id="tn-canvas" width="1080" height="1350"
+              style="width:100%; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.35); background:#1A0F2E;"></canvas>
+            <div id="tn-warn" style="font-size:12px; color:#f59e0b; margin-top:8px;"></div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="button" class="act" id="tn-copy-btn" style="flex:1;">📋 Copier l'image</button>
+              <button type="button" class="act act-success" id="tn-download-btn" style="flex:1;">⬇️ Télécharger le PNG</button>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div id="pushteaser-view" class="hidden">
         <h1>📲 Push teaser</h1>
         <p class="subtitle">
@@ -4676,6 +4771,7 @@
       // Défini plus bas (setupIgSources) : lu par id pour éviter la zone morte du const.
       document.getElementById("igsources-view")?.classList.add("hidden");
       document.getElementById("pushteaser-view")?.classList.add("hidden");
+      document.getElementById("tunnel-view")?.classList.add("hidden");
       gotoFormBtn.style.display = "inline-flex";
       gotoEventsBtn.style.display = "inline-flex";
       gotoVenuesBtn.style.display = "inline-flex";
@@ -4946,6 +5042,864 @@
     // ─── Onglet Push teaser : validation des notifications push payées ──────
     // Lecture directe (policy admin sur event_push_orders), actions via
     // l'edge fn review-event-push (remboursement Stripe en cas de refus).
+    // ─── Onglet Tunnnel : visuels de programmation -> 1 visuel MaCity ───────
+    // Lecture IA via la fonction extract-programmation (admins), édition des
+    // lignes, rendu canvas (DA MaCity : nuit #1A0F2E, rose #FF1E8E, Inter).
+    (function setupTunnel() {
+      const view = document.getElementById("tunnel-view");
+      const btn = document.getElementById("goto-tunnel-btn");
+      const drop = document.getElementById("tn-drop");
+      const fileIn = document.getElementById("tn-file");
+      const thumbs = document.getElementById("tn-thumbs");
+      const statusEl = document.getElementById("tn-status");
+      const rowsEl = document.getElementById("tn-rows");
+      const countEl = document.getElementById("tn-count");
+      const canvas = document.getElementById("tn-canvas");
+      const warnEl = document.getElementById("tn-warn");
+      const $ = (id) => document.getElementById(id);
+      const MAX_IMG = 10;
+      let images = [];   // data URLs jpeg réduites
+      let events = [];   // { date, heure, titre, artistes, lieu, prix, infos }
+
+      btn.addEventListener("click", () => {
+        _hideAllViews();
+        view.classList.remove("hidden");
+        btn.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "instant" });
+        draw();
+      });
+
+      // ── Images : collage, dépôt, sélection ──
+      function shrink(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * k);
+            c.height = Math.round(img.height * k);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            resolve(c.toDataURL("image/jpeg", 0.86));
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image illisible")); };
+          img.src = url;
+        });
+      }
+      async function addFiles(files) {
+        const list = [...files].filter((f) => f.type.startsWith("image/"));
+        for (const f of list) {
+          if (images.length >= MAX_IMG) { toast(`${MAX_IMG} images maximum`, false); break; }
+          try { images.push(await shrink(f)); } catch (e) { toast("Image illisible : " + f.name, false); }
+        }
+        renderThumbs();
+      }
+      function renderThumbs() {
+        thumbs.innerHTML = images.map((src, i) => `
+          <div style="position:relative;">
+            <img src="${src}" style="height:96px; border-radius:8px; display:block;">
+            <button type="button" data-tn-rm="${i}" title="Retirer"
+              style="position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; border:none; background:#DC2626; color:#fff; cursor:pointer; font-size:12px;">✕</button>
+          </div>`).join("");
+        thumbs.querySelectorAll("[data-tn-rm]").forEach((b) => b.addEventListener("click", () => {
+          images.splice(Number(b.dataset.tnRm), 1);
+          renderThumbs();
+        }));
+        statusEl.textContent = images.length ? `${images.length} image(s) prête(s)` : "";
+      }
+      drop.addEventListener("dblclick", () => fileIn.click());
+      fileIn.addEventListener("change", () => { addFiles(fileIn.files); fileIn.value = ""; });
+      drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.style.background = "rgba(255,30,142,.08)"; });
+      drop.addEventListener("dragleave", () => { drop.style.background = ""; });
+      drop.addEventListener("drop", (e) => { e.preventDefault(); drop.style.background = ""; addFiles(e.dataTransfer.files); });
+      document.addEventListener("paste", (e) => {
+        if (view.classList.contains("hidden") || pasteTarget === "photo") return;
+        const files = [...(e.clipboardData?.items || [])]
+          .filter((it) => it.kind === "file" && it.type.startsWith("image/"))
+          .map((it) => it.getAsFile()).filter(Boolean);
+        if (files.length) { e.preventDefault(); addFiles(files); }
+      });
+      $("tn-clear-btn").addEventListener("click", () => {
+        if ((images.length || events.length) && !confirm("Vider les images et les soirées lues ?")) return;
+        images = []; events = [];
+        renderThumbs(); renderRows(); draw();
+      });
+
+      // ── Lecture IA ──
+      $("tn-extract-btn").addEventListener("click", async () => {
+        if (!images.length) { toast("Colle d'abord au moins une image", false); return; }
+        if (events.length && !confirm("Remplacer les soirées déjà lues ?")) return;
+        const b = $("tn-extract-btn");
+        b.disabled = true;
+        statusEl.textContent = "⏳ Lecture des visuels…";
+        try {
+          const { data, error } = await supabase.functions.invoke("extract-programmation",
+            { body: { images, ville: $("tn-ville").value.trim() || "Toulouse" } });
+          if (error) {
+            // Erreur HTTP : on lit le détail renvoyé par la fonction.
+            let msg = error.message || String(error);
+            try {
+              const body = await error.context?.json();
+              msg = body?.detail || body?.error || msg;
+            } catch (_) {}
+            throw new Error(msg);
+          }
+          if (data?.error) throw new Error(data.error);
+          events = data?.events || [];
+          statusEl.textContent = `✓ ${events.length} soirée(s) lue(s), vérifie-les ci-dessous`;
+          renderRows(); draw();
+          await applyVenues(data?.venues || {});
+        } catch (e) {
+          statusEl.textContent = "";
+          toast("Lecture impossible : " + (e.message || e), false);
+        } finally {
+          b.disabled = false;
+        }
+      });
+
+      // ── Tableau éditable ──
+      const COLS = [["date", "date", 130], ["heure", "text", 80], ["titre", "text", 170],
+        ["artistes", "text", 190], ["lieu", "text", 120], ["prix", "text", 80]];
+      function renderRows() {
+        countEl.textContent = events.length;
+        rowsEl.innerHTML = events.map((ev, i) => `<tr>${COLS.map(([k, t, w]) => `
+          <td style="padding:3px;"><input type="${t}" data-tn-i="${i}" data-tn-k="${k}" value="${escapeHtml(ev[k] || "")}"
+            class="banner-input" style="margin:0; min-width:${w}px; padding:6px 8px; font-size:13px;"></td>${k === "lieu"
+            ? `<td style="padding:3px; font-size:12px; min-width:130px;" data-tn-base="${i}">${baseCell(ev)}</td>` : ""}`).join("")}
+          <td><button type="button" data-tn-del="${i}" title="Supprimer"
+            style="border:none; background:none; color:#f87171; cursor:pointer; font-size:16px;">✕</button></td></tr>`).join("");
+        rowsEl.querySelectorAll("[data-tn-k]").forEach((inp) => inp.addEventListener("input", () => {
+          events[Number(inp.dataset.tnI)][inp.dataset.tnK] = inp.value;
+          if (inp.dataset.tnK === "lieu") lookupSoon(inp.value);
+          drawSoon();
+        }));
+        renderMissing();
+        rowsEl.querySelectorAll("[data-tn-del]").forEach((b) => b.addEventListener("click", () => {
+          events.splice(Number(b.dataset.tnDel), 1);
+          renderRows(); draw();
+        }));
+      }
+      $("tn-add-btn").addEventListener("click", () => {
+        events.push({ date: "", heure: "", titre: "", artistes: "", lieu: "", prix: "", infos: "" });
+        renderRows();
+      });
+      ["tn-title", "tn-subtitle", "tn-handle"].forEach((id) => $(id).addEventListener("input", drawSoon));
+      $("tn-format").addEventListener("change", draw);
+
+      // ── Rendu canvas ──
+      let drawTimer = null;
+      function drawSoon() { clearTimeout(drawTimer); drawTimer = setTimeout(draw, 150); }
+
+      const ROSE = "#FF1E8E", NUIT = "#1A0F2E";
+      const font = (w, px) => `${w} ${Math.round(px)}px Inter, Arial, sans-serif`;
+      const dateObj = (iso) => new Date(iso + "T12:00:00");
+      const fmtDay = (iso) => dateObj(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+      function sorted() {
+        return [...events].filter((e) => (e.titre || e.artistes || "").trim())
+          .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || (a.heure || "").localeCompare(b.heure || ""));
+      }
+      function autoSubtitle(list) {
+        const ds = list.map((e) => e.date).filter(Boolean);
+        if (!ds.length) return "";
+        const a = dateObj(ds[0]), b = dateObj(ds[ds.length - 1]);
+        if (ds[0] === ds[ds.length - 1]) return fmtDay(ds[0]);
+        const m = (d) => d.toLocaleDateString("fr-FR", { month: "long" });
+        return a.getMonth() === b.getMonth()
+          ? `Du ${a.getDate()} au ${b.getDate()} ${m(b)}`
+          : `Du ${a.getDate()} ${m(a)} au ${b.getDate()} ${m(b)}`;
+      }
+      function wrap(ctx, text, maxW, maxLines) {
+        const words = String(text).split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const t = cur ? cur + " " + w : w;
+          if (ctx.measureText(t).width <= maxW || !cur) cur = t;
+          else { lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length > maxLines) {
+          lines.length = maxLines;
+          let last = lines[maxLines - 1];
+          while (last.length > 1 && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+          lines[maxLines - 1] = last.trimEnd() + "…";
+        }
+        return lines;
+      }
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+      function drawPin(ctx, x, y, r) {
+        // Pin MaCity : goutte rose avec point nuit (y = centre du rond).
+        const g = ctx.createLinearGradient(x, y - r, x, y + r * 2.2);
+        g.addColorStop(0, ROSE); g.addColorStop(0.5, "#FF1E6E"); g.addColorStop(1, "#FF2E38");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, Math.PI * 0.82, Math.PI * 0.18);
+        ctx.lineTo(x, y + r * 2.1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = NUIT;
+        ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Mesure (dry = true) ou dessine la liste à l'échelle s. Renvoie la hauteur.
+      function layoutList(ctx, list, x, y0, w, s, dry) {
+        let y = y0;
+        const timeW = 150 * s;
+        let lastDate = null;
+        for (const ev of list) {
+          const dKey = ev.date || "";
+          if (dKey !== lastDate) {
+            if (lastDate !== null) y += 22 * s;
+            lastDate = dKey;
+            const label = (dKey ? fmtDay(dKey) : "Dates à venir").toUpperCase();
+            ctx.font = font(800, 26 * s);
+            const pw = ctx.measureText(label).width + 36 * s, ph = 46 * s;
+            if (!dry) {
+              ctx.fillStyle = ROSE; roundRect(ctx, x, y, pw, ph, ph / 2); ctx.fill();
+              ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(label, x + 18 * s, y + ph / 2 + 1);
+            }
+            y += ph + 16 * s;
+          }
+          ctx.font = font(800, 34 * s);
+          const titleLines = wrap(ctx, ev.titre || ev.artistes, w - timeW, 2);
+          const sub = [ev.titre ? ev.artistes : "", ev.lieu, ev.prix, ev.infos].map((t) => (t || "").trim()).filter(Boolean).join(" · ");
+          ctx.font = font(500, 24 * s);
+          const subLines = sub ? wrap(ctx, sub, w - timeW, 2) : [];
+          if (!dry) {
+            ctx.textBaseline = "top";
+            ctx.fillStyle = ROSE; ctx.font = font(800, 30 * s);
+            ctx.fillText(ev.heure || "", x, y + 3 * s);
+            ctx.fillStyle = "#fff"; ctx.font = font(800, 34 * s);
+            titleLines.forEach((l, k) => ctx.fillText(l, x + timeW, y + k * 40 * s));
+            ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.font = font(500, 24 * s);
+            subLines.forEach((l, k) => ctx.fillText(l, x + timeW, y + titleLines.length * 40 * s + 6 * s + k * 31 * s));
+          }
+          y += titleLines.length * 40 * s + (subLines.length ? 6 * s + subLines.length * 31 * s : 0) + 22 * s;
+        }
+        return y - y0;
+      }
+
+      // ── Thèmes : sombre (sans photo) et clair (avec photo du lieu) ──
+      const DARK = { text: "#fff", dim: "rgba(255,255,255,0.82)", faint: "rgba(255,255,255,0.55)",
+        line: "rgba(255,255,255,0.14)", foot: "rgba(255,255,255,0.7)" };
+      const LIGHT = { text: NUIT, dim: "rgba(26,15,46,0.8)", faint: "rgba(26,15,46,0.5)",
+        line: "rgba(26,15,46,0.15)", foot: "rgba(26,15,46,0.65)" };
+
+      // ── Photo du lieu : une pour tous les flyers + une par flyer si besoin ──
+      let venuePhoto = null;            // { img, tint, src }
+      const photoOverrides = new Map(); // clé soirée -> { img, tint, src }
+      const evKey = (ev) => `${ev.date}|${ev.titre}|${ev.heure}`;
+      const photoFor = (ev) => photoOverrides.get(evKey(ev)) || dbPhotos.get(lieuKey(ev.lieu)) || venuePhoto;
+
+      // Teinte dominante de la photo (moyenne des pixels ni trop sombres ni
+      // trop clairs), en HSL, pour un fond clair qui s'y accorde.
+      function tintOf(img) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 40;
+        const x = c.getContext("2d");
+        x.drawImage(img, 0, 0, 40, 40);
+        const d = x.getImageData(0, 0, 40, 40).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+          if (mx < 40 || mn > 235) continue;
+          const w = 1 + (mx - mn) / 64; // privilégie les pixels colorés
+          r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; n += w;
+        }
+        if (!n) return { h: 330, s: 40 };
+        r /= n * 255; g /= n * 255; b /= n * 255;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+        let h = 0, sat = 0;
+        if (mx !== mn) {
+          const dd = mx - mn;
+          sat = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+          h = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+          h *= 60;
+        }
+        return { h: Math.round(h), s: Math.round(Math.min(65, Math.max(18, sat * 100))) };
+      }
+      async function loadPhoto(file) {
+        const src = await shrink(file);
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        return { img, tint: tintOf(img), src };
+      }
+      function setVenuePhoto(p) {
+        venuePhoto = p;
+        const th = $("tn-photo-thumb");
+        th.style.display = p ? "" : "none";
+        if (p) th.src = p.src;
+        $("tn-photo-rm").style.display = p ? "" : "none";
+        draw();
+      }
+      // Ctrl+V : va dans la photo du lieu si sa zone a été cliquée en dernier,
+      // sinon dans les visuels de programmation.
+      let pasteTarget = "prog";
+      const photoZone = $("tn-photo-zone");
+      photoZone.addEventListener("click", () => {
+        pasteTarget = "photo";
+        photoZone.style.borderColor = ROSE;
+        drop.style.borderColor = "var(--line)";
+      });
+      photoZone.addEventListener("dblclick", () => $("tn-photo-file").click());
+      drop.addEventListener("click", () => {
+        pasteTarget = "prog";
+        photoZone.style.borderColor = "var(--line)";
+        drop.style.borderColor = "var(--magenta)";
+      });
+      photoZone.addEventListener("dragover", (e) => e.preventDefault());
+      photoZone.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/"));
+        if (f) setVenuePhoto(await loadPhoto(f));
+      });
+      $("tn-photo-file").addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        if (f) setVenuePhoto(await loadPhoto(f));
+        e.target.value = "";
+      });
+      $("tn-photo-rm").addEventListener("click", () => setVenuePhoto(null));
+      let oneTarget = null; // soirée dont on change la photo
+      $("tn-photo-one").addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        if (f && oneTarget) { photoOverrides.set(oneTarget, await loadPhoto(f)); draw(); }
+        e.target.value = "";
+      });
+      document.addEventListener("paste", async (e) => {
+        if (view.classList.contains("hidden") || pasteTarget !== "photo") return;
+        const f = [...(e.clipboardData?.items || [])]
+          .find((it) => it.kind === "file" && it.type.startsWith("image/"))?.getAsFile();
+        if (!f) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setVenuePhoto(await loadPhoto(f));
+      }, true);
+
+      // Image recadrée façon "cover" dans le rectangle.
+      function drawCover(ctx, img, x, y, w, h) {
+        const k = Math.max(w / img.width, h / img.height);
+        const sw = w / k, sh = h / k;
+        ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+      }
+
+      // ── Lieux en base : photo du lieu automatique + signalement des absents ──
+      const venueDb = new Map();   // clé lieu -> { found, table, id, name, adresse, ville, photo }
+      const dbPhotos = new Map();  // clé lieu -> { img, tint, src } ou null (photo inutilisable)
+      const lieuKey = (t) => String(t || "").trim().toLowerCase();
+      const TABLE_LABEL = { venues: "Night/Culture", etablissements: "Food", family_venues: "Famille", sport_venues: "Sport" };
+
+      function baseCell(ev) {
+        const k = lieuKey(ev.lieu);
+        if (!k) return '<span style="color:var(--text-faint);">pas de lieu</span>';
+        const v = venueDb.get(k);
+        if (!v) return '<span style="color:var(--text-faint);">⏳ recherche…</span>';
+        if (!v.found) return '<span style="color:#f59e0b; font-weight:700;">⚠️ absent</span>';
+        const ph = v.photo ? (dbPhotos.get(k) === null ? " · photo illisible" : " · 📷") : " · sans photo";
+        return `<span style="color:#22c55e;">✅ ${escapeHtml(v.name)}</span><span style="color:var(--text-faint);"> (${TABLE_LABEL[v.table] || v.table}${ph})</span>`;
+      }
+
+      function renderMissing() {
+        const box = document.getElementById("tn-missing");
+        const lieux = [...new Set(events.map((e) => (e.lieu || "").trim()).filter(Boolean))];
+        const absent = lieux.filter((l) => venueDb.get(lieuKey(l))?.found === false);
+        const noPhoto = lieux.filter((l) => {
+          const v = venueDb.get(lieuKey(l));
+          return v?.found && (!v.photo || dbPhotos.get(lieuKey(l)) === null);
+        });
+        if (!absent.length && !noPhoto.length) { box.style.display = "none"; return; }
+        const ville = $("tn-ville").value.trim() || "Toulouse";
+        box.style.display = "";
+        box.innerHTML = (absent.length ? `<div style="font-weight:700; margin-bottom:4px;">⚠️ ${absent.length} lieu(x) absent(s) de la base à ${escapeHtml(ville)}, à ajouter :</div>
+            <div style="margin-bottom:6px;">${absent.map((l) => `<span style="display:inline-block; margin:2px 6px 2px 0; padding:2px 8px; border-radius:8px; background:rgba(245,158,11,0.2);">${escapeHtml(l)}</span>`).join("")}</div>` : "")
+          + (noPhoto.length ? `<div style="margin-bottom:6px;">📷 En base mais sans photo utilisable : ${noPhoto.map(escapeHtml).join(", ")}</div>` : "")
+          + `<button type="button" class="act" id="tn-copy-missing" style="font-size:12px;">📋 Copier la liste</button>`;
+        document.getElementById("tn-copy-missing").addEventListener("click", () => {
+          const txt = [absent.length ? `Lieux à ajouter (${ville}) : ${absent.join(", ")}` : "",
+            noPhoto.length ? `Lieux sans photo : ${noPhoto.join(", ")}` : ""].filter(Boolean).join("\n");
+          navigator.clipboard.writeText(txt).then(() => toast("📋 Liste copiée"));
+        });
+      }
+
+      // Photo en base -> image utilisable dans le canvas (CORS du stockage
+      // Supabase), redimensionnée par le CDN.
+      function loadDbPhoto(url) {
+        const src = url.includes("/storage/v1/object/public/")
+          ? url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") + "?width=1200&quality=80"
+          : url;
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            try { resolve({ img, tint: tintOf(img), src }); } catch (_) { resolve(null); }
+          };
+          img.onerror = () => {
+            // Repli : image d'origine si la version redimensionnée échoue.
+            if (src !== url) {
+              const i2 = new Image(); i2.crossOrigin = "anonymous";
+              i2.onload = () => { try { resolve({ img: i2, tint: tintOf(i2), src: url }); } catch (_) { resolve(null); } };
+              i2.onerror = () => resolve(null);
+              i2.src = url;
+            } else resolve(null);
+          };
+          img.src = src;
+        });
+      }
+
+      async function applyVenues(map) {
+        const jobs = [];
+        for (const [lieu, v] of Object.entries(map)) {
+          const k = lieuKey(lieu);
+          venueDb.set(k, v);
+          if (v.found && v.photo && !dbPhotos.has(k)) {
+            jobs.push(loadDbPhoto(v.photo).then((p) => dbPhotos.set(k, p)));
+          }
+        }
+        await Promise.all(jobs);
+        refreshBaseCells();
+        draw();
+      }
+      function refreshBaseCells() {
+        rowsEl.querySelectorAll("[data-tn-base]").forEach((td) => {
+          const ev = events[Number(td.dataset.tnBase)];
+          if (ev) td.innerHTML = baseCell(ev);
+        });
+        renderMissing();
+      }
+
+      // Lieu corrigé à la main : nouvelle recherche après une courte pause.
+      let lookupTimer = null;
+      function lookupSoon(lieu) {
+        clearTimeout(lookupTimer);
+        const name = String(lieu || "").trim();
+        if (!name || venueDb.has(lieuKey(name))) { refreshBaseCells(); return; }
+        lookupTimer = setTimeout(async () => {
+          try {
+            const { data, error } = await supabase.functions.invoke("extract-programmation",
+              { body: { lookup: [name], ville: $("tn-ville").value.trim() || "Toulouse" } });
+            if (error) throw error;
+            await applyVenues(data?.venues || {});
+          } catch (e) {
+            console.warn("[Tunnnel] recherche lieu", e);
+          }
+        }, 900);
+        refreshBaseCells();
+      }
+      $("tn-ville").addEventListener("change", async () => {
+        venueDb.clear(); dbPhotos.clear();
+        const lieux = [...new Set(events.map((e) => (e.lieu || "").trim()).filter(Boolean))];
+        refreshBaseCells();
+        if (!lieux.length) return;
+        try {
+          const { data, error } = await supabase.functions.invoke("extract-programmation",
+            { body: { lookup: lieux, ville: $("tn-ville").value.trim() || "Toulouse" } });
+          if (error) throw error;
+          await applyVenues(data?.venues || {});
+        } catch (e) { toast("Recherche des lieux impossible : " + (e.message || e), false); }
+      });
+
+      // ── Briques communes : fond, logo, pied de page ──
+      const fileSlug = (t) => String(t || "soiree").normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "soiree";
+      function paintBackground(ctx, W, H) {
+        ctx.fillStyle = NUIT; ctx.fillRect(0, 0, W, H);
+        let g = ctx.createRadialGradient(W * 0.95, H * 0.05, 0, W * 0.95, H * 0.05, W * 0.8);
+        g.addColorStop(0, "rgba(255,30,142,0.38)"); g.addColorStop(1, "rgba(255,30,142,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        g = ctx.createRadialGradient(0, H, 0, 0, H, W * 0.9);
+        g.addColorStop(0, "rgba(106,27,154,0.45)"); g.addColorStop(1, "rgba(106,27,154,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      // Renvoie le y sous le logo.
+      function paintLogo(ctx, M, y) {
+        drawPin(ctx, M + 16, y + 14, 16);
+        ctx.textBaseline = "middle"; ctx.font = font(800, 46);
+        ctx.fillStyle = "#fff"; ctx.fillText("Ma", M + 44, y + 22);
+        ctx.fillStyle = ROSE; ctx.fillText("City", M + 44 + ctx.measureText("Ma").width, y + 22);
+        return y + 90;
+      }
+      // Renvoie le y du haut du pied de page.
+      function paintFooter(ctx, W, H, M, th = DARK) {
+        const handle = ($("tn-handle").value || "@tunnnnnnel").trim();
+        const fy = H - 150;
+        ctx.fillStyle = th.line; ctx.fillRect(M, fy, W - 2 * M, 2);
+        ctx.textBaseline = "top"; ctx.font = font(700, 30);
+        ctx.fillStyle = th.text; ctx.fillText("Infos : ", M, fy + 28);
+        ctx.fillStyle = ROSE; ctx.fillText(handle, M + ctx.measureText("Infos : ").width, fy + 28);
+        ctx.font = font(500, 24); ctx.fillStyle = th.foot;
+        ctx.fillText("Toutes tes sorties sur MaCity · macity.app", M, fy + 74);
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, ROSE); g.addColorStop(0.5, "#FF1E6E"); g.addColorStop(1, "#FF2E38");
+        ctx.fillStyle = g; ctx.fillRect(0, H - 10, W, 10);
+        return fy;
+      }
+      function dims() {
+        const story = $("tn-format").value === "story";
+        return { story, W: 1080, H: story ? 1920 : 1350, M: 72 };
+      }
+
+      // ── Mode « Tout en un » : toute la programmation sur un visuel ──
+      function drawCombined(canvas) {
+        const { story, W, H, M } = dims();
+        if (canvas.height !== H) canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        paintBackground(ctx, W, H);
+        let y = paintLogo(ctx, M, story ? 120 : 70);
+
+        const list = sorted();
+        const title = ($("tn-title").value || "La programmation").toUpperCase();
+        let tSize = 96;
+        ctx.font = font(900, tSize);
+        while (ctx.measureText(title).width > W - 2 * M && tSize > 48) { tSize -= 4; ctx.font = font(900, tSize); }
+        ctx.fillStyle = "#fff"; ctx.textBaseline = "top"; ctx.fillText(title, M, y);
+        y += tSize * 1.05;
+        const subtitle = ($("tn-subtitle").value || autoSubtitle(list)).trim();
+        if (subtitle) {
+          ctx.font = font(800, 36); ctx.fillStyle = ROSE;
+          ctx.fillText(subtitle.charAt(0).toUpperCase() + subtitle.slice(1), M, y + 6);
+          y += 60;
+        }
+        y += 34;
+        const fy = paintFooter(ctx, W, H, M);
+
+        const avail = fy - 30 - y;
+        warnEl.textContent = "";
+        if (!list.length) {
+          ctx.font = font(600, 30); ctx.fillStyle = "rgba(255,255,255,0.5)";
+          ctx.fillText("Colle les visuels puis « Lire la programmation »", M, y);
+          return;
+        }
+        let s = 1.15;
+        while (s > 0.5 && layoutList(ctx, list, M, y, W - 2 * M, s, true) > avail) s -= 0.05;
+        if (layoutList(ctx, list, M, y, W - 2 * M, s, true) > avail) {
+          warnEl.textContent = `⚠️ ${list.length} soirées : ça déborde. Passe en format Story ou retire des lignes.`;
+        }
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, y - 4, W, avail + 8); ctx.clip();
+        layoutList(ctx, list, M, y, W - 2 * M, s, false);
+        ctx.restore();
+      }
+
+      // ── Mode « Un flyer par soirée » ──
+      // Mesure (dry) ou dessine le corps d'un flyer à l'échelle s. Renvoie la hauteur.
+      function layoutSingle(ctx, ev, x, y0, w, s, dry, th = DARK) {
+        let y = y0;
+        ctx.textBaseline = "top";
+        // Badge date
+        const dLabel = (ev.date ? fmtDay(ev.date) : "Date à venir").toUpperCase();
+        ctx.font = font(800, 32 * s);
+        const pw = ctx.measureText(dLabel).width + 44 * s, ph = 58 * s;
+        if (!dry) {
+          ctx.fillStyle = ROSE; roundRect(ctx, x, y, pw, ph, ph / 2); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(dLabel, x + 22 * s, y + ph / 2 + 1);
+          ctx.textBaseline = "top";
+        }
+        y += ph + 28 * s;
+        // Titre
+        const title = (ev.titre || ev.artistes || "").toUpperCase();
+        ctx.font = font(900, 96 * s);
+        const tLines = wrap(ctx, title, w, 7);
+        if (!dry) { ctx.fillStyle = th.text; tLines.forEach((l, k) => ctx.fillText(l, x, y + k * 100 * s)); }
+        y += tLines.length * 100 * s + 14 * s;
+        // Heure
+        if (ev.heure) {
+          ctx.font = font(800, 54 * s);
+          if (!dry) { ctx.fillStyle = ROSE; ctx.fillText(ev.heure, x, y); }
+          y += 70 * s;
+        }
+        // Line-up : un artiste par ligne si ça tient, sinon à la suite
+        const artists = ev.titre ? String(ev.artistes || "").split(/\s*[·•,|\/]\s*|\s+-\s+/).map((a) => a.trim()).filter(Boolean) : [];
+        if (artists.length) {
+          y += 18 * s;
+          ctx.font = font(700, 22 * s);
+          if (!dry) { ctx.fillStyle = th.faint; ctx.fillText("L I N E - U P", x, y); }
+          y += 38 * s;
+          ctx.font = font(800, 44 * s);
+          const lines = artists.length <= 6 ? artists.flatMap((a) => wrap(ctx, a, w, 2)) : wrap(ctx, artists.join(" · "), w, 5);
+          if (!dry) { ctx.fillStyle = th.text; lines.forEach((l, k) => ctx.fillText(l, x, y + k * 54 * s)); }
+          y += lines.length * 54 * s;
+        }
+        // Infos pratiques
+        const v = venueDb.get(lieuKey(ev.lieu));
+        const lieuTxt = v?.found ? [v.name, v.adresse].filter(Boolean).join(" · ") : ev.lieu;
+        const facts = [["📍", lieuTxt], ["🎟️", ev.prix], ["✨", ev.infos]].filter(([, val]) => (val || "").trim());
+        if (facts.length) {
+          y += 30 * s;
+          ctx.font = font(600, 32 * s);
+          for (const [ico, v] of facts) {
+            const lines = wrap(ctx, v.trim(), w - 56 * s, 2);
+            if (!dry) {
+              ctx.fillStyle = th.text; ctx.fillText(ico, x, y);
+              ctx.fillStyle = th.dim;
+              lines.forEach((l, k) => ctx.fillText(l, x + 56 * s, y + k * 42 * s));
+            }
+            y += lines.length * 42 * s + 10 * s;
+          }
+        }
+        return y - y0;
+      }
+      // true si le titre dépasse 4 lignes à l'échelle s (on réduit alors).
+      function titleTooLong(ctx, ev, w, s) {
+        ctx.font = font(900, 96 * s);
+        return wrap(ctx, (ev.titre || ev.artistes || "").toUpperCase(), w, 99).length > 4;
+      }
+      function drawSingle(canvas, ev) {
+        const { story, W, H, M } = dims();
+        if (canvas.height !== H) canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        const photo = photoFor(ev);
+        if (photo) { drawSingleLight(ctx, ev, photo, story, W, H, M); return; }
+        paintBackground(ctx, W, H);
+        const top = paintLogo(ctx, M, story ? 120 : 70) + 20;
+        const fy = paintFooter(ctx, W, H, M);
+        const avail = fy - 40 - top;
+        // Titre jamais tronqué en pratique : c'est l'échelle qui baisse.
+        let s = story ? 1.6 : 1.3;
+        while (s > 0.5 && (layoutSingle(ctx, ev, M, top, W - 2 * M, s, true) > avail
+            || titleTooLong(ctx, ev, W - 2 * M, s))) s -= 0.05;
+        const h = layoutSingle(ctx, ev, M, top, W - 2 * M, s, true);
+        // Corps centré verticalement entre le logo et le pied de page.
+        const y = top + Math.max(0, (avail - h) / 2);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, top - 4, W, avail + 8); ctx.clip();
+        layoutSingle(ctx, ev, M, y, W - 2 * M, s, false);
+        ctx.restore();
+      }
+
+      // Flyer clair : photo du lieu en haut, fond pastel tiré de ses couleurs,
+      // texte nuit, accents rose MaCity.
+      function drawSingleLight(ctx, ev, photo, story, W, H, M) {
+        const { h, s: sat } = photo.tint;
+        const top1 = `hsl(${h}, ${sat}%, 94%)`, bottom1 = `hsl(${h}, ${Math.max(15, sat - 8)}%, 86%)`;
+        // Photo pleine largeur, fondue progressivement dans le fond (même
+        // couleur exacte au raccord : pas de ligne visible).
+        const ph = Math.round(H * (story ? 0.4 : 0.42));
+        let g = ctx.createLinearGradient(0, ph, 0, H);
+        g.addColorStop(0, top1); g.addColorStop(1, bottom1);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        drawCover(ctx, photo.img, 0, 0, W, ph);
+        const fade = Math.round(ph * 0.55);
+        g = ctx.createLinearGradient(0, ph - fade, 0, ph);
+        [[0, 0], [0.35, 0.25], [0.65, 0.65], [0.85, 0.9], [1, 1]].forEach(([o, al]) =>
+          g.addColorStop(o, `hsla(${h}, ${sat}%, 94%, ${al})`));
+        ctx.fillStyle = g; ctx.fillRect(0, ph - fade, W, fade + 1);
+
+        // Logo dans une pastille blanche, lisible sur n'importe quelle photo
+        const ly = story ? 100 : 50;
+        ctx.font = font(800, 40);
+        const lw = 44 + ctx.measureText("MaCity").width + 34;
+        ctx.fillStyle = "rgba(255,255,255,0.94)";
+        roundRect(ctx, M - 18, ly, lw, 68, 34); ctx.fill();
+        drawPin(ctx, M + 6, ly + 28, 13);
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = NUIT; ctx.fillText("Ma", M + 30, ly + 35);
+        ctx.fillStyle = ROSE; ctx.fillText("City", M + 30 + ctx.measureText("Ma").width, ly + 35);
+
+        const fy = paintFooter(ctx, W, H, M, LIGHT);
+        const top = ph - 50; // le badge date chevauche le fondu de la photo
+        const avail = fy - 30 - top;
+        let s = story ? 1.4 : 1.1;
+        while (s > 0.45 && (layoutSingle(ctx, ev, M, top, W - 2 * M, s, true, LIGHT) > avail
+            || titleTooLong(ctx, ev, W - 2 * M, s))) s -= 0.05;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, top - 4, W, avail + 8); ctx.clip();
+        layoutSingle(ctx, ev, M, top, W - 2 * M, s, false, LIGHT);
+        ctx.restore();
+      }
+
+      // ── Publication : event admin (scraped_events, comme « Créer un event »)
+      // avec le flyer en photo, épinglé « Top — En tête du feed » jusqu'au
+      // soir de la soirée. Ré-publier met à jour le même event (identifiant
+      // stable titre + date), sans doublon.
+      const pubBtnStyle = (ev) => `width:100%; margin-top:8px; border:none; border-radius:10px; padding:9px; font-weight:800; cursor:pointer; color:#fff; background:${ev._published ? "#10B981" : "#FF1E8E"};`;
+      const pubBtnLabel = (ev) => ev._published ? "✓ Publiée au top (republier)" : "🚀 Publier au top";
+      // Fin de journée à Paris (heure d'hiver / d'été) pour la date donnée.
+      function endOfDayParis(date) {
+        const h = Number(new Date(`${date}T12:00:00Z`).toLocaleString("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hour12: false }));
+        return `${date}T23:59:59+0${h - 12}:00`;
+      }
+      // Rubrique et catégorie de l'app selon le lieu trouvé en base.
+      function rubriqueFor(v) {
+        const cat = String(v?.category || "").toLowerCase();
+        if (v?.mode === "culture" || /galerie|expo|mus/.test(cat)) return { rubrique: "culture", categorie: "Salon/expo" };
+        if (/concert/.test(cat)) return { rubrique: "day", categorie: "Concerts" };
+        return { rubrique: "night", categorie: "Soirée" };
+      }
+      async function publishOne(ev, canvas, quiet = false) {
+        try {
+          if (!ev.date) throw new Error("date manquante, complète-la dans le tableau");
+          const titre = (ev.titre || ev.artistes || "").trim();
+          if (!titre) throw new Error("titre manquant");
+          const blob = await canvasBlob(canvas);
+          const photoUrl = await uploadImage(blob);
+          const v = venueDb.get(lieuKey(ev.lieu));
+          const venue = v?.found ? v : null;
+          const adresse = venue?.adresse || "";
+          const m = adresse.match(/(\d{5})\s+([^,]+)$/);
+          const ville = $("tn-ville").value.trim() || "Toulouse";
+          const { rubrique, categorie } = rubriqueFor(venue);
+          const gratuit = /gratuit|free|entrée libre/i.test(ev.prix || "");
+          const handle = ($("tn-handle").value || "@tunnnnnnel").trim();
+          const identifiant = `manual_${slugify(titre)}_${ev.date}`;
+          const row = {
+            identifiant,
+            source: "manual_admin",
+            created_by_email: currentUserEmail,
+            rubrique,
+            nom_de_la_manifestation: titre,
+            descriptif_court: ev.titre && ev.artistes ? `Line-up : ${ev.artistes}` : (ev.infos || ""),
+            descriptif_long: [ev.titre && ev.artistes ? `Line-up : ${ev.artistes}` : "", ev.infos, `Infos : ${handle}`].filter(Boolean).join("\n"),
+            date_debut: ev.date,
+            date_fin: ev.date,
+            horaires: ev.heure || "",
+            dates_affichage_horaires: ev.heure ? `${ev.date} ${ev.heure}` : ev.date,
+            lieu_nom: venue?.name || ev.lieu || "",
+            lieu_adresse_2: adresse,
+            code_postal: m ? parseInt(m[1]) : 0,
+            commune: m ? m[2].trim() : ville,
+            ville,
+            type_de_manifestation: "",
+            categorie_de_la_manifestation: categorie,
+            theme_de_la_manifestation: "",
+            manifestation_gratuite: gratuit ? "oui" : "non",
+            tarif_normal: gratuit ? "" : (ev.prix || ""),
+            reservation_site_internet: "",
+            photo_url: photoUrl,
+            video_url: "",
+          };
+          const { error: evErr } = await supabase.from("scraped_events").upsert(row, { onConflict: "identifiant" });
+          if (evErr) throw evErr;
+          const { error: pinErr } = await supabase.from("admin_pins").upsert({
+            event_source: "scraped_events",
+            event_identifiant: identifiant,
+            pin_type: "top",
+            pinned_until: endOfDayParis(ev.date),
+            admin_email: currentUserEmail,
+            display_city: ville,
+          }, { onConflict: "event_source,event_identifiant,pin_type" });
+          if (pinErr) throw new Error("event créé, mais épinglage au top impossible : " + pinErr.message);
+          ev._published = true;
+          if (!quiet) toast(`🚀 « ${titre} » publiée au top`);
+          return true;
+        } catch (e) {
+          toast(`Publication de « ${ev.titre || ev.artistes} » impossible : ${e.message || e}`, false);
+          return false;
+        }
+      }
+
+      function canvasBlob(c) { return new Promise((res) => c.toBlob(res, "image/png")); }
+      async function copyCanvas(c) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": canvasBlob(c) })]);
+          toast("📋 Image copiée, colle-la avec Ctrl+V");
+        } catch (e) {
+          toast("Copie impossible dans ce navigateur, utilise Télécharger", false);
+        }
+      }
+      async function downloadCanvas(c, name) {
+        const blob = await canvasBlob(c);
+        if (!blob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+      const multiEl = document.getElementById("tn-multi");
+      const allEl = document.getElementById("tn-all");
+      let singles = [];   // { canvas, name } du mode un flyer par soirée
+
+      async function draw() {
+        try {
+          await Promise.all(["500", "600", "700", "800", "900"].map((w) => document.fonts.load(`${w} 40px Inter`)));
+        } catch (_) {}
+        const perEvent = $("tn-mode").value === "single";
+        allEl.style.display = perEvent ? "none" : "";
+        multiEl.style.display = perEvent ? "" : "none";
+        $("tn-title-wrap").style.display = perEvent ? "none" : "";
+        $("tn-subtitle-wrap").style.display = perEvent ? "none" : "";
+        if (!perEvent) { drawCombined(canvas); return; }
+
+        const list = sorted();
+        const fmt = $("tn-format").value;
+        if (!list.length) {
+          multiEl.innerHTML = '<p style="color:var(--text-dim);">Colle les visuels puis « Lire la programmation » : un flyer sera créé pour chaque soirée.</p>';
+          singles = [];
+          return;
+        }
+        multiEl.innerHTML = `
+          <button type="button" class="act" id="tn-pub-all" style="width:100%; margin-bottom:8px; background:#FF1E8E; color:#fff; border:none; font-weight:800;">🚀 Publier les ${list.length} soirées au top</button>
+          <button type="button" class="act act-success" id="tn-dl-all" style="width:100%; margin-bottom:12px;">⬇️ Télécharger les ${list.length} flyers</button>
+          ${list.map((ev, i) => `
+            <div style="margin-bottom:18px;">
+              <canvas data-tn-c="${i}" width="1080" height="1350"
+                style="width:100%; border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,.35); background:#1A0F2E;"></canvas>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" class="act" data-tn-photo="${i}" title="Photo propre à ce flyer">🖼️ Photo</button>
+                <button type="button" class="act" data-tn-copy="${i}" style="flex:1;">📋 Copier</button>
+                <button type="button" class="act act-success" data-tn-dl="${i}" style="flex:1;">⬇️ Télécharger</button>
+              </div>
+              <button type="button" data-tn-pub="${i}" style="${pubBtnStyle(ev)}">${pubBtnLabel(ev)}</button>
+            </div>`).join("")}`;
+        singles = list.map((ev, i) => {
+          const c = multiEl.querySelector(`[data-tn-c="${i}"]`);
+          drawSingle(c, ev);
+          return { canvas: c, name: `MaCity_${ev.date || "date"}_${fileSlug(ev.titre || ev.artistes)}_${fmt}.png` };
+        });
+        multiEl.querySelectorAll("[data-tn-photo]").forEach((b) => b.addEventListener("click", () => {
+          oneTarget = evKey(list[Number(b.dataset.tnPhoto)]);
+          $("tn-photo-one").click();
+        }));
+        multiEl.querySelectorAll("[data-tn-copy]").forEach((b) => b.addEventListener("click", () => copyCanvas(singles[Number(b.dataset.tnCopy)].canvas)));
+        multiEl.querySelectorAll("[data-tn-dl]").forEach((b) => b.addEventListener("click", () => {
+          const s = singles[Number(b.dataset.tnDl)]; downloadCanvas(s.canvas, s.name);
+        }));
+        multiEl.querySelectorAll("[data-tn-pub]").forEach((b) => b.addEventListener("click", async () => {
+          const i = Number(b.dataset.tnPub);
+          const ev = list[i];
+          if (!confirm(`Publier « ${ev.titre || ev.artistes} » au top du feed (${ev.date || "sans date"}) ?`)) return;
+          b.disabled = true; b.textContent = "⏳ Publication…";
+          await publishOne(ev, singles[i].canvas);
+          draw();
+        }));
+        $("tn-pub-all").addEventListener("click", async () => {
+          const todo = list.map((ev, i) => [ev, singles[i].canvas]).filter(([ev]) => !ev._published);
+          if (!todo.length) { toast("Tout est déjà publié"); return; }
+          if (!confirm(`Publier ${todo.length} soirée(s) dans le feed, épinglées au top jusqu'à leur date ?`)) return;
+          const b = $("tn-pub-all");
+          b.disabled = true;
+          let ok = 0;
+          for (const [k, [ev, c]] of todo.entries()) {
+            b.textContent = `⏳ Publication ${k + 1}/${todo.length}…`;
+            if (await publishOne(ev, c, true)) ok++;
+          }
+          toast(`🚀 ${ok}/${todo.length} soirée(s) publiée(s) au top`, ok === todo.length);
+          draw();
+        });
+        $("tn-dl-all").addEventListener("click", async () => {
+          for (const s of singles) {
+            await downloadCanvas(s.canvas, s.name);
+            await new Promise((r) => setTimeout(r, 400));
+          }
+        });
+      }
+
+      $("tn-copy-btn").addEventListener("click", async () => { drawCombined(canvas); copyCanvas(canvas); });
+      $("tn-download-btn").addEventListener("click", async () => {
+        await draw();
+        downloadCanvas(canvas, `MaCity_programmation_${new Date().toISOString().slice(0, 10)}_${$("tn-format").value}.png`);
+      });
+      $("tn-mode").addEventListener("change", draw);
+
+      renderRows();
+    })();
+
     (function setupPushTeaser() {
       const view = document.getElementById("pushteaser-view");
       const btn = document.getElementById("goto-pushteaser-btn");
