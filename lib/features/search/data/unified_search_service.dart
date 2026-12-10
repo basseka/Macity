@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pulz_app/core/constants/api_constants.dart';
 import 'package:pulz_app/core/data/scraped_events_supabase_service.dart';
 import 'package:pulz_app/core/services/activity_service.dart';
@@ -45,6 +46,19 @@ class UnifiedSearchService {
     return result;
   }
 
+  /// Motif tolerant aux accents pour les `ilike` : chaque voyelle devient `_`
+  /// (un caractere quelconque), donc « shoko » trouve « Shôko » et « cafe »
+  /// trouve « Café ». Les requetes courtes restent strictes (trop de bruit).
+  static String _accentTolerant(String normalized) =>
+      normalized.length < 4 ? normalized : normalized.replaceAll(RegExp('[aeiouy]'), '_');
+
+  /// Une source en erreur (timeout base, reseau) ne doit pas vider toute la
+  /// recherche : elle compte simplement pour zero resultat.
+  static Future<List<T>> _safe<T>(String source, Future<List<T>> f) => f.catchError((Object e) {
+        debugPrint('[UnifiedSearch] $source failed: $e');
+        return <T>[];
+      });
+
   /// Search all sources in parallel and return deduplicated, sorted results.
   Future<List<SearchResult>> search(String query, {String? ville}) async {
     ActivityService.instance.search(query: query);
@@ -54,12 +68,14 @@ class UnifiedSearchService {
     // Chercher avec et sans accents pour couvrir les deux cas — toutes les
     // sources sont filtrees par la ville selectionnee pour eviter de retourner
     // des resultats d'autres villes (ex: Strasbourg quand on est sur Toulouse).
-    final futureScraped = _scrapedService.searchEvents(normalized, limit: 30, ville: ville);
-    final futureMatches = _matchService.searchMatches(normalized, limit: 15, ville: ville);
-    final futureUserEvents = _userEventService.searchEvents(normalized, limit: 15, ville: ville);
-    final futureVenues = _searchVenues(normalized, ville: ville, limit: 20);
-    final futureSportVenues = _searchSportVenues(normalized, ville: ville, limit: 20);
-    final futureFamilyVenues = _searchFamilyVenues(normalized, ville: ville, limit: 20);
+    final pattern = _accentTolerant(normalized);
+    final futureScraped = _safe('scraped', _scrapedService.searchEvents(pattern, limit: 30, ville: ville));
+    final futureMatches = _safe('matchs', _matchService.searchMatches(pattern, limit: 15, ville: ville));
+    final futureUserEvents = _safe('user_events', _userEventService.searchEvents(pattern, limit: 15, ville: ville));
+    final futureVenues = _safe('etablissements', _searchVenues(pattern, ville: ville, limit: 20));
+    final futureSportVenues = _safe('sport_venues', _searchSportVenues(pattern, ville: ville, limit: 20));
+    final futureFamilyVenues = _safe('family_venues', _searchFamilyVenues(pattern, ville: ville, limit: 20));
+    final futureNightVenues = _safe('venues', _searchNightVenues(pattern, ville: ville, limit: 20));
 
     final results = await Future.wait([
       futureScraped,
@@ -68,6 +84,7 @@ class UnifiedSearchService {
       futureVenues,
       futureSportVenues,
       futureFamilyVenues,
+      futureNightVenues,
     ]);
 
     final scrapedEvents = results[0] as List<Event>;
@@ -76,6 +93,7 @@ class UnifiedSearchService {
     final venues = results[3] as List<VenueResult>;
     final sportVenues = results[4] as List<VenueResult>;
     final familyVenues = results[5] as List<VenueResult>;
+    final nightVenues = results[6] as List<VenueResult>;
 
     final searchResults = <SearchResult>[];
 
@@ -108,6 +126,7 @@ class UnifiedSearchService {
     }
 
     // Add venue results (etablissements + salles de sport + lieux famille).
+    searchResults.addAll(nightVenues);
     searchResults.addAll(venues);
     searchResults.addAll(sportVenues);
     searchResults.addAll(familyVenues);
@@ -121,9 +140,24 @@ class UnifiedSearchService {
       }
     }
 
-    // Sort by relevance (asc) then date (asc)
+    // Ordre : quand on tape le nom d'un lieu (« shoko », « razzmatazz »),
+    // sa fiche d'abord, puis tous les events qui s'y passent (par date), puis
+    // le reste par pertinence puis date.
+    final hitLieu = <SearchResult, bool>{
+      for (final r in deduplicated)
+        r: switch (r) {
+          EventResult(:final event) => _has(event.lieuNom, pattern),
+          MatchResult(:final match) => _has(match.lieu, pattern),
+          VenueResult() => false,
+        },
+    };
+    int tier(SearchResult r) => switch (r) {
+          VenueResult(:final relevance) when relevance == 0 => 0,
+          _ when hitLieu[r] == true => 1,
+          _ => 2 + r.relevance,
+        };
     deduplicated.sort((a, b) {
-      final cmp = a.relevance.compareTo(b.relevance);
+      final cmp = tier(a).compareTo(tier(b));
       if (cmp != 0) return cmp;
       return a.date.compareTo(b.date);
     });
@@ -164,8 +198,8 @@ class UnifiedSearchService {
         final j = json as Map<String, dynamic>;
         final name = j['nom'] as String? ?? '';
         final cat = j['categorie'] as String? ?? '';
-        final relevance = name.toLowerCase().contains(q) ? 0
-            : cat.toLowerCase().contains(q) ? 1
+        final relevance = _has(name, q) ? 0
+            : _has(cat, q) ? 1
             : 2;
         final photosRaw = j['photos'];
         final photos = photosRaw is List
@@ -195,6 +229,54 @@ class UnifiedSearchService {
     }
   }
 
+  /// Recherche dans la table venues : boites, bars, salles de concert (Night)
+  /// et lieux Culture. Sans elle, taper le nom d'un club ne sortait jamais
+  /// sa fiche, seulement ses events.
+  Future<List<VenueResult>> _searchNightVenues(String query, {String? ville, int limit = 20}) async {
+    try {
+      final params = <String, String>{
+        'select': 'id,name,category,adresse,ville,horaires,telephone,website_url,lien_maps,photo,photos,video_url,latitude,longitude',
+        'is_active': 'eq.true',
+        'or': '(name.ilike.*$query*,category.ilike.*$query*)',
+        'order': 'name.asc',
+        'limit': '$limit',
+      };
+      if (ville != null && ville.isNotEmpty) {
+        params['ville'] = 'ilike.$ville';
+      }
+      final response = await _dio.get('venues', queryParameters: params);
+      final data = response.data as List;
+      return data.map((json) {
+        final j = json as Map<String, dynamic>;
+        final name = j['name'] as String? ?? '';
+        final cat = j['category'] as String? ?? '';
+        final photosRaw = j['photos'];
+        return VenueResult(
+          id: '${j['id'] ?? name}',
+          name: name,
+          categorie: cat,
+          adresse: j['adresse'] as String? ?? '',
+          ville: j['ville'] as String? ?? '',
+          horaires: j['horaires'] as String? ?? '',
+          telephone: j['telephone'] as String? ?? '',
+          siteWeb: j['website_url'] as String? ?? '',
+          lienMaps: j['lien_maps'] as String? ?? '',
+          photo: j['photo'] as String? ?? '',
+          photos: photosRaw is List
+              ? photosRaw.whereType<String>().where((s) => s.isNotEmpty).toList()
+              : const <String>[],
+          videoUrl: j['video_url'] as String? ?? '',
+          sourceTable: 'venue',
+          latitude: (j['latitude'] as num?)?.toDouble() ?? 0,
+          longitude: (j['longitude'] as num?)?.toDouble() ?? 0,
+          relevance: _has(name, query) ? 0 : _has(cat, query) ? 1 : 2,
+        );
+      }).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
   /// Recherche dans la table family_venues (cinemas, parcs, zoos, bowlings,
   /// patinoires, aquariums…). Sans ça, taper "cinema" ne renvoyait que des
   /// events film, pas les salles de cinema (qui sont des lieux famille).
@@ -217,8 +299,8 @@ class UnifiedSearchService {
         final j = json as Map<String, dynamic>;
         final name = j['name'] as String? ?? '';
         final cat = j['category'] as String? ?? '';
-        final relevance = name.toLowerCase().contains(q) ? 0
-            : cat.toLowerCase().contains(q) ? 1
+        final relevance = _has(name, q) ? 0
+            : _has(cat, q) ? 1
             : 2;
         final photosRaw = j['photos'];
         final photos = photosRaw is List
@@ -272,8 +354,8 @@ class UnifiedSearchService {
         final name = j['nom'] as String? ?? '';
         final cat = j['categorie'] as String? ?? '';
         final sportType = j['sport_type'] as String? ?? '';
-        final relevance = name.toLowerCase().contains(q) ? 0
-            : (cat.toLowerCase().contains(q) || sportType.toLowerCase().contains(q)) ? 1
+        final relevance = _has(name, q) ? 0
+            : (_has(cat, q) || _has(sportType, q)) ? 1
             : 2;
         final photosRaw = j['photos'];
         final photos = photosRaw is List
@@ -305,25 +387,33 @@ class UnifiedSearchService {
 
   // ── Relevance scoring ──
 
+  /// `text` contient-il la requete, accents ignores ? `q` peut etre le motif
+  /// tolerant (voyelles remplacees par `_`, cf. [_accentTolerant]).
+  static bool _has(String text, String q) {
+    final t = _removeAccents(text.toLowerCase());
+    if (!q.contains('_')) return t.contains(q);
+    return RegExp(RegExp.escape(q).replaceAll('_', '.')).hasMatch(t);
+  }
+
   int _eventRelevance(Event event, String q) {
-    if (event.titre.toLowerCase().contains(q)) return 0;
-    if (event.lieuNom.toLowerCase().contains(q) ||
-        event.descriptifCourt.toLowerCase().contains(q)) return 1;
+    if (_has(event.titre, q)) return 0;
+    if (_has(event.lieuNom, q) ||
+        _has(event.descriptifCourt, q)) return 1;
     return 2;
   }
 
   int _matchRelevance(SupabaseMatch match, String q) {
-    if (match.equipe1.toLowerCase().contains(q) ||
-        match.equipe2.toLowerCase().contains(q)) return 0;
-    if (match.lieu.toLowerCase().contains(q) ||
-        match.competition.toLowerCase().contains(q)) return 1;
+    if (_has(match.equipe1, q) ||
+        _has(match.equipe2, q)) return 0;
+    if (_has(match.lieu, q) ||
+        _has(match.competition, q)) return 1;
     return 2;
   }
 
   int _userEventRelevance(UserEvent userEvent, String q) {
-    if (userEvent.titre.toLowerCase().contains(q)) return 0;
-    if (userEvent.lieuNom.toLowerCase().contains(q) ||
-        userEvent.description.toLowerCase().contains(q)) {
+    if (_has(userEvent.titre, q)) return 0;
+    if (_has(userEvent.lieuNom, q) ||
+        _has(userEvent.description, q)) {
       return 1;
     }
     return 2;
