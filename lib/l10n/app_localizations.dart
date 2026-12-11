@@ -2752,6 +2752,72 @@ abstract class AppLocalizations {
   /// **'À faire'**
   String get tourismeTipTodo;
 
+  /// No description provided for @tourismeBookNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'À réserver en ce moment'**
+  String get tourismeBookNow;
+
+  /// No description provided for @tourismeBook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réserver'**
+  String get tourismeBook;
+
+  /// No description provided for @tourismeActVisite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visites'**
+  String get tourismeActVisite;
+
+  /// No description provided for @tourismeActBateau.
+  ///
+  /// In fr, this message translates to:
+  /// **'En bateau'**
+  String get tourismeActBateau;
+
+  /// No description provided for @tourismeActNautique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sports nautiques'**
+  String get tourismeActNautique;
+
+  /// No description provided for @tourismeActExcursion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Excursions'**
+  String get tourismeActExcursion;
+
+  /// No description provided for @tourismeActGastronomie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gastronomie'**
+  String get tourismeActGastronomie;
+
+  /// No description provided for @tourismeActSpectacle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spectacles'**
+  String get tourismeActSpectacle;
+
+  /// No description provided for @tourismeActAventure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sensations'**
+  String get tourismeActAventure;
+
+  /// No description provided for @tourismeActAtelier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ateliers'**
+  String get tourismeActAtelier;
+
+  /// No description provided for @tourismeActOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'sur {site}'**
+  String tourismeActOn(String site);
+
   /// No description provided for @tourismeTipFood.
   ///
   /// In fr, this message translates to:

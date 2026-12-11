@@ -76,6 +76,7 @@ class UnifiedSearchService {
     final futureSportVenues = _safe('sport_venues', _searchSportVenues(pattern, ville: ville, limit: 20));
     final futureFamilyVenues = _safe('family_venues', _searchFamilyVenues(pattern, ville: ville, limit: 20));
     final futureNightVenues = _safe('venues', _searchNightVenues(pattern, ville: ville, limit: 20));
+    final futureActivites = _safe('activites', _searchActivites(pattern, ville: ville, limit: 20));
 
     final results = await Future.wait([
       futureScraped,
@@ -85,6 +86,7 @@ class UnifiedSearchService {
       futureSportVenues,
       futureFamilyVenues,
       futureNightVenues,
+      futureActivites,
     ]);
 
     final scrapedEvents = results[0] as List<Event>;
@@ -94,6 +96,7 @@ class UnifiedSearchService {
     final sportVenues = results[4] as List<VenueResult>;
     final familyVenues = results[5] as List<VenueResult>;
     final nightVenues = results[6] as List<VenueResult>;
+    final activites = results[7] as List<VenueResult>;
 
     final searchResults = <SearchResult>[];
 
@@ -130,6 +133,7 @@ class UnifiedSearchService {
     searchResults.addAll(venues);
     searchResults.addAll(sportVenues);
     searchResults.addAll(familyVenues);
+    searchResults.addAll(activites);
 
     // Deduplicate by deduplicationKey
     final seen = <String>{};
@@ -270,6 +274,68 @@ class UnifiedSearchService {
           latitude: (j['latitude'] as num?)?.toDouble() ?? 0,
           longitude: (j['longitude'] as num?)?.toDouble() ?? 0,
           relevance: _has(name, query) ? 0 : _has(cat, query) ? 1 : 2,
+        );
+      }).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Activités à réserver (table `activites` : visites, bateau, jet ski...).
+  /// Taper « activité » les propose toutes ; sinon recherche dans le titre,
+  /// la catégorie et la description. Seulement celles de la saison.
+  Future<List<VenueResult>> _searchActivites(String query, {String? ville, int limit = 20}) async {
+    try {
+      // « activité(s) », « activity » : le motif arrive voyelles remplacées par _.
+      final all = RegExp(r'^[a_]ct[i_]v').hasMatch(query);
+      final params = <String, String>{
+        'select': 'id,titre,categorie,description,prix,duree,lieu,ville,photo,url,mois',
+        'is_active': 'eq.true',
+        'order': 'nb_avis.desc.nullslast,titre.asc',
+        'limit': '${all ? 40 : limit}',
+      };
+      if (!all) {
+        params['or'] = '(titre.ilike.*$query*,categorie.ilike.*$query*,description.ilike.*$query*)';
+      }
+      if (ville != null && ville.isNotEmpty) {
+        params['ville'] = 'ilike.$ville';
+      }
+      final response = await _dio.get('activites', queryParameters: params);
+      final month = DateTime.now().month;
+      final q = query.toLowerCase();
+      const labels = {
+        'bateau': 'Activité en bateau',
+        'nautique': 'Sport nautique',
+        'excursion': 'Excursion',
+        'gastronomie': 'Activité gastronomie',
+        'spectacle': 'Spectacle',
+        'aventure': 'Activité sensations',
+        'atelier': 'Atelier',
+      };
+      return (response.data as List).map((json) => json as Map<String, dynamic>).where((j) {
+        final mois = (j['mois'] as List?) ?? const [];
+        return mois.isEmpty || mois.contains(month);
+      }).map((j) {
+        final titre = j['titre'] as String? ?? '';
+        final photo = j['photo'] as String? ?? '';
+        final infos = [j['prix'], j['duree']].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+        return VenueResult(
+          id: 'act_${j['id']}',
+          name: titre,
+          categorie: labels[j['categorie']] ?? 'Visite',
+          adresse: j['lieu'] as String? ?? '',
+          ville: j['ville'] as String? ?? '',
+          horaires: infos,
+          telephone: '',
+          siteWeb: j['url'] as String? ?? '',
+          lienMaps: '',
+          photo: photo,
+          photos: photo.isEmpty ? const [] : [photo],
+          videoUrl: '',
+          sourceTable: 'activite',
+          latitude: 0,
+          longitude: 0,
+          relevance: _has(titre, q) ? 0 : 1,
         );
       }).toList();
     } catch (_) {

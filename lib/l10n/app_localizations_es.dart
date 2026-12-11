@@ -1448,6 +1448,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourismeTipTodo => 'Qué hacer';
 
   @override
+  String get tourismeBookNow => 'Para reservar ahora';
+
+  @override
+  String get tourismeBook => 'Reservar';
+
+  @override
+  String get tourismeActVisite => 'Visitas';
+
+  @override
+  String get tourismeActBateau => 'En barco';
+
+  @override
+  String get tourismeActNautique => 'Deportes náuticos';
+
+  @override
+  String get tourismeActExcursion => 'Excursiones';
+
+  @override
+  String get tourismeActGastronomie => 'Gastronomía';
+
+  @override
+  String get tourismeActSpectacle => 'Espectáculos';
+
+  @override
+  String get tourismeActAventure => 'Emociones';
+
+  @override
+  String get tourismeActAtelier => 'Talleres';
+
+  @override
+  String tourismeActOn(String site) {
+    return 'en $site';
+  }
+
+  @override
   String get tourismeTipFood => 'Gastronomía';
 
   @override

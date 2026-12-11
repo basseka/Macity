@@ -23,6 +23,8 @@ import 'package:pulz_app/features/city/state/city_provider.dart';
 import 'package:pulz_app/core/widgets/commerce_row_card.dart';
 import 'package:pulz_app/features/commerce/domain/models/commerce.dart';
 import 'package:pulz_app/features/tourisme/state/city_tourisme_tips_provider.dart';
+import 'package:pulz_app/features/tourisme/state/city_activites_provider.dart';
+import 'package:pulz_app/features/tourisme/presentation/activites_section.dart';
 import 'package:pulz_app/features/home/presentation/sheets/top_picks_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -569,11 +571,13 @@ class TourismeScreen extends ConsumerWidget {
   Widget _buildTipsView(WidgetRef ref) {
     final context = ref.context;
     final tipsAsync = ref.watch(cityTourismeTipsProvider);
+    // Activités à réserver (sites d'activités), au-dessus des conseils.
+    final activites = ref.watch(cityActivitesProvider).valueOrNull ?? const [];
     final modeTheme = ref.watch(modeThemeProvider);
 
     return tipsAsync.when(
       data: (tips) {
-        if (tips.isEmpty) {
+        if (tips.isEmpty && activites.isEmpty) {
           return const EmptyStateWidget(message: 'Aucune activite trouvee', icon: Icons.travel_explore);
         }
 
@@ -606,6 +610,8 @@ class TourismeScreen extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           children: [
+            if (activites.isNotEmpty)
+              ActivitesSection(items: activites, theme: modeTheme),
             for (final cat in order)
               if (grouped.containsKey(cat)) ...[
                 const SizedBox(height: 12),
